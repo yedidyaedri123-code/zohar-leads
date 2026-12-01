@@ -952,6 +952,57 @@
     });
   }
 
+  function projectDateAvailability(row) {
+    return {
+      rabbanitId: row.rabbanit_id,
+      onDate: String(row.on_date || '').slice(0, 10),
+      enabled: row.enabled !== false,
+      start: String(row.start_time || '09:00').slice(0, 5),
+      end: String(row.end_time || '22:00').slice(0, 5)
+    };
+  }
+
+  async function listDateAvailability() {
+    await init();
+    requireUser();
+    if (profile.role === 'activist') return [];
+    var res = await client.from('rabbanit_date_availability').select('rabbanit_id,on_date,enabled,start_time,end_time');
+    if (res.error && missingColumn(res.error)) return [];
+    if (res.error) throw translate(res.error);
+    return (res.data || []).map(projectDateAvailability);
+  }
+
+  function saveDateAvailability(rabbanitId, onDate, input) {
+    return enqueue(async function () {
+      await init();
+      requireUser();
+      if (profile.role !== 'admin' && profile.role !== 'rabbanit') throw new Error('אין הרשאה לבצע את הפעולה');
+      if (!UUID.test(String(rabbanitId || '')) || !dateOrNull(onDate)) throw new Error('מלאו את התאריך');
+      var enabled = !(input && input.enabled === false);
+      var start = String(input && input.start || '09:00');
+      var end = String(input && input.end || '22:00');
+      if (enabled && start >= end) throw new Error('שעת הסיום צריכה להיות אחרי שעת ההתחלה');
+      var res = await client.from('rabbanit_date_availability').upsert({
+        rabbanit_id: rabbanitId,
+        on_date: dateOrNull(onDate),
+        enabled: enabled,
+        start_time: start,
+        end_time: end
+      }, { onConflict: 'rabbanit_id,on_date' });
+      if (res.error) throw translate(res.error);
+    });
+  }
+
+  function clearDateAvailability(rabbanitId, onDate) {
+    return enqueue(async function () {
+      await init();
+      requireUser();
+      if (profile.role !== 'admin' && profile.role !== 'rabbanit') throw new Error('אין הרשאה לבצע את הפעולה');
+      var res = await client.from('rabbanit_date_availability').delete().eq('rabbanit_id', rabbanitId).eq('on_date', dateOrNull(onDate));
+      if (res.error) throw translate(res.error);
+    });
+  }
+
   async function listGoals() {
     await init();
     requireUser();
@@ -1050,6 +1101,9 @@
     deleteEvent: deleteEvent,
     listAvailability: listAvailability,
     saveAvailability: saveAvailability,
+    listDateAvailability: listDateAvailability,
+    saveDateAvailability: saveDateAvailability,
+    clearDateAvailability: clearDateAvailability,
     listGoals: listGoals,
     saveGoal: saveGoal,
     listAudit: listAudit,

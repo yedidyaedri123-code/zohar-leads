@@ -529,7 +529,7 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
 <script src="biometric.js"></script>
 <script>
 'use strict';
-var leads = [], classes = [], events = [], rabbaniyot = [], users = [], availability = [], goals = [], serverDupes = null;
+var leads = [], classes = [], events = [], rabbaniyot = [], users = [], availability = [], dateAvailability = [], goals = [], serverDupes = null;
 var currentUser = null, groupLeads = false, mineClosings = false, initError = null, deferredInstall = null;
 var lockedUser = null, bioBusy = false, bioSupported = false, loginBusy = false, userPasswordTouched = false;
 var leadChip = '', hiddenAt = 0, weekOffset = 0, calOffset = 0, calMode = 'month', reloadPromise = null;
@@ -625,6 +625,7 @@ function reloadData() {
     users = await ZoharData.listUsers();
     try { rabbaniyot = await ZoharData.listRabbaniyot(); } catch (err) { rabbaniyot = []; }
     try { availability = await ZoharData.listAvailability(); } catch (err) { availability = []; }
+    try { dateAvailability = await ZoharData.listDateAvailability(); } catch (err) { dateAvailability = []; }
     try { goals = await ZoharData.listGoals(); } catch (err) { goals = []; }
     try { serverDupes = await ZoharData.listDuplicates(); } catch (err) { serverDupes = null; }
   })();
@@ -1082,8 +1083,14 @@ async function autoAssign() {
 }
 function confirmSlot(rabbanitId, eventAt) {
   if (!rabbanitId || !eventAt) return true;
-  var rows = availability.filter(function (row) { return row.rabbanitId === rabbanitId; });
-  if (!ZoharData.slotOutside(rows, eventAt)) return true;
+  var parts = ZoharData.jerusalemParts(eventAt);
+  if (!parts) return true;
+  var hours = effectiveHours(rabbanitId, parts.key, parts.weekday);
+  var minutes = Number(parts.hour) * 60 + Number(parts.minute);
+  var start = minutesOf(hours.start);
+  var end = minutesOf(hours.end);
+  var outside = !hours.enabled || start == null || end == null || minutes < start || minutes >= end;
+  if (!outside) return true;
   var name = rabbanitName(rabbanitId) || 'הרבנית';
   if (isCallCenter()) { alert(name + ' לא זמינה ביום ובשעה שנבחרו.'); return false; }
   if (isAdmin()) return confirm(name + ' לא זמינה ביום ובשעה שנבחרו. להמשיך בכל זאת?');
@@ -1465,8 +1472,30 @@ function hoursFor(rabbanitId, weekday) {
   if (!rows.length) return { enabled: true, start: '09:00', end: '22:00' };
   var row = null;
   rows.forEach(function (item) { if (Number(item.weekday) === weekday) row = item; });
-  if (!row || row.enabled === false) return { enabled: false, start: '', end: '' };
+  if (!row || row.enabled === false) return { enabled: false, start: '09:00', end: '22:00' };
   return { enabled: true, start: row.start || '09:00', end: row.end || '22:00' };
+}
+function dateOverride(rabbanitId, key) {
+  var found = null;
+  dateAvailability.forEach(function (row) {
+    if (row.rabbanitId === rabbanitId && row.onDate === key) found = row;
+  });
+  return found;
+}
+function effectiveHours(rabbanitId, key, weekday) {
+  var over = dateOverride(rabbanitId, key);
+  if (over) return { enabled: over.enabled, start: over.start, end: over.end, specific: true };
+  var weekly = hoursFor(rabbanitId, weekday);
+  return { enabled: weekly.enabled, start: weekly.start, end: weekly.end, specific: false };
+}
+function canEditAvailability(rabbanitId) {
+  if (isAdmin()) return true;
+  return isRabbanit() && rabbanitId === myRabbanitId();
+}
+function minutesOf(value) {
+  var match = String(value || '').match(/^(\d{1,2}):(\d{2})/);
+  if (!match) return null;
+  return Number(match[1]) * 60 + Number(match[2]);
 }
 function bookingsOn(rabbanitId, key) {
   return classes.filter(function (item) {
@@ -1531,7 +1560,7 @@ function renderCalendarMonth(people, month) {
     var open = [];
     var taken = 0;
     people.forEach(function (person) {
-      var hours = hoursFor(person.id, cell.weekday);
+      var hours = effectiveHours(person.id, cell.key, cell.weekday);
       if (!hours.enabled) return;
       open.push(person);
       taken += bookingsOn(person.id, cell.key).length;
@@ -1546,6 +1575,20 @@ function renderCalendarMonth(people, month) {
   });
   return html + '</div>';
 }
+function weekEditor(person) {
+  if (!canEditAvailability(person.id)) return '';
+  var saved = availability.filter(function (row) { return row.rabbanitId === person.id; });
+  var html = '<h3 class="section-title">שעות קבועות</h3><p class="hint" style="text-align:right;">חוזרות כל שבוע. תאריך בודד נשמר מתוך היום ביומן.</p>';
+  html += DAY_NAMES.map(function (name, index) {
+    var row = saved.find(function (item) { return item.weekday === index; });
+    var enabled = saved.length ? !!(row && row.enabled) : true;
+    var start = row ? row.start : '09:00';
+    var end = row ? row.end : '22:00';
+    var key = person.id + '-' + index;
+    return '<label class="switch-row"><span>' + name + '</span><input type="checkbox" data-week-on="' + esc(key) + '"' + (enabled ? ' checked' : '') + '></label><div class="form-group"><label>משעה</label><input data-week-start="' + esc(key) + '" type="time" value="' + esc(start) + '"></div><div class="form-group"><label>עד שעה</label><input data-week-end="' + esc(key) + '" type="time" value="' + esc(end) + '"></div>';
+  }).join('');
+  return html + '<button type="button" class="btn" data-save-week="' + esc(person.id) + '">שמירת שעות קבועות</button>';
+}
 function renderCalendarByRabbanit(people, month) {
   var cells = monthCells(month.year, month.month).filter(Boolean);
   return people.map(function (person) {
@@ -1555,8 +1598,10 @@ function renderCalendarByRabbanit(people, month) {
     }).join(' · ');
     var free = [];
     var busy = [];
+    var special = [];
     cells.forEach(function (cell) {
-      var hours = hoursFor(person.id, cell.weekday);
+      var hours = effectiveHours(person.id, cell.key, cell.weekday);
+      if (hours.specific) special.push(shortDate(cell.key) + (hours.enabled ? ' ' + hours.start + '–' + hours.end : ' לא'));
       if (!hours.enabled) return;
       var booked = bookingsOn(person.id, cell.key);
       free.push(shortDate(cell.key));
@@ -1565,7 +1610,7 @@ function renderCalendarByRabbanit(people, month) {
         busy.push(shortDate(cell.key) + ' ' + ((parts && parts.time) || '') + ' · ' + (addressOf(item) || item.city || 'חוג'));
       });
     });
-    return '<article class="card"><h3>' + esc(person.name) + (person.active === false ? ' (לא פעילה)' : '') + '</h3><p>' + esc(lines) + '</p><p><span class="badge ok">יכולה לארח</span> ' + (free.length ? esc(free.join(', ')) : 'אין יום החודש') + '</p><p><span class="badge warn">תפוס</span> ' + (busy.length ? esc(busy.join(' · ')) : 'אין חוג תפוס החודש') + '</p></article>';
+    return '<article class="card"><h3>' + esc(person.name) + (person.active === false ? ' (לא פעילה)' : '') + '</h3><p>' + esc(lines) + '</p><p><span class="badge ok">יכולה לארח</span> ' + (free.length ? esc(free.join(', ')) : 'אין יום החודש') + '</p>' + (special.length ? '<p>תאריך מיוחד: ' + esc(special.join(' · ')) + '</p>' : '') + '<p><span class="badge warn">תפוס</span> ' + (busy.length ? esc(busy.join(' · ')) : 'אין חוג תפוס החודש') + '</p>' + weekEditor(person) + '</article>';
   }).join('') || '<p class="empty">אין רבניות</p>';
 }
 function openCalDay(key) {
@@ -1574,21 +1619,27 @@ function openCalDay(key) {
   var past = key < todayKey();
   document.getElementById('calDayTitle').textContent = DAY_NAMES[weekday] + ' ' + key.split('-').reverse().join('.');
   var html = people.map(function (person) {
-    var hours = hoursFor(person.id, weekday);
-    if (!hours.enabled) return '<article class="card"><h3>' + esc(person.name) + '</h3><p>לא זמינה ביום הזה</p></article>';
+    var hours = effectiveHours(person.id, key, weekday);
     var booked = bookingsOn(person.id, key).map(function (item) {
       var parts = ZoharData.jerusalemParts(item.eventAt);
       return '<p><span class="badge warn">תפוס</span> ' + esc((parts && parts.time) || '') + ' · ' + esc(addressOf(item) || item.city || '') + '</p>';
     }).join('');
-    var book = past ? '' : '<button type="button" class="btn" data-cal-book="' + esc(person.id) + '" data-cal-date="' + esc(key) + '">קביעת חוג</button>';
-    return '<article class="card"><h3>' + esc(person.name) + '</h3><p><span class="badge ok">פנוי</span> ' + esc(hours.start) + '–' + esc(hours.end) + '</p>' + (booked || '<p>אין חוג תפוס</p>') + book + '</article>';
+    var status = hours.enabled
+      ? '<p><span class="badge ok">פנוי</span> ' + esc(hours.start) + '–' + esc(hours.end) + (hours.specific ? ' · התאריך הזה' : '') + '</p>'
+      : '<p>לא זמינה ביום הזה' + (hours.specific ? ' · התאריך הזה' : '') + '</p>';
+    var book = (!past && hours.enabled) ? '<button type="button" class="btn" data-cal-book="' + esc(person.id) + '" data-cal-date="' + esc(key) + '">קביעת חוג</button>' : '';
+    var editor = '';
+    if (canEditAvailability(person.id)) {
+      editor = '<h3 class="section-title">התאריך הזה בלבד</h3><label class="switch-row"><span>פנויה</span><input type="checkbox" data-date-on="' + esc(person.id) + '"' + (hours.enabled ? ' checked' : '') + '></label><div class="form-group"><label>משעה</label><input data-date-start="' + esc(person.id) + '" type="time" value="' + esc(hours.start || '09:00') + '"></div><div class="form-group"><label>עד שעה</label><input data-date-end="' + esc(person.id) + '" type="time" value="' + esc(hours.end || '22:00') + '"></div><div class="actions"><button type="button" class="btn" data-save-date="' + esc(person.id) + '" data-cal-date="' + esc(key) + '">שמירת התאריך</button>' + (hours.specific ? '<button type="button" class="btn btn-outline" data-clear-date="' + esc(person.id) + '" data-cal-date="' + esc(key) + '">חזרה לשעות הקבועות</button>' : '') + '</div>';
+    }
+    return '<article class="card"><h3>' + esc(person.name) + '</h3>' + status + (booked || '<p>אין חוג תפוס</p>') + book + editor + '</article>';
   }).join('');
   document.getElementById('calDayBody').innerHTML = html || '<p class="empty">אין רבניות ליום הזה</p>';
   openModal('calDayModal');
 }
 function bookFromCalendar(rabbanitId, key) {
   var weekday = new Date(Date.UTC(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1, Number(key.slice(8, 10)))).getUTCDay();
-  var hours = hoursFor(rabbanitId, weekday);
+  var hours = effectiveHours(rabbanitId, key, weekday);
   if (!hours.enabled) return;
   var time = '20:00';
   if (time < hours.start || time >= hours.end) time = hours.start;
@@ -1826,7 +1877,7 @@ async function doLogout() {
   if (id) ZoharBiometric.clear(id);
   currentUser = null;
   lockedUser = null;
-  leads = []; classes = []; events = []; users = []; rabbaniyot = []; availability = []; goals = []; serverDupes = null;
+  leads = []; classes = []; events = []; users = []; rabbaniyot = []; availability = []; dateAvailability = []; goals = []; serverDupes = null;
   document.body.dataset.role = '';
   closeModal('settingsModal');
   document.getElementById('app').classList.add('hidden');
@@ -1880,7 +1931,46 @@ document.getElementById('leadConvert').addEventListener('click', function () {
 document.getElementById('leadTreatment').addEventListener('change', function () {
   if (val('leadTreatment') === 'class_scheduled') setVal('leadStatus', 'closed');
 });
+async function saveWeekFor(id) {
+  var days = DAY_NAMES.map(function (name, index) {
+    var key = id + '-' + index;
+    return {
+      weekday: index,
+      enabled: !!document.querySelector('[data-week-on="' + key + '"]').checked,
+      start: document.querySelector('[data-week-start="' + key + '"]').value || '09:00',
+      end: document.querySelector('[data-week-end="' + key + '"]').value || '22:00'
+    };
+  });
+  if (days.some(function (day) { return day.enabled && day.start >= day.end; })) {
+    alert('שעת הסיום צריכה להיות אחרי שעת ההתחלה');
+    return;
+  }
+  try { await ZoharData.saveAvailability(id, days); await reloadData(); renderCalendar(); }
+  catch (err) { alert(err.message || 'השמירה נכשלה'); }
+}
+async function saveDateFor(id, key) {
+  var enabled = !!document.querySelector('[data-date-on="' + id + '"]').checked;
+  var start = document.querySelector('[data-date-start="' + id + '"]').value || '09:00';
+  var end = document.querySelector('[data-date-end="' + id + '"]').value || '22:00';
+  if (enabled && start >= end) { alert('שעת הסיום צריכה להיות אחרי שעת ההתחלה'); return; }
+  try {
+    await ZoharData.saveDateAvailability(id, key, { enabled: enabled, start: start, end: end });
+    await reloadData();
+    renderCalendar();
+    openCalDay(key);
+  } catch (err) { alert(err.message || 'השמירה נכשלה'); }
+}
+async function clearDateFor(id, key) {
+  try {
+    await ZoharData.clearDateAvailability(id, key);
+    await reloadData();
+    renderCalendar();
+    openCalDay(key);
+  } catch (err) { alert(err.message || 'השמירה נכשלה'); }
+}
 document.getElementById('calendarBody').addEventListener('click', function (e) {
+  var save = e.target.closest('[data-save-week]');
+  if (save) { saveWeekFor(save.getAttribute('data-save-week')); return; }
   var shift = e.target.closest('[data-cal-shift]');
   var mode = e.target.closest('[data-cal-mode]');
   var day = e.target.closest('[data-cal-day]');
@@ -1889,8 +1979,12 @@ document.getElementById('calendarBody').addEventListener('click', function (e) {
   if (day) openCalDay(day.getAttribute('data-cal-day'));
 });
 document.getElementById('calDayBody').addEventListener('click', function (e) {
+  var save = e.target.closest('[data-save-date]');
+  var clear = e.target.closest('[data-clear-date]');
   var book = e.target.closest('[data-cal-book]');
-  if (book) bookFromCalendar(book.getAttribute('data-cal-book'), book.getAttribute('data-cal-date'));
+  if (save) saveDateFor(save.getAttribute('data-save-date'), save.getAttribute('data-cal-date'));
+  else if (clear) clearDateFor(clear.getAttribute('data-clear-date'), clear.getAttribute('data-cal-date'));
+  else if (book) bookFromCalendar(book.getAttribute('data-cal-book'), book.getAttribute('data-cal-date'));
 });
 document.getElementById('calDayClose').addEventListener('click', function () { closeModal('calDayModal'); });
 document.getElementById('addClosing').addEventListener('click', function () { openClosingModal(); });
