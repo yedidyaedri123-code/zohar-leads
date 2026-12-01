@@ -1,7 +1,7 @@
 /**
  * ZoharData — Supabase only. Leads, home-class closings, events,
  * rabbaniyot and users. No local CRM cache except the auth session
- * supabase-js keeps itself.
+ * supabase-js keeps itself, plus the theme preference in the page.
  */
 (function (global) {
   'use strict';
@@ -11,7 +11,15 @@
   var ADMIN_USERS = URL + '/functions/v1/admin-users';
   var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   var ASCII_USERNAME = /^[a-z0-9._-]{3,32}$/;
-  var UNICODE_USERNAME = /^[\p{L}\p{N}._-]{1,32}$/u;
+  var USERNAME = /^[\p{L}\p{N}._-](?:[\p{L}\p{N}._ -]{0,30}[\p{L}\p{N}._-])?$/u;
+  var USERNAME_HINT = 'שם המשתמש יכול להיות בעברית או באנגלית, כולל רווח. באנגלית בלי רווח: 3–32 תווים (אותיות, מספרים, נקודה, מקף או קו תחתון).';
+  var PHONE_HINT = 'מספר הטלפון אינו תקין. יש להזין מספר ישראלי, למשל 052-1234567';
+  var SCHEMA_HINT = 'חסר עדכון במסד הנתונים. יש להחיל את המיגרציה.';
+
+  var LEAD_EXTENDED = 'id,name,city,phone,rabbanit_ref,closer_id,status,notes,created_at,treatment_status,reminder_at,agent_id,source,cost,arrived_at,rabbaniyot(name)';
+  var LEAD_BASE = 'id,name,city,phone,rabbanit_ref,closer_id,status,notes,created_at,rabbaniyot(name)';
+  var CLASS_EXTENDED = 'id,lead_id,city,street,house_number,phone,rabbanit_ref,closer_id,closed_on,event_at,cancelled_at,cancel_reason,schedule_history,rabbaniyot(name)';
+  var CLASS_BASE = 'id,lead_id,city,street,house_number,phone,rabbanit_ref,closer_id,closed_on,event_at,rabbaniyot(name)';
 
   var client = null;
   var profile = null;
@@ -19,6 +27,7 @@
   var chain = Promise.resolve();
   var listeners = [];
   var refreshTimer = null;
+  var schemaReady = true;
 
   function enqueue(task) {
     var run = chain.then(function () { return task(); });
@@ -36,9 +45,15 @@
     refreshTimer = setTimeout(notify, 400);
   }
 
+  function missingColumn(error) {
+    var message = String(error && (error.message || error.details || '') || '');
+    return /does not exist|schema cache|could not find the/i.test(message);
+  }
+
   function translate(error) {
     var message = String(error && (error.message || error.details || '') || '');
     var status = error && (error.status || error.code);
+    if (missingColumn(error)) return new Error(SCHEMA_HINT);
     if (status === 401 || status === 403 || status === '42501' || /row-level security|permission denied/i.test(message)) {
       return new Error('אין הרשאה לבצע את הפעולה');
     }
@@ -59,16 +74,16 @@
   }
 
   function normalizeUsername(value) {
-    return String(value || '').trim().toLowerCase();
+    return String(value || '').trim().replace(/\s+/g, ' ').toLowerCase();
   }
 
   // Same rule as supabase/functions/admin-users/index.ts.
-  // ASCII usernames stay "<name>@zohar.local". Any other allowed name
-  // becomes "u" + lowercase hex of its UTF-8 bytes, because a Hebrew
-  // local-part is not a valid email.
+  // An existing ASCII username stays "<name>@zohar.local".
+  // Spaces or any non-ASCII name become "u" + lowercase hex of the UTF-8 bytes,
+  // because those characters are not a valid email local-part.
   function emailLocal(username) {
     if (ASCII_USERNAME.test(username)) return username;
-    if (!UNICODE_USERNAME.test(username) || !/[^\u0000-\u007F]/.test(username)) return '';
+    if (!USERNAME.test(username)) return '';
     var bytes = new TextEncoder().encode(username);
     if (bytes.length > 31) return '';
     var hex = '';
@@ -80,13 +95,110 @@
     var name = normalizeUsername(value);
     if (!name) return 'הזינו שם משתמש';
     if (emailLocal(name)) return '';
-    if (/[^\u0000-\u007F]/.test(name) && new TextEncoder().encode(name).length > 31) return 'שם המשתמש ארוך מדי';
-    return 'שם המשתמש יכול להיות בעברית או באנגלית, בלי רווחים. באנגלית: 3–32 תווים (אותיות, מספרים, נקודה, מקף או קו תחתון).';
+    if (USERNAME.test(name) && new TextEncoder().encode(name).length > 31) return 'שם המשתמש ארוך מדי';
+    return USERNAME_HINT;
   }
 
   function loginEmail(value) {
     var local = emailLocal(normalizeUsername(value));
     return local ? local + '@zohar.local' : '';
+  }
+
+  function digitsPhone(value) {
+    var digits = String(value || '').replace(/\D/g, '');
+    if (digits.indexOf('972') === 0) digits = '0' + digits.slice(3);
+    return digits;
+  }
+
+  function validIsraeliPhone(value) {
+    var digits = digitsPhone(value);
+    if (/^05\d{8}$/.test(digits)) return true;
+    if (/^07\d{8}$/.test(digits)) return true;
+    if (/^0[23489]\d{7}$/.test(digits)) return true;
+    return false;
+  }
+
+  function phoneError(value, required) {
+    var text = String(value || '').trim();
+    if (!text) return required ? PHONE_HINT : '';
+    return validIsraeliPhone(text) ? '' : PHONE_HINT;
+  }
+
+  function whatsappUrl(value) {
+    if (!validIsraeliPhone(value)) return '';
+    var digits = digitsPhone(value).replace(/^0/, '');
+    return 'https://wa.me/972' + digits;
+  }
+
+  function jerusalemParts(value) {
+    var date = value instanceof Date ? value : new Date(value);
+    if (isNaN(date.getTime())) return null;
+    var fmt = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Jerusalem',
+      weekday: 'short',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23'
+    });
+    var map = {};
+    fmt.formatToParts(date).forEach(function (part) {
+      if (part.type !== 'literal') map[part.type] = part.value;
+    });
+    var days = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    var hour = map.hour === '24' ? '00' : map.hour;
+    return {
+      weekday: days[map.weekday],
+      year: map.year,
+      month: map.month,
+      day: map.day,
+      hour: hour,
+      minute: map.minute,
+      key: map.year + '-' + map.month + '-' + map.day,
+      time: hour + ':' + map.minute
+    };
+  }
+
+  function prevKey(key) {
+    var parts = key.split('-').map(Number);
+    var d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]) - 86400000);
+    var p = function (n) { return String(n).padStart(2, '0'); };
+    return d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate());
+  }
+
+  function formatArrival(value, now) {
+    var parts = jerusalemParts(value);
+    if (!parts) return '';
+    var today = jerusalemParts(now || new Date());
+    if (!today) return parts.day + '.' + parts.month + '.' + parts.year + ' ' + parts.time;
+    if (parts.key === today.key) return 'היום ' + parts.time;
+    if (parts.key === prevKey(today.key)) return 'אתמול ' + parts.time;
+    return parts.day + '.' + parts.month + '.' + parts.year + ' ' + parts.time;
+  }
+
+  function timeToMinutes(value) {
+    var match = String(value || '').match(/^(\d{1,2}):(\d{2})/);
+    if (!match) return null;
+    return Number(match[1]) * 60 + Number(match[2]);
+  }
+
+  function slotOutside(rows, iso) {
+    var parts = jerusalemParts(iso);
+    if (!parts) return false;
+    var minutes = Number(parts.hour) * 60 + Number(parts.minute);
+    var list = rows || [];
+    if (!list.length) return minutes < 9 * 60 || minutes >= 22 * 60;
+    var row = null;
+    for (var i = 0; i < list.length; i++) {
+      if (Number(list[i].weekday) === parts.weekday) row = list[i];
+    }
+    if (!row || row.enabled === false) return true;
+    var start = timeToMinutes(row.start || row.start_time);
+    var end = timeToMinutes(row.end || row.end_time);
+    if (start == null || end == null) return false;
+    return minutes < start || minutes >= end;
   }
 
   function validPassword(value) {
@@ -118,7 +230,7 @@
     var code = String(payload && (payload.error || payload.code || payload.message) || '');
     var messages = {
       username_taken: 'שם המשתמש כבר תפוס',
-      invalid_username: 'שם המשתמש יכול להיות בעברית או באנגלית, בלי רווחים. באנגלית: 3–32 תווים (אותיות, מספרים, נקודה, מקף או קו תחתון).',
+      invalid_username: USERNAME_HINT,
       rabbaniya_id_required: 'לא ניתן ליצור את הרבנית. נסו שוב.',
       rabbaniya_name_taken: 'כבר קיימת רבנית בשם הזה',
       rabbaniya_already_linked: 'הרבנית הזו כבר משויכת למשתמש אחר',
@@ -166,6 +278,8 @@
   }
 
   function projectLead(row) {
+    var status = row.status === 'closed' ? 'closed' : 'not_closed';
+    var treatment = row.treatment_status || (status === 'closed' ? 'class_scheduled' : 'new');
     return {
       id: row.id,
       name: row.name || '',
@@ -174,13 +288,20 @@
       rabbanit: row.rabbanit_ref || '',
       rabbanitName: joinedName(row),
       closerId: row.closer_id || '',
-      status: row.status === 'closed' ? 'closed' : 'not_closed',
+      status: status,
       notes: row.notes || '',
-      createdAt: row.created_at || ''
+      createdAt: row.created_at || '',
+      treatment: treatment,
+      reminderAt: row.reminder_at || '',
+      agentId: row.agent_id || '',
+      source: row.source || '',
+      cost: num(row.cost, 0),
+      arrivedAt: row.arrived_at || row.created_at || ''
     };
   }
 
   function projectClass(row) {
+    var history = row.schedule_history;
     return {
       id: row.id,
       leadId: row.lead_id || '',
@@ -192,11 +313,15 @@
       rabbanitName: joinedName(row),
       closerId: row.closer_id || '',
       closedOn: row.closed_on || '',
-      eventAt: row.event_at || ''
+      eventAt: row.event_at || '',
+      cancelledAt: row.cancelled_at || '',
+      cancelReason: row.cancel_reason || '',
+      history: Array.isArray(history) ? history : []
     };
   }
 
   function projectEvent(row, finance) {
+    var known = { pending: 1, held: 1, did_not_happen: 1, cancelled: 1 };
     return {
       id: row.id,
       homeClassId: row.home_class_id || '',
@@ -210,7 +335,7 @@
       fundraiser: row.fundraiser || '',
       standingOrders: num(row.standing_orders, 0),
       cash: num(row.cash, 0),
-      status: row.status === 'did_not_happen' ? 'did_not_happen' : 'held',
+      status: known[row.status] ? row.status : 'held',
       activistId: row.activist_id || '',
       cost: num(finance && finance.cost, 0),
       eventCost: num(finance && finance.event_cost, 0),
@@ -324,12 +449,15 @@
           await client.auth.signOut();
         }
       }
-      client.auth.onAuthStateChange(function (event, session) {
-        if (event === 'SIGNED_OUT' && !session) profile = null;
-        if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session && session.user) {
-          if (!profile || profile.id !== session.user.id) {
-            loadProfile(session.user.id).catch(function () {});
-          }
+      // Do not call Supabase again inside this callback. A nested request can
+      // hold the auth lock and leave sign-in unresolved while the form is tapped again.
+      client.auth.onAuthStateChange(function (event, nextSession) {
+        if (event === 'SIGNED_OUT') profile = null;
+        if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'INITIAL_SESSION') && nextSession && nextSession.user) {
+          var userId = nextSession.user.id;
+          setTimeout(function () {
+            if (!profile || profile.id !== userId) loadProfile(userId).catch(function () {});
+          }, 0);
         }
       });
       listenForChanges();
@@ -485,21 +613,27 @@
     if (res.error) throw translate(res.error);
   }
 
-  function leadColumns() {
-    return 'id,name,city,phone,rabbanit_ref,closer_id,status,notes,created_at,rabbaniyot(name)';
-  }
-
   async function listLeads() {
     await init();
     requireUser();
     if (profile.role === 'activist') return [];
-    var res = await client.from('leads').select(leadColumns()).order('created_at', { ascending: false });
+    var res = await client.from('leads').select(LEAD_EXTENDED).order('created_at', { ascending: false });
+    if (res.error && missingColumn(res.error)) {
+      schemaReady = false;
+      res = await client.from('leads').select(LEAD_BASE).order('created_at', { ascending: false });
+    }
     if (res.error) throw translate(res.error);
-    return (res.data || []).map(projectLead);
+    return (res.data || []).map(projectLead).filter(function (lead) {
+      if (profile.role === 'call_center' && lead.agentId && lead.agentId !== profile.id) return false;
+      return true;
+    });
   }
 
-  function leadPayload(input, mode) {
+  function leadPayload(input) {
     var status = input.status === 'closed' ? 'closed' : 'not_closed';
+    var treatments = { new: 1, no_answer: 1, call_back: 1, not_interested: 1, class_scheduled: 1 };
+    var treatment = treatments[input.treatment] ? input.treatment : 'new';
+    if (treatment === 'class_scheduled') status = 'closed';
     var body = {
       name: String(input.name || '').trim(),
       city: String(input.city || '').trim(),
@@ -508,13 +642,29 @@
       notes: String(input.notes || '')
     };
     if (!body.name) throw new Error('מלאו את השם');
-    if (profile.role === 'admin' || (profile.role === 'call_center' && mode !== 'skip-ref')) {
+    var badPhone = phoneError(body.phone, false);
+    if (badPhone) throw new Error(badPhone);
+    if (profile.role === 'admin' || profile.role === 'call_center') {
       var ref = String(input.rabbanit || '').trim();
       body.rabbanit_ref = UUID.test(ref) ? ref : null;
+      if (schemaReady) {
+        body.treatment_status = treatment;
+        body.reminder_at = isoOrNull(input.reminderAt);
+      }
     }
     if (profile.role === 'admin') {
       var closer = String(input.closerId || '').trim();
       if (UUID.test(closer)) body.closer_id = closer;
+      if (schemaReady) {
+        body.source = String(input.source || '').trim();
+        body.cost = Math.max(0, num(input.cost, 0));
+        var arrived = isoOrNull(input.arrivedAt);
+        if (arrived) body.arrived_at = arrived;
+        if (input.agentId !== undefined) {
+          var agent = String(input.agentId || '').trim();
+          body.agent_id = UUID.test(agent) ? agent : null;
+        }
+      }
     }
     if (profile.role === 'rabbanit') delete body.rabbanit_ref;
     return body;
@@ -543,6 +693,31 @@
     });
   }
 
+  function claimLead(id) {
+    return enqueue(async function () {
+      await init();
+      requireUser();
+      if (profile.role !== 'call_center') throw new Error('אין הרשאה לבצע את הפעולה');
+      var updated = await client.from('leads').update({ agent_id: profile.id }).eq('id', id).is('agent_id', null).select('id');
+      if (updated.error) throw translate(updated.error);
+      if (!updated.data || !updated.data.length) throw new Error('הליד כבר נתפס');
+    });
+  }
+
+  function assignLeadAgents(plan) {
+    return enqueue(async function () {
+      await init();
+      await requireAdmin();
+      var items = plan || [];
+      for (var i = 0; i < items.length; i++) {
+        var item = items[i];
+        if (!item || !UUID.test(String(item.id || '')) || !UUID.test(String(item.agentId || ''))) continue;
+        var updated = await client.from('leads').update({ agent_id: item.agentId }).eq('id', item.id).is('agent_id', null).select('id');
+        if (updated.error) throw translate(updated.error);
+      }
+    });
+  }
+
   function deleteLead(id) {
     return enqueue(async function () {
       await init();
@@ -557,7 +732,11 @@
     await init();
     requireUser();
     if (profile.role === 'activist') return [];
-    var res = await client.from('home_classes').select('id,lead_id,city,street,house_number,phone,rabbanit_ref,closer_id,closed_on,event_at,rabbaniyot(name)').order('event_at', { ascending: false });
+    var res = await client.from('home_classes').select(CLASS_EXTENDED).order('event_at', { ascending: false });
+    if (res.error && missingColumn(res.error)) {
+      schemaReady = false;
+      res = await client.from('home_classes').select(CLASS_BASE).order('event_at', { ascending: false });
+    }
     if (res.error) throw translate(res.error);
     return (res.data || []).map(projectClass);
   }
@@ -574,9 +753,14 @@
       event_at: isoOrNull(input.eventAt)
     };
     if (!body.city || !body.phone) throw new Error('מלאו עיר וטלפון');
+    var badPhone = phoneError(body.phone, true);
+    if (badPhone) throw new Error(badPhone);
     if (!body.event_at) throw new Error('מלאו תאריך ושעת האירוע');
     if (profile.role === 'admin' || profile.role === 'call_center') {
       body.rabbanit_ref = UUID.test(ref) ? ref : null;
+      if (schemaReady && input.scheduleHistory) body.schedule_history = input.scheduleHistory;
+      if (schemaReady && input.cancelledAt !== undefined) body.cancelled_at = input.cancelledAt || null;
+      if (schemaReady && input.cancelReason !== undefined) body.cancel_reason = input.cancelReason || null;
     }
     if (profile.role === 'admin') {
       var closer = String(input.closerId || '').trim();
@@ -602,6 +786,7 @@
       }
       var inserted = await client.from('home_classes').insert(body).select('id').single();
       if (inserted.error) throw translate(inserted.error);
+      return inserted.data && inserted.data.id;
     });
   }
 
@@ -619,12 +804,16 @@
     await init();
     requireUser();
     if (profile.role === 'call_center') return [];
-    var res = await client.from('events').select('id,home_class_id,phone,city,street,house_number,event_at,rabbanit_ref,rabbanit_ref_manual,fundraiser,standing_orders,cash,status,activist_id,rabbaniyot(name)').order('event_at', { ascending: false });
+    var columns = 'id,home_class_id,phone,city,street,house_number,event_at,rabbanit_ref,rabbanit_ref_manual,fundraiser,standing_orders,cash,status,activist_id,rabbaniyot(name)';
+    var res = await client.from('events').select(columns).order('event_at', { ascending: false });
     if (res.error && /rabbanit_ref_manual/.test(res.error.message || '')) {
       res = await client.from('events').select('id,home_class_id,phone,city,street,house_number,event_at,rabbanit_ref,fundraiser,standing_orders,cash,status,activist_id,rabbaniyot(name)').order('event_at', { ascending: false });
     }
     if (res.error) throw translate(res.error);
     var rows = res.data || [];
+    if (profile.role === 'activist') {
+      rows = rows.filter(function (row) { return row.activist_id === profile.id; });
+    }
     var finance = {};
     if (profile.role === 'admin' && rows.length) {
       var fin = await client.from('event_finance').select('event_id,cost,event_cost,one_time,monthly_amount,order_start').in('event_id', rows.map(function (row) { return row.id; }));
@@ -633,29 +822,47 @@
     return rows.map(function (row) { return projectEvent(row, finance[row.id]); });
   }
 
+  function eventStatusOf(input) {
+    if (input.didNotHappen) return 'did_not_happen';
+    var status = input.status || 'pending';
+    if (status === 'pending' || status === 'held' || status === 'did_not_happen' || status === 'cancelled') return status;
+    return 'pending';
+  }
+
   function eventEntry(input) {
     var ref = String(input.rabbanit || '').trim();
-    return {
+    var status = eventStatusOf(input);
+    var orders = Math.max(0, Math.round(num(input.standingOrders, 0)));
+    var cash = Math.max(0, num(input.cash, 0));
+    if (status === 'did_not_happen' && input.report) {
+      orders = 0;
+      cash = 0;
+    }
+    var body = {
       fundraiser: String(input.fundraiser || '').trim(),
-      standing_orders: Math.max(0, Math.round(num(input.standingOrders, 0))),
-      cash: Math.max(0, num(input.cash, 0)),
-      status: input.didNotHappen || input.status === 'did_not_happen' ? 'did_not_happen' : 'held',
-      rabbanit_ref: UUID.test(ref) ? ref : null,
-      rabbanit_ref_manual: true
+      standing_orders: orders,
+      cash: cash,
+      status: status
     };
+    if (!input.report) body.rabbanit_ref = UUID.test(ref) ? ref : null;
+    return body;
   }
 
   function saveEvent(input) {
     return enqueue(async function () {
       await init();
       requireUser();
-      if (profile.role === 'call_center') throw new Error('אין הרשאה לבצע את הפעולה');
+      if (profile.role === 'call_center' || profile.role === 'rabbanit') throw new Error('אין הרשאה לבצע את הפעולה');
       input = input || {};
+      if (input.phone) {
+        var badPhone = phoneError(input.phone, false);
+        if (badPhone) throw new Error(badPhone);
+      }
       var body = eventEntry(input);
       if (profile.role === 'admin') {
         var activist = String(input.activistId || '').trim();
         body.activist_id = UUID.test(activist) ? activist : null;
-        if (!input.homeClassId) {
+        if (!input.report && !input.homeClassId) {
           body.phone = String(input.phone || '').trim();
           body.city = String(input.city || '').trim();
           body.street = String(input.street || '').trim();
@@ -665,21 +872,13 @@
       }
       if (input.id) {
         var updated = await client.from('events').update(body).eq('id', input.id).select('id');
-        if (updated.error && /rabbanit_ref_manual/.test(updated.error.message || '')) {
-          delete body.rabbanit_ref_manual;
-          updated = await client.from('events').update(body).eq('id', input.id).select('id');
-        }
         if (updated.error) throw translate(updated.error);
         if (!updated.data || !updated.data.length) throw new Error('האירוע לא נמצא');
-        if (profile.role === 'admin') await syncEventFinance(input.id, input);
+        if (profile.role === 'admin' && !input.report) await syncEventFinance(input.id, input);
         return;
       }
       if (profile.role !== 'admin') throw new Error('אין הרשאה לבצע את הפעולה');
       var inserted = await client.from('events').insert(body).select('id').single();
-      if (inserted.error && /rabbanit_ref_manual/.test(inserted.error.message || '')) {
-        delete body.rabbanit_ref_manual;
-        inserted = await client.from('events').insert(body).select('id').single();
-      }
       if (inserted.error) throw translate(inserted.error);
       await syncEventFinance(inserted.data.id, input);
     });
@@ -710,11 +909,126 @@
     });
   }
 
+  function projectAvailability(row) {
+    return {
+      rabbanitId: row.rabbanit_id,
+      weekday: Number(row.weekday),
+      enabled: row.enabled !== false,
+      start: String(row.start_time || '09:00').slice(0, 5),
+      end: String(row.end_time || '22:00').slice(0, 5)
+    };
+  }
+
+  async function listAvailability() {
+    await init();
+    requireUser();
+    if (profile.role === 'activist') return [];
+    var res = await client.from('rabbanit_availability').select('rabbanit_id,weekday,enabled,start_time,end_time');
+    if (res.error && missingColumn(res.error)) {
+      schemaReady = false;
+      return [];
+    }
+    if (res.error) throw translate(res.error);
+    return (res.data || []).map(projectAvailability);
+  }
+
+  function saveAvailability(rabbanitId, days) {
+    return enqueue(async function () {
+      await init();
+      requireUser();
+      if (profile.role !== 'admin' && profile.role !== 'rabbanit') throw new Error('אין הרשאה לבצע את הפעולה');
+      if (!UUID.test(String(rabbanitId || ''))) throw new Error('הרבנית לא נמצאה');
+      var rows = (days || []).map(function (day) {
+        return {
+          rabbanit_id: rabbanitId,
+          weekday: Number(day.weekday),
+          enabled: day.enabled !== false,
+          start_time: day.start || '09:00',
+          end_time: day.end || '22:00'
+        };
+      });
+      var res = await client.from('rabbanit_availability').upsert(rows, { onConflict: 'rabbanit_id,weekday' });
+      if (res.error) throw translate(res.error);
+    });
+  }
+
+  async function listGoals() {
+    await init();
+    requireUser();
+    if (profile.role !== 'admin' && profile.role !== 'rabbanit') return [];
+    var res = await client.from('rabbanit_goals').select('rabbanit_id,month,classes_target,orders_target');
+    if (res.error && missingColumn(res.error)) {
+      schemaReady = false;
+      return [];
+    }
+    if (res.error) throw translate(res.error);
+    return (res.data || []).map(function (row) {
+      return {
+        rabbanitId: row.rabbanit_id,
+        month: String(row.month || '').slice(0, 10),
+        classesTarget: num(row.classes_target, 10),
+        ordersTarget: num(row.orders_target, 40)
+      };
+    });
+  }
+
+  function saveGoal(input) {
+    return enqueue(async function () {
+      await init();
+      await requireAdmin();
+      var month = dateOrNull(input && input.month);
+      if (!UUID.test(String(input && input.rabbanitId || '')) || !month) throw new Error('מלאו את היעד');
+      var res = await client.from('rabbanit_goals').upsert({
+        rabbanit_id: input.rabbanitId,
+        month: month,
+        classes_target: Math.max(0, Math.round(num(input.classesTarget, 10))),
+        orders_target: Math.max(0, Math.round(num(input.ordersTarget, 40)))
+      }, { onConflict: 'rabbanit_id,month' });
+      if (res.error) throw translate(res.error);
+    });
+  }
+
+  async function listDuplicates() {
+    await init();
+    requireUser();
+    var res = await client.rpc('lead_duplicate_names');
+    if (res.error && /could not find the function|does not exist|schema cache/i.test(res.error.message || '')) return null;
+    if (res.error) throw translate(res.error);
+    return (res.data || []).map(function (row) {
+      return { leadId: row.lead_id, otherName: row.other_name || '' };
+    });
+  }
+
+  async function listAudit() {
+    await init();
+    await requireAdmin();
+    var res = await client.from('audit_log').select('id,at,action,entity,entity_id,details,user_id,profiles(display_name,role)').order('at', { ascending: false }).limit(200);
+    if (res.error && missingColumn(res.error)) {
+      schemaReady = false;
+      return [];
+    }
+    if (res.error) throw translate(res.error);
+    return (res.data || []).map(function (row) {
+      var who = row.profiles || {};
+      if (Array.isArray(who)) who = who[0] || {};
+      return {
+        id: row.id,
+        at: row.at,
+        action: row.action || '',
+        entity: row.entity || '',
+        entityId: row.entity_id || '',
+        userName: who.display_name || '',
+        role: who.role || ''
+      };
+    });
+  }
+
   global.ZoharData = {
     init: init,
     login: login,
     logout: logout,
     session: currentSession,
+    schemaReady: function () { return schemaReady; },
     onChange: function (fn) { if (typeof fn === 'function') listeners.push(fn); },
     listRabbaniyot: listRabbaniyot,
     saveRabbaniya: saveRabbaniya,
@@ -725,12 +1039,28 @@
     changeOwnPassword: changeOwnPassword,
     listLeads: listLeads,
     saveLead: saveLead,
+    claimLead: claimLead,
+    assignLeadAgents: assignLeadAgents,
     deleteLead: deleteLead,
     listHomeClasses: listHomeClasses,
     saveHomeClass: saveHomeClass,
     deleteHomeClass: deleteHomeClass,
     listEvents: listEvents,
     saveEvent: saveEvent,
-    deleteEvent: deleteEvent
+    deleteEvent: deleteEvent,
+    listAvailability: listAvailability,
+    saveAvailability: saveAvailability,
+    listGoals: listGoals,
+    saveGoal: saveGoal,
+    listAudit: listAudit,
+    listDuplicates: listDuplicates,
+    usernameError: usernameError,
+    phoneError: phoneError,
+    digitsPhone: digitsPhone,
+    whatsappUrl: whatsappUrl,
+    formatArrival: formatArrival,
+    jerusalemParts: jerusalemParts,
+    slotOutside: slotOutside,
+    normalizeUsername: normalizeUsername
   };
-})(window);
+})(typeof window !== 'undefined' ? window : global);

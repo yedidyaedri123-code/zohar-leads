@@ -18,19 +18,20 @@ function json(body: unknown, status = 200) {
 
 const ROLES = ["admin", "activist", "rabbanit", "call_center"];
 const ASCII_USERNAME = /^[a-z0-9._-]{3,32}$/;
-const UNICODE_USERNAME = /^[\p{L}\p{N}._-]{1,32}$/u;
+// Letters, digits, dot, underscore, hyphen, and internal spaces (Hebrew names included).
+const USERNAME = /^[\p{L}\p{N}._-](?:[\p{L}\p{N}._ -]{0,30}[\p{L}\p{N}._-])?$/u;
 const EMAIL_DOMAIN = "zohar.local";
 
 // Keep in sync with emailLocal() in data.js.
 // An existing ASCII username stays "<name>@zohar.local".
-// A name with any non-ASCII character becomes "u" + lowercase hex of its UTF-8 bytes.
+// Spaces or any non-ASCII name become "u" + lowercase hex of the UTF-8 bytes.
 function normalizeUsername(raw: unknown): string {
-  return String(raw ?? "").trim().toLowerCase();
+  return String(raw ?? "").trim().replace(/\s+/g, " ").toLowerCase();
 }
 
 function emailLocal(username: string): string | null {
   if (ASCII_USERNAME.test(username)) return username;
-  if (!UNICODE_USERNAME.test(username) || !/[^\u0000-\u007F]/.test(username)) return null;
+  if (!USERNAME.test(username)) return null;
   const bytes = new TextEncoder().encode(username);
   if (bytes.length > 31) return null;
   let hex = "";
