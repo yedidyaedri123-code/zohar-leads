@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#1e3a8a">
+<meta name="theme-color" content="#1E3A8A">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,67 +14,191 @@
 <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+(function () {
+  try {
+    var mode = localStorage.getItem('zohar_theme') || 'system';
+    if (mode === 'light' || mode === 'dark') document.documentElement.setAttribute('data-theme', mode);
+  } catch (err) {}
+})();
+</script>
 <style>
+:root {
+  --bg: #F8F6F0;
+  --card: #FFFCF8;
+  --ink: #1A2433;
+  --muted: #4A5560;
+  --brand: #1E3A8A;
+  --brand-soft: #34548C;
+  --brand-wash: #EDEFF5;
+  --gold: #C9A227;
+  --gold-soft: #F3E6B3;
+  --gold-wash: #F8F2DE;
+  --bronze: #6B4A1E;
+  --bd: #E6E1D6;
+  --ok-fg: #1F6B45;
+  --ok-bg: #E6F5EC;
+  --bad-fg: #9B2C2C;
+  --bad-bg: #F8E8E8;
+  --warn-fg: #6B4A1E;
+  --warn-bg: #F8F2DE;
+  --btn: #1E3A8A;
+  --btn-fg: #FFFFFF;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #161B24;
+  --card: #1C2430;
+  --ink: #E8EDF2;
+  --muted: #A8B4C4;
+  --brand: #8FB4E8;
+  --brand-soft: #8FB4E8;
+  --brand-wash: #243044;
+  --gold: #E6C35C;
+  --gold-soft: #F3E6B3;
+  --gold-wash: #2A2618;
+  --bronze: #E6C48A;
+  --bd: #2C3744;
+  --ok-fg: #8ED4AE;
+  --ok-bg: #163528;
+  --bad-fg: #F0A8A8;
+  --bad-bg: #3A1D1D;
+  --warn-fg: #F3E6B3;
+  --warn-bg: #3A3018;
+  --btn: #1E3A8A;
+  --btn-fg: #FFFFFF;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161B24;
+    --card: #1C2430;
+    --ink: #E8EDF2;
+    --muted: #A8B4C4;
+    --brand: #8FB4E8;
+    --brand-soft: #8FB4E8;
+    --brand-wash: #243044;
+    --gold: #E6C35C;
+    --gold-soft: #F3E6B3;
+    --gold-wash: #2A2618;
+    --bronze: #E6C48A;
+    --bd: #2C3744;
+    --ok-fg: #8ED4AE;
+    --ok-bg: #163528;
+    --bad-fg: #F0A8A8;
+    --bad-bg: #3A1D1D;
+    --warn-fg: #F3E6B3;
+    --warn-bg: #3A3018;
+    --btn: #1E3A8A;
+    --btn-fg: #FFFFFF;
+    color-scheme: dark;
+  }
+}
 * { box-sizing: border-box; }
-body { font-family: 'Heebo', sans-serif; background: #f1f5f9; margin: 0; color: #1e293b; padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
-.login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #1e3a8a, #3b82f6); padding: calc(1rem + env(safe-area-inset-top)) 1rem calc(1rem + env(safe-area-inset-bottom)); }
-.login-box { background: white; padding: 2rem; border-radius: 16px; width: 90%; max-width: 380px; }
-.login-box h1 { text-align: center; color: #1e3a8a; margin: 0 0 1.5rem; }
+body { font-family: 'Heebo', sans-serif; background: var(--bg); margin: 0; color: var(--ink); font-size: 16px; line-height: 1.45; padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+::placeholder { color: var(--muted); opacity: 1; }
+a { color: var(--brand); }
+.login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--brand-wash); padding: calc(1rem + env(safe-area-inset-top)) 1rem calc(1rem + env(safe-area-inset-bottom)); }
+.login-box { background: var(--card); padding: 2rem; border-radius: 16px; width: 90%; max-width: 380px; border: 1px solid var(--bd); }
+.login-box h1 { text-align: center; color: var(--brand); margin: 0 0 1.5rem; }
 .form-group { margin-bottom: 0.9rem; }
 .form-group label { display: block; margin-bottom: 0.3rem; font-weight: 500; }
-.form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.7rem; border: 1px solid #e2e8f0; border-radius: 8px; font-family: inherit; font-size: 1rem; }
+.form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.7rem; border: 1px solid var(--bd); border-radius: 8px; font-family: inherit; font-size: 1rem; background: var(--card); color: var(--ink); }
 .password-field { position: relative; }
-.password-field input { padding-left: 2.7rem; }
-.password-field .eye { position: absolute; left: 0.3rem; top: 50%; transform: translateY(-50%); border: none; background: transparent; color: #1e3a8a; width: 2.2rem; height: 2.2rem; padding: 0.35rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.password-field input { padding-left: 3rem; }
+.password-field .eye { position: absolute; left: 0.15rem; top: 50%; transform: translateY(-50%); border: none; background: transparent; color: var(--brand); width: 44px; height: 44px; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .form-group input[type="checkbox"] { width: auto; padding: 0; }
-input:disabled, select:disabled, textarea:disabled { background: #f8fafc; color: #334155; opacity: 1; }
-.btn { background: #1e3a8a; color: white; border: none; padding: 0.7rem 1.1rem; border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: 600; font-size: 1rem; }
-.btn-outline { background: transparent; color: #1e3a8a; border: 1.5px solid #1e3a8a; }
-.header { background: #1e3a8a; color: white; padding: calc(0.8rem + env(safe-area-inset-top)) 1rem 0.8rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
-.header h1 { margin: 0; font-size: 1.2rem; }
-.header .btn { background: transparent; border: 1px solid white; padding: 0.45rem 0.7rem; font-size: 0.85rem; }
-.container { max-width: 720px; margin: 0 auto; padding: 0.8rem 0.8rem calc(5.2rem + env(safe-area-inset-bottom)); }
-.page-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.7rem; }
+input:disabled, select:disabled, textarea:disabled { background: var(--brand-wash); color: var(--ink); opacity: 1; }
+.btn { background: var(--btn); color: var(--btn-fg); border: none; padding: 0.7rem 1.1rem; border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: 600; font-size: 1rem; min-height: 44px; }
+.btn-outline { background: transparent; color: var(--brand); border: 1.5px solid var(--brand); }
+.btn-bad { background: #9B2C2C; color: #FFFFFF; }
+.header { position: sticky; top: 0; z-index: 20; background: var(--card); color: var(--brand); border-bottom: 3px solid var(--gold); padding: calc(0.55rem + env(safe-area-inset-top)) 0.8rem 0.55rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.brand { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
+.brand img { width: 36px; height: 36px; }
+.header h1 { margin: 0; font-size: 1.2rem; color: var(--brand); }
+.header small { color: var(--muted); }
+.header-actions { display: flex; gap: 0.35rem; }
+.header .btn { padding: 0.45rem 0.7rem; }
+.container { max-width: 760px; margin: 0 auto; padding: 0.8rem 0.8rem calc(5.6rem + env(safe-area-inset-bottom)); }
+.page-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.7rem; flex-wrap: wrap; }
 .page-head h2 { margin: 0; font-size: 1.25rem; }
 .toolbar { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
-.toolbar select, .toolbar .btn { flex: 1 1 140px; min-width: 0; }
+.toolbar select, .toolbar .btn, .toolbar input[type="search"], .toolbar input[type="text"] { flex: 1 1 140px; min-width: 0; min-height: 44px; }
+.toolbar input, .toolbar select { padding: 0.65rem; border: 1px solid var(--bd); border-radius: 8px; font-family: inherit; font-size: 1rem; background: var(--card); color: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.7rem; }
+.chip { min-height: 44px; padding: 0.4rem 0.85rem; border-radius: 999px; border: 1px solid var(--bd); background: var(--card); color: var(--ink); font: inherit; font-weight: 600; }
+.chip.active { background: var(--gold-soft); border-color: var(--gold); color: var(--ink); }
+.banner { background: var(--gold-wash); color: var(--ink); border: 1px solid var(--bd); border-radius: 12px; padding: 0.7rem 0.85rem; margin: 0 0 0.45rem; }
 .cards { display: flex; flex-direction: column; gap: 0.65rem; }
-.card { background: white; border-radius: 14px; padding: 0.9rem; border-right: 4px solid #1e3a8a; box-shadow: 0 1px 2px rgba(15,23,42,.05); }
-.card h3 { margin: 0 0 0.25rem; font-size: 1.05rem; }
-.card p { margin: 0.12rem 0; color: #475569; font-size: 0.92rem; }
-.card .row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.65rem; }
-.badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
-.badge.ok { background: #d1fae5; color: #065f46; }
-.badge.no { background: #fee2e2; color: #991b1b; }
-.badge.muted { background: #e2e8f0; color: #334155; }
-.group-title { margin: 0.8rem 0 0.35rem; color: #1e3a8a; font-size: 0.95rem; }
-.bottom-nav { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; display: flex; background: white; border-top: 1px solid #e2e8f0; padding: 0.35rem 0.3rem calc(0.35rem + env(safe-area-inset-bottom)); }
-.bottom-nav button { flex: 1; border: none; background: transparent; font-family: inherit; font-weight: 700; color: #64748b; padding: 0.45rem 0.15rem; border-radius: 10px; font-size: 0.75rem; line-height: 1.15; white-space: normal; }
-.bottom-nav button.active { background: #1e3a8a; color: white; }
+.card, .card-btn { background: var(--card); border: 1px solid var(--bd); border-radius: 14px; }
+.card { padding: 0.9rem; }
+.card-btn { width: 100%; text-align: right; font: inherit; color: inherit; cursor: pointer; padding: 0.9rem; min-height: 44px; display: block; }
+.card h3, .card-btn h3 { margin: 0 0 0.25rem; font-size: 1.05rem; }
+.card p, .card-btn p { margin: 0.12rem 0; color: var(--muted); font-size: 0.875rem; }
+.card .row, .actions { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.7rem; }
+.badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.875rem; font-weight: 700; }
+.badge.ok { background: var(--ok-bg); color: var(--ok-fg); }
+.badge.no { background: var(--bad-bg); color: var(--bad-fg); }
+.badge.warn, .badge.muted { background: var(--warn-bg); color: var(--warn-fg); }
+.group-title { margin: 0.8rem 0 0.35rem; color: var(--brand); font-size: 1rem; }
+.bottom-nav { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; display: flex; overflow-x: auto; background: var(--card); border-top: 1px solid var(--bd); padding: 0 0.2rem calc(0.15rem + env(safe-area-inset-bottom)); }
+.bottom-nav button { flex: 1 0 auto; min-width: 4.6rem; min-height: 44px; border: none; border-top: 3px solid transparent; background: transparent; font-family: inherit; font-weight: 600; color: var(--muted); padding: 0.45rem 0.35rem; font-size: 0.875rem; line-height: 1.2; }
+.bottom-nav button.active { color: var(--brand); font-weight: 700; border-top-color: var(--gold); background: transparent; }
 .hidden { display: none !important; }
-.modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 1000; align-items: flex-end; justify-content: center; }
+.modal { display: none; position: fixed; inset: 0; background: rgba(26, 36, 51, .45); z-index: 1000; align-items: flex-end; justify-content: center; }
 .modal.active { display: flex; }
-.modal-content { background: white; padding: 1.1rem 1.1rem calc(1rem + env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; }
+.modal-content { background: var(--card); color: var(--ink); padding: 1.1rem 1.1rem calc(1rem + env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; }
 .table-wrap { width: 100%; overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; }
-th, td { padding: 0.65rem; text-align: right; border-bottom: 1px solid #e2e8f0; font-size: 0.9rem; }
-th { background: #f8fafc; }
-.install-bar { position: fixed; z-index: 40; left: 0; right: 0; bottom: calc(3.6rem + env(safe-area-inset-bottom)); display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; background: #fff; border-top: 1px solid #e2e8f0; padding: 0.55rem 0.7rem; text-align: center; }
-.install-ios { margin: 0; font-size: 0.88rem; }
-.hint { color: #64748b; font-size: 0.88rem; margin: 0 0 1rem; text-align: center; }
+table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; }
+th, td { padding: 0.65rem; text-align: right; border-bottom: 1px solid var(--bd); font-size: 0.875rem; }
+th { background: var(--brand-wash); }
+.install-bar { position: fixed; z-index: 40; left: 0; right: 0; bottom: calc(4.2rem + env(safe-area-inset-bottom)); display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; background: var(--card); border-top: 1px solid var(--bd); padding: 0.55rem 0.7rem; }
+.install-ios { margin: 0; font-size: 0.875rem; }
+.hint { color: var(--muted); font-size: 0.875rem; margin: 0 0 1rem; text-align: center; }
 .lock-actions { display: flex; flex-direction: column; gap: 0.55rem; }
-.lock-actions .btn { line-height: 1.35; }
-.lock-error { color: #991b1b; font-size: 0.92rem; margin: 0 0 0.8rem; text-align: center; }
-.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; margin-bottom: 0.8rem; }
-.switch-row input { width: 1.25rem; height: 1.25rem; }
+.lock-error { color: var(--bad-fg); font-size: 0.95rem; margin: 0 0 0.8rem; text-align: center; }
+.switch-row, .radio-row { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; margin-bottom: 0.7rem; min-height: 44px; }
+.links { display: flex; flex-wrap: wrap; gap: 0.35rem 0.8rem; }
+.links a { min-height: 44px; display: inline-flex; align-items: center; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.8rem; }
+.tile { background: var(--gold-wash); border-radius: 12px; padding: 0.8rem; }
+.tile b { display: block; font-size: 1.25rem; color: var(--ink); }
+.tile span { color: var(--muted); font-size: 0.875rem; }
+.bar { height: 12px; background: var(--brand-wash); border-radius: 999px; overflow: hidden; margin: 0.25rem 0 0.6rem; }
+.bar > i { display: block; height: 100%; background: var(--brand); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.3rem; }
+.cal-head { text-align: center; color: var(--muted); font-size: 0.875rem; font-weight: 700; padding: 0.2rem 0; }
+.cal-day { min-height: 4.6rem; background: var(--card); border: 1px solid var(--bd); border-radius: 10px; padding: 0.3rem; text-align: right; font: inherit; color: var(--ink); cursor: pointer; }
+.cal-day.pad { background: transparent; border-color: transparent; min-height: 0; cursor: default; }
+.cal-day.today { border: 2px solid var(--gold); }
+.cal-day.open { background: var(--gold-wash); }
+.cal-day .num { font-weight: 700; display: block; }
+.cal-day .meta { display: block; font-size: 0.875rem; line-height: 1.25; color: var(--brand); }
+.cal-day .taken { display: block; font-size: 0.875rem; line-height: 1.25; color: var(--bronze); }
+.section-title { margin: 1rem 0 0.4rem; font-size: 1.05rem; }
+.empty { color: var(--muted); }
 body[data-role="activist"] .nav-leads,
 body[data-role="activist"] .nav-closings,
-body[data-role="activist"] .nav-admin,
+body[data-role="activist"] .nav-summary,
+body[data-role="activist"] .nav-goals,
+body[data-role="activist"] .nav-more,
+body[data-role="activist"] .nav-me,
+body[data-role="activist"] .nav-calendar,
 body[data-role="call_center"] .nav-events,
-body[data-role="call_center"] .nav-admin,
-body[data-role="rabbanit"] .nav-admin,
+body[data-role="call_center"] .nav-summary,
+body[data-role="call_center"] .nav-goals,
+body[data-role="call_center"] .nav-more,
+body[data-role="call_center"] .nav-me,
+body[data-role="rabbanit"] .nav-summary,
+body[data-role="rabbanit"] .nav-goals,
+body[data-role="rabbanit"] .nav-more,
+body:not([data-role="rabbanit"]) .nav-me,
 body:not([data-role="admin"]) .admin-only,
-body:not([data-role="admin"]):not([data-role="call_center"]) .closer-tools { display: none !important; }
+body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
 @media (min-width: 800px) {
   .modal { align-items: center; }
   .modal-content { border-radius: 16px; margin: 1rem; }
@@ -85,12 +209,12 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .closer-tools { dis
 <div id="loginScreen" class="login-screen">
   <div class="login-box">
     <h1>לידים</h1>
-    <div style="text-align:center;margin-bottom:1rem;"><img src="icons/icon-192.png" alt="לוגו" style="height:72px;"></div>
-    <form id="loginForm" onsubmit="return onLogin(event);">
-      <div class="form-group"><label>שם משתמש</label><input id="loginUser" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="שם משתמש"></div>
-      <p style="font-size:0.8rem;color:#64748b;margin:-0.3rem 0 0.8rem;">עברית או אנגלית, בלי רווחים</p>
-      <div class="form-group"><label>סיסמה</label><div class="password-field"><input id="loginPass" type="password" autocomplete="current-password"><button type="button" class="eye" data-toggle-password="loginPass" aria-label="הצג סיסמה" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
-      <button class="btn" type="submit" style="width:100%;">כניסה</button>
+    <div style="text-align:center;margin-bottom:1rem;"><img src="icons/icon-192.png" alt="לוגו זוהר" style="height:72px;"></div>
+    <form id="loginForm">
+      <div class="form-group"><label for="loginUser">שם משתמש</label><input id="loginUser" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="שם משתמש"></div>
+      <p class="hint">עברית או אנגלית, אפשר גם רווחים</p>
+      <div class="form-group"><label for="loginPass">סיסמה</label><div class="password-field"><input id="loginPass" type="password" autocomplete="current-password"><button type="button" class="eye" data-toggle-password="loginPass" aria-label="הצג סיסמה" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+      <button class="btn" id="loginBtn" type="submit" style="width:100%;">כניסה</button>
     </form>
   </div>
 </div>
@@ -101,7 +225,7 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .closer-tools { dis
     <p id="lockUser" class="hint"></p>
     <p id="lockError" class="lock-error hidden"></p>
     <div class="lock-actions">
-      <button type="button" class="btn" id="lockBiometric">כניסה עם טביעת אצבע /<br>זיהוי פנים</button>
+      <button type="button" class="btn" id="lockBiometric">כניסה עם טביעת אצבע / זיהוי פנים</button>
       <button type="button" class="btn btn-outline" id="lockPassword">כניסה עם סיסמה</button>
     </div>
   </div>
@@ -109,177 +233,289 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .closer-tools { dis
 
 <div id="app" class="hidden">
   <div class="header">
-    <div><h1>לידים</h1><small id="userInfo"></small></div>
-    <div style="display:flex;gap:0.35rem;">
-      <button type="button" class="btn" onclick="openSettings()">הגדרות</button>
-      <button type="button" class="btn" onclick="doLogout()">יציאה</button>
+    <div class="brand"><img src="icons/icon-192.png" alt=""><div><h1>לידים</h1><small id="userInfo"></small></div></div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-outline" id="openSettings">הגדרות</button>
+      <button type="button" class="btn btn-outline" id="logoutBtn">יציאה</button>
     </div>
   </div>
   <div class="container">
     <section id="panel-leads">
-      <div class="page-head"><h2>לידים</h2><button type="button" class="btn" onclick="openLeadModal()">+ ליד</button></div>
+      <div class="page-head"><h2>לידים</h2><button type="button" class="btn" id="addLead">+ ליד</button></div>
+      <div id="leadBanners"></div>
+      <div class="chips" id="leadChips">
+        <button type="button" class="chip active" data-chip="">הכל</button>
+        <button type="button" class="chip" data-chip="unassigned">ללא שיוך</button>
+        <button type="button" class="chip" data-chip="open">טרם נסגרו</button>
+        <button type="button" class="chip" data-chip="needs">דורשים טיפול</button>
+      </div>
       <div class="toolbar">
-        <input id="leadSearch" placeholder="חיפוש שם או טלפון" oninput="renderLeads()" style="flex:1 1 100%;padding:0.65rem;border:1px solid #e2e8f0;border-radius:8px;font-family:inherit;">
-        <select id="filterLeadStatus" onchange="renderLeads()"><option value="">כל הסטטוסים</option><option value="closed">נסגר</option><option value="not_closed">לא נסגר</option></select>
-        <select id="filterRabbanit" class="closer-tools" onchange="renderLeads()"><option value="">כל הרבניות</option><option value="general">לידים כלליים</option></select>
-        <select id="filterCloser" class="admin-only" onchange="renderLeads()"><option value="">כל הסוגרות</option></select>
-        <button type="button" class="btn btn-outline admin-only" id="myLeadsBtn" onclick="showMyLeads()">הלידים שלי</button>
-        <button type="button" class="btn btn-outline admin-only" id="groupCloserBtn" onclick="toggleGroupLeads()">קבץ לפי סוגרת</button>
+        <input id="leadSearch" type="search" placeholder="חיפוש שם או טלפון" style="flex:1 1 100%;">
+        <select id="filterLeadStatus"><option value="">כל הסטטוסים</option><option value="closed">נסגר</option><option value="not_closed">לא נסגר</option></select>
+        <select id="filterRabbanit" class="cc-admin"><option value="">כל הרבניות</option><option value="general">לידים כלליים</option></select>
+        <select id="filterCloser" class="admin-only"><option value="">כל הסוגרות</option></select>
+        <select id="filterAgent" class="admin-only"><option value="">כל המוקדניות</option></select>
+        <button type="button" class="btn btn-outline admin-only" id="myLeadsBtn">הלידים שלי</button>
+        <button type="button" class="btn btn-outline admin-only" id="groupCloserBtn">קבץ לפי סוגרת</button>
+        <button type="button" class="btn btn-outline admin-only" id="autoAssignBtn">חלוקה אוטומטית של לידים למוקדניות</button>
       </div>
       <div id="leadCards" class="cards"></div>
     </section>
 
     <section id="panel-closings" class="hidden">
-      <div class="page-head"><h2>סגירת חוגי בית</h2><button type="button" class="btn" onclick="openClosingModal()">+ סגירה</button></div>
+      <div class="page-head"><h2>סגירת חוגי בית</h2><button type="button" class="btn" id="addClosing">+ סגירה</button></div>
       <div class="toolbar">
-        <button type="button" class="btn btn-outline" id="myClosingsBtn" onclick="showMyClosings()">הסגירות שלי</button>
-        <select id="filterClosingCloser" class="admin-only" onchange="renderClosings()"><option value="">כל הסוגרות</option></select>
-        <select id="filterClosingRabbanit" class="closer-tools" onchange="renderClosings()"><option value="">כל הרבניות</option></select>
+        <button type="button" class="btn btn-outline" id="myClosingsBtn">הסגירות שלי</button>
+        <select id="filterClosingCloser" class="admin-only"><option value="">כל הסוגרות</option></select>
+        <select id="filterClosingRabbanit" class="cc-admin"><option value="">כל הרבניות</option></select>
       </div>
       <div id="closingCards" class="cards"></div>
     </section>
 
+    <section id="panel-calendar" class="hidden">
+      <div class="page-head"><h2>יומן זמינות</h2></div>
+      <p class="hint" style="text-align:right;">ימים שרבניות יכולות לארח חוג בית. «תפוס» הוא חוג שכבר נקבע.</p>
+      <div id="calendarBody"></div>
+    </section>
+
     <section id="panel-events" class="hidden">
-      <div class="page-head"><h2>אירועים</h2><button type="button" class="btn admin-only" onclick="openEventModal()">+ אירוע</button></div>
+      <div class="page-head"><h2>אירועים</h2><button type="button" class="btn admin-only" id="addEvent">+ אירוע</button></div>
+      <div id="eventBanners"></div>
+      <div class="toolbar"><button type="button" class="btn btn-outline" id="routeBtn">פתיחת כל החוגים הקרובים כמסלול במפות גוגל</button></div>
       <div id="eventCards" class="cards"></div>
     </section>
 
-    <section id="panel-rabbaniyot" class="hidden">
-      <div class="page-head"><h2>רשימת רבניות</h2><button type="button" class="btn" onclick="openRabbaniyaModal()">+ רבנית</button></div>
-      <div class="table-wrap"><table><thead><tr><th>שם</th><th>סטטוס</th><th>קישור</th><th></th></tr></thead><tbody id="rabbaniyotList"></tbody></table></div>
+    <section id="panel-summary" class="hidden">
+      <div class="page-head"><h2>סיכום</h2></div>
+      <div id="summaryBody"></div>
     </section>
 
-    <section id="panel-users" class="hidden">
-      <div class="page-head"><h2>משתמשים</h2><button type="button" class="btn" onclick="openAddUser()">+ משתמש</button></div>
+    <section id="panel-goals" class="hidden">
+      <div class="page-head"><h2>יעדים</h2><button type="button" class="btn" id="saveGoals">שמירת יעדים</button></div>
+      <div id="goalsBody"></div>
+    </section>
+
+    <section id="panel-me" class="hidden">
+      <div class="page-head"><h2>אני</h2></div>
+      <div id="meBody"></div>
+    </section>
+
+    <section id="panel-more" class="hidden">
+      <div class="page-head"><h2>עוד</h2></div>
+      <div class="actions" style="margin-top:0;">
+        <button type="button" class="btn btn-outline" id="exportLeads">ייצוא לידים (CSV לאקסל)</button>
+        <button type="button" class="btn btn-outline" id="exportClasses">ייצוא חוגים (CSV)</button>
+      </div>
+      <h3 class="section-title">פילוח חוגים לפי עיר</h3>
+      <div id="cityBars"></div>
+      <h3 class="section-title">רשימת רבניות</h3>
+      <div class="page-head"><button type="button" class="btn" id="addRabbaniya">+ רבנית</button></div>
+      <div class="table-wrap"><table><thead><tr><th>שם</th><th>סטטוס</th><th>קישור</th><th></th></tr></thead><tbody id="rabbaniyotList"></tbody></table></div>
+      <h3 class="section-title">משתמשים</h3>
+      <div class="page-head"><button type="button" class="btn" id="addUser">+ משתמש</button></div>
       <div class="table-wrap"><table><thead><tr><th>משתמש</th><th>שם</th><th>תפקיד</th><th>רבנית</th><th>סטטוס</th><th></th></tr></thead><tbody id="usersList"></tbody></table></div>
+      <h3 class="section-title">יומן שינויים</h3>
+      <div id="auditList"></div>
     </section>
   </div>
   <nav class="bottom-nav" id="bottomNav">
     <button type="button" class="nav-leads active" data-tab="leads">לידים</button>
     <button type="button" class="nav-closings" data-tab="closings">סגירות</button>
+    <button type="button" class="nav-calendar" data-tab="calendar">יומן</button>
     <button type="button" class="nav-events" data-tab="events">אירועים</button>
-    <button type="button" class="nav-admin" data-tab="rabbaniyot">רשימת רבניות</button>
-    <button type="button" class="nav-admin" data-tab="users">משתמשים</button>
+    <button type="button" class="nav-summary" data-tab="summary">סיכום</button>
+    <button type="button" class="nav-goals" data-tab="goals">יעדים</button>
+    <button type="button" class="nav-me" data-tab="me">אני</button>
+    <button type="button" class="nav-more" data-tab="more">עוד</button>
   </nav>
 </div>
 
+<div class="modal" id="calDayModal"><div class="modal-content">
+  <h3 id="calDayTitle">יום</h3>
+  <div id="calDayBody"></div>
+  <div class="actions"><button type="button" class="btn btn-outline" id="calDayClose">סגירה</button></div>
+</div></div>
+
 <div class="modal" id="leadModal"><div class="modal-content">
   <h3 id="leadModalTitle">ליד</h3>
-  <form id="leadForm" onsubmit="return onSaveLead(event);">
+  <div id="leadFlags"></div>
+  <form id="leadForm">
     <input type="hidden" id="leadId">
-    <div class="form-group"><label>שם</label><input id="leadName" required></div>
-    <div class="form-group"><label>עיר</label><input id="leadCity"></div>
-    <div class="form-group"><label>טלפון</label><input id="leadPhone"></div>
-    <div class="form-group" id="leadRabbanitGroup"><label>רבנית מארחת</label><select id="leadRabbanit"></select></div>
-    <div class="form-group admin-only" id="leadCloserGroup"><label>סוגרת</label><select id="leadCloser"></select></div>
-    <p id="leadCloserText" class="hidden" style="color:#475569;"></p>
-    <div class="form-group"><label>סטטוס</label><select id="leadStatus"><option value="not_closed">לא נסגר</option><option value="closed">נסגר</option></select></div>
-    <div class="form-group"><label>הערות</label><textarea id="leadNotes" rows="2"></textarea></div>
-    <div class="row" style="display:flex;gap:0.4rem;justify-content:flex-end;"><button type="button" class="btn" style="background:#64748b;" onclick="closeModal('leadModal')">ביטול</button><button class="btn" type="submit">שמירה</button></div>
+    <div class="form-group"><label for="leadName">שם</label><input id="leadName" required></div>
+    <div class="form-group"><label for="leadPhone">טלפון</label><input id="leadPhone" inputmode="tel"></div>
+    <div id="leadLinks" class="links"></div>
+    <div class="form-group admin-only"><label for="leadArrived">תאריך הגעה</label><input id="leadArrived" type="datetime-local"></div>
+    <p id="leadArrivedText"></p>
+    <div class="form-group"><label for="leadCity">עיר</label><input id="leadCity"></div>
+    <div class="form-group" id="leadRabbanitGroup"><label for="leadRabbanit">רבנית מארחת</label><select id="leadRabbanit"></select></div>
+    <div class="form-group admin-only" id="leadCloserGroup"><label for="leadCloser">סוגרת</label><select id="leadCloser"></select></div>
+    <p id="leadCloserText"></p>
+    <div class="form-group admin-only"><label for="leadAgent">מוקדנית</label><select id="leadAgent"></select></div>
+    <p id="leadAgentText"></p>
+    <div class="form-group"><label for="leadTreatment">סטטוס טיפול</label><select id="leadTreatment"></select></div>
+    <div class="form-group"><label for="leadStatus">נסגר / לא נסגר</label><select id="leadStatus"><option value="not_closed">לא נסגר</option><option value="closed">נסגר</option></select></div>
+    <div class="form-group"><label for="leadReminder">תזכורת לחזור</label><input id="leadReminder" type="datetime-local"></div>
+    <div class="form-group"><label for="leadNotes">הערות</label><textarea id="leadNotes" rows="2"></textarea></div>
+    <div class="form-group admin-only"><label for="leadSource">מקור</label><input id="leadSource" placeholder="קמפיין הרבנית כהן"></div>
+    <div class="form-group admin-only"><label for="leadCost">עלות ליד (₪)</label><input id="leadCost" type="number" min="0" step="1" value="0"></div>
+    <div class="actions">
+      <button type="button" class="btn cc-admin hidden" id="leadClaim">קחי את הליד</button>
+      <button type="button" class="btn btn-outline cc-admin hidden" id="leadConvert">הפוך לחוג בית</button>
+      <button type="button" class="btn btn-bad admin-only hidden" id="leadDelete">מחיקה</button>
+      <button type="button" class="btn btn-outline" id="leadCancel">ביטול</button>
+      <button class="btn" type="submit">שמירה</button>
+    </div>
   </form>
 </div></div>
 
 <div class="modal" id="closingModal"><div class="modal-content">
   <h3 id="closingModalTitle">סגירת חוג בית</h3>
-  <form id="closingForm" onsubmit="return onSaveClosing(event);">
+  <div id="closingFlags"></div>
+  <div id="closingLinks" class="links"></div>
+  <div id="closingHistory"></div>
+  <form id="closingForm">
     <input type="hidden" id="closingId">
-    <div class="form-group"><label>ליד מקושר (רשות)</label><select id="closingLead"></select></div>
-    <div class="form-group"><label>עיר</label><input id="closingCity" required></div>
-    <div class="form-group"><label>רחוב</label><input id="closingStreet"></div>
-    <div class="form-group"><label>מספר בית</label><input id="closingHouse"></div>
-    <div class="form-group"><label>טלפון</label><input id="closingPhone" required></div>
-    <div class="form-group" id="closingRabbanitGroup"><label>רבנית מארחת</label><select id="closingRabbanit"></select></div>
-    <div class="form-group"><label>תאריך סגירה</label><input id="closingClosedOn" type="date"></div>
-    <div class="form-group"><label>תאריך ושעת האירוע</label><input id="closingEventAt" type="datetime-local" required></div>
-    <div class="form-group admin-only"><label>סוגרת</label><select id="closingCloser"></select></div>
-    <p id="closingCloserText" class="hidden" style="color:#475569;"></p>
-    <div class="row" style="display:flex;gap:0.4rem;justify-content:flex-end;"><button type="button" class="btn" style="background:#64748b;" onclick="closeModal('closingModal')">ביטול</button><button class="btn" type="submit">שמירה</button></div>
+    <div class="form-group"><label for="closingLead">ליד מקושר (רשות)</label><select id="closingLead"></select></div>
+    <div class="form-group"><label for="closingCity">עיר</label><input id="closingCity" required></div>
+    <div class="form-group"><label for="closingStreet">רחוב</label><input id="closingStreet"></div>
+    <div class="form-group"><label for="closingHouse">מספר בית</label><input id="closingHouse"></div>
+    <div class="form-group"><label for="closingPhone">טלפון</label><input id="closingPhone" required inputmode="tel"></div>
+    <div class="form-group" id="closingRabbanitGroup"><label for="closingRabbanit">רבנית מארחת</label><select id="closingRabbanit"></select></div>
+    <div class="form-group"><label for="closingClosedOn">תאריך סגירה</label><input id="closingClosedOn" type="date"></div>
+    <div class="form-group"><label for="closingEventAt">תאריך ושעת האירוע</label><input id="closingEventAt" type="datetime-local" required></div>
+    <div class="form-group admin-only"><label for="closingCloser">סוגרת</label><select id="closingCloser"></select></div>
+    <p id="closingCloserText"></p>
+    <div class="actions">
+      <button type="button" class="btn btn-outline cc-admin hidden" id="closingPostpone">דחייה / ביטול</button>
+      <button type="button" class="btn btn-bad admin-only hidden" id="closingDelete">מחיקה</button>
+      <button type="button" class="btn btn-outline" id="closingCancel">ביטול</button>
+      <button class="btn" type="submit">שמירה</button>
+    </div>
+  </form>
+</div></div>
+
+<div class="modal" id="postponeModal"><div class="modal-content">
+  <h3>דחייה / ביטול</h3>
+  <form id="postponeForm">
+    <input type="hidden" id="postponeId">
+    <div class="form-group"><label for="postponeType">פעולה</label><select id="postponeType"><option value="postpone">דחיית החוג</option><option value="cancel">ביטול החוג</option></select></div>
+    <div class="form-group" id="postponeWhen"><label for="postponeAt">תאריך ושעה חדשים</label><input id="postponeAt" type="datetime-local"></div>
+    <div class="form-group"><label for="postponeReason">סיבה</label><textarea id="postponeReason" rows="2" required></textarea></div>
+    <div class="actions"><button type="button" class="btn btn-outline" id="postponeCancel">ביטול</button><button class="btn" type="submit">שמירה</button></div>
   </form>
 </div></div>
 
 <div class="modal" id="eventModal"><div class="modal-content">
   <h3 id="eventModalTitle">אירוע</h3>
-  <form id="eventForm" onsubmit="return onSaveEvent(event);">
+  <p id="eventStatusLine"></p>
+  <div id="eventFlags"></div>
+  <div id="eventLinks" class="links"></div>
+  <div id="eventHistory"></div>
+  <form id="eventForm">
     <input type="hidden" id="eventId">
     <input type="hidden" id="eventHomeClass">
-    <p id="eventSynced" style="color:#475569;"></p>
     <div id="eventManualFields" class="hidden">
-      <div class="form-group"><label>עיר</label><input id="eventCity"></div>
-      <div class="form-group"><label>רחוב</label><input id="eventStreet"></div>
-      <div class="form-group"><label>מספר בית</label><input id="eventHouse"></div>
-      <div class="form-group"><label>טלפון</label><input id="eventPhone"></div>
-      <div class="form-group"><label>תאריך ושעה</label><input id="eventAt" type="datetime-local"></div>
+      <div class="form-group"><label for="eventCity">עיר</label><input id="eventCity"></div>
+      <div class="form-group"><label for="eventStreet">רחוב</label><input id="eventStreet"></div>
+      <div class="form-group"><label for="eventHouse">מספר בית</label><input id="eventHouse"></div>
+      <div class="form-group"><label for="eventPhone">טלפון</label><input id="eventPhone" inputmode="tel"></div>
+      <div class="form-group"><label for="eventAt">תאריך ושעה</label><input id="eventAt" type="datetime-local"></div>
     </div>
-    <div class="form-group"><label>רבנית מארחת</label><select id="eventRabbanit"></select></div>
-    <div class="form-group"><label>מתרים</label><input id="eventFundraiser"></div>
-    <div class="form-group"><label>הוראות קבע (מספר)</label><input id="eventOrders" type="number" min="0" value="0"></div>
-    <div class="form-group"><label>מזומן (₪)</label><input id="eventCash" type="number" min="0" value="0"></div>
-    <div class="form-group"><label><input type="checkbox" id="eventDidNot"> לא התקיים</label></div>
-    <div class="form-group admin-only"><label>פעיל</label><select id="eventActivist"></select></div>
+    <div class="form-group"><label for="eventRabbanit">רבנית מארחת</label><select id="eventRabbanit"></select></div>
+    <div class="form-group"><label for="eventStatus">סטטוס</label><select id="eventStatus"><option value="pending">טרם דווח</option><option value="held">התקיים</option><option value="did_not_happen">לא התקיים</option><option value="cancelled">בוטל</option></select></div>
+    <div class="form-group"><label for="eventFundraiser">מתרים</label><input id="eventFundraiser"></div>
+    <div class="form-group"><label for="eventOrders">הוראות קבע (מספר)</label><input id="eventOrders" type="number" min="0" value="0"></div>
+    <div class="form-group"><label for="eventCash">מזומן (₪)</label><input id="eventCash" type="number" min="0" value="0"></div>
+    <div class="form-group admin-only"><label for="eventActivist">פעיל</label><select id="eventActivist"></select></div>
     <div id="eventFinance" class="admin-only">
-      <div class="form-group"><label>עלות (₪)</label><input id="eventCost" type="number" value="0"></div>
-      <div class="form-group"><label>עלות חוג (₪)</label><input id="eventEventCost" type="number" value="0"></div>
-      <div class="form-group"><label>תרומה חד-פעמית (₪)</label><input id="eventOneTime" type="number" value="0"></div>
-      <div class="form-group"><label>סכום חודשי (₪)</label><input id="eventMonthly" type="number" value="0"></div>
-      <div class="form-group"><label>תאריך התחלת הוראת קבע</label><input id="eventOrderStart" type="date"></div>
+      <div class="form-group"><label for="eventCost">עלות (₪)</label><input id="eventCost" type="number" min="0" value="0"></div>
+      <div class="form-group"><label for="eventEventCost">עלות חוג (₪)</label><input id="eventEventCost" type="number" min="0" value="0"></div>
+      <div class="form-group"><label for="eventOneTime">תרומה חד-פעמית (₪)</label><input id="eventOneTime" type="number" min="0" value="0"></div>
+      <div class="form-group"><label for="eventMonthly">סכום חודשי (₪)</label><input id="eventMonthly" type="number" min="0" value="0"></div>
+      <div class="form-group"><label for="eventOrderStart">תאריך התחלת הוראת קבע</label><input id="eventOrderStart" type="date"></div>
     </div>
-    <div class="row" style="display:flex;gap:0.4rem;justify-content:flex-end;"><button type="button" class="btn" style="background:#64748b;" onclick="closeModal('eventModal')">ביטול</button><button class="btn" type="submit">שמירה</button></div>
+    <div class="actions">
+      <button type="button" class="btn hidden" id="eventReport">דיווח על החוג</button>
+      <button type="button" class="btn btn-bad admin-only hidden" id="eventDelete">מחיקה</button>
+      <button type="button" class="btn btn-outline" id="eventCancel">ביטול</button>
+      <button class="btn" type="submit" id="eventSave">שמירה</button>
+    </div>
+  </form>
+</div></div>
+
+<div class="modal" id="reportModal"><div class="modal-content">
+  <h3 id="reportTitle">דיווח על החוג</h3>
+  <form id="reportForm">
+    <input type="hidden" id="reportId">
+    <div class="form-group"><label for="reportHappened">האם החוג התקיים?</label><select id="reportHappened"><option value="yes">כן</option><option value="no">לא</option></select></div>
+    <div class="form-group"><label for="reportOrders">כמה הוראות קבע</label><input id="reportOrders" type="number" min="0" value="0"></div>
+    <div class="form-group"><label for="reportCash">סכום מזומן</label><input id="reportCash" type="number" min="0" value="0"></div>
+    <div class="form-group"><label for="reportFundraiser">שם המתרים</label><input id="reportFundraiser"></div>
+    <div class="form-group admin-only"><label for="reportActivist">פעיל</label><select id="reportActivist"></select></div>
+    <div class="actions"><button type="button" class="btn btn-outline" id="reportCancel">ביטול</button><button class="btn" type="submit">שמירה</button></div>
   </form>
 </div></div>
 
 <div class="modal" id="rabbaniyaModal"><div class="modal-content">
   <h3 id="rabbaniyaModalTitle">רבנית</h3>
-  <form id="rabbaniyaForm" onsubmit="return onSaveRabbaniya(event);">
+  <form id="rabbaniyaForm">
     <input type="hidden" id="rabbaniyaId">
-    <div class="form-group"><label>שם</label><input id="rabbaniyaName" required></div>
+    <div class="form-group"><label for="rabbaniyaName">שם</label><input id="rabbaniyaName" required></div>
     <div class="form-group"><label><input type="checkbox" id="rabbaniyaActive" checked> פעילה</label></div>
-    <div class="row" style="display:flex;gap:0.4rem;justify-content:flex-end;"><button type="button" class="btn" style="background:#64748b;" onclick="closeModal('rabbaniyaModal')">ביטול</button><button class="btn" type="submit">שמירה</button></div>
+    <div class="actions"><button type="button" class="btn btn-outline" id="rabbaniyaCancel">ביטול</button><button class="btn" type="submit">שמירה</button></div>
   </form>
 </div></div>
 
 <div class="modal" id="userModal"><div class="modal-content">
   <h3 id="userModalTitle">משתמש</h3>
-  <form id="userForm" onsubmit="return onSaveUser(event);" autocomplete="off">
-    <div class="form-group"><label>שם משתמש</label><input id="newUsername" autocapitalize="none" required></div>
-    <div class="form-group"><label>סיסמה</label><div class="password-field"><input id="newPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password"><button type="button" class="eye" data-toggle-password="newPassword" aria-label="הצג סיסמה" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
-    <div class="form-group"><label>שם להצגה</label><input id="newDisplayName" required></div>
-    <p id="rabbanitNameHint" class="hidden" style="color:#64748b;font-size:0.88rem;margin:-0.3rem 0 0.8rem;">לרבנית, שם ההצגה הוא השם שלה ברשימת הרבניות.</p>
-    <div class="form-group"><label>תפקיד</label>
+  <form id="userForm" autocomplete="off">
+    <div class="form-group"><label for="newUsername">שם משתמש</label><input id="newUsername" name="zohar-username" autocomplete="off" autocapitalize="none" required></div>
+    <div class="form-group"><label for="newPassword">סיסמה</label><div class="password-field"><input id="newPassword" name="zohar-new-password" type="password" maxlength="72" autocomplete="new-password" readonly><button type="button" class="eye" data-toggle-password="newPassword" aria-label="הצג סיסמה" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+    <div class="form-group"><label for="newDisplayName">שם להצגה</label><input id="newDisplayName" required></div>
+    <p id="rabbanitNameHint" class="hidden hint" style="text-align:right;">לרבנית, שם ההצגה הוא השם שלה ברשימת הרבניות.</p>
+    <div class="form-group"><label for="newRole">תפקיד</label>
       <select id="newRole"><option value="admin">מנהל</option><option value="activist">פעיל</option><option value="rabbanit">רבנית</option><option value="call_center">מוקד</option></select>
     </div>
     <div class="form-group"><label><input type="checkbox" id="newUserActive" checked> משתמש פעיל</label></div>
-    <div class="row" style="display:flex;gap:0.4rem;justify-content:flex-end;"><button type="button" class="btn" style="background:#64748b;" onclick="closeModal('userModal')">ביטול</button><button class="btn" type="submit">שמירה</button></div>
+    <div class="actions"><button type="button" class="btn btn-outline" id="userCancel">ביטול</button><button class="btn" type="submit">שמירה</button></div>
   </form>
 </div></div>
 
 <div class="modal" id="settingsModal"><div class="modal-content">
   <h3>הגדרות</h3>
+  <fieldset style="border:1px solid var(--bd);border-radius:12px;margin-bottom:0.8rem;">
+    <legend>מראה</legend>
+    <label class="radio-row"><span>מערכת</span><input type="radio" name="themeMode" value="system" checked></label>
+    <label class="radio-row"><span>בהיר</span><input type="radio" name="themeMode" value="light"></label>
+    <label class="radio-row"><span>כהה</span><input type="radio" name="themeMode" value="dark"></label>
+  </fieldset>
   <div id="bioSetting" class="hidden">
     <label class="switch-row"><span>כניסה עם טביעת אצבע / זיהוי פנים</span><input type="checkbox" id="bioToggle"></label>
     <p class="hint">ההפעלה נשמרת במכשיר הזה בלבד. בפתיחה הבאה החשבון יינעל עד לאימות.</p>
   </div>
-  <div class="row" style="display:flex;gap:0.4rem;flex-wrap:wrap;">
-    <button type="button" class="btn admin-only" onclick="closeModal('settingsModal'); showTab('rabbaniyot');">רשימת רבניות</button>
-    <button type="button" class="btn" onclick="closeModal('settingsModal'); openOwnPassword();">הסיסמה שלי</button>
-    <button type="button" class="btn" style="background:#64748b;" onclick="closeModal('settingsModal')">סגירה</button>
+  <div class="actions">
+    <button type="button" class="btn" id="updateAppBtn">עדכן אפליקציה</button>
+    <button type="button" class="btn btn-outline admin-only" id="settingsMore">עוד</button>
+    <button type="button" class="btn btn-outline" id="ownPasswordBtn">הסיסמה שלי</button>
+    <button type="button" class="btn btn-outline" id="settingsClose">סגירה</button>
   </div>
 </div></div>
 
 <div class="modal" id="bioOffer"><div class="modal-content">
   <h3>כניסה עם טביעת אצבע / זיהוי פנים</h3>
   <p>אחרי הכניסה עם סיסמה אפשר לפתוח את האפליקציה במכשיר הזה עם טביעת אצבע או זיהוי פנים.</p>
-  <div class="row" style="display:flex;gap:0.4rem;justify-content:flex-end;flex-wrap:wrap;">
-    <button type="button" class="btn" style="background:#64748b;" id="bioLater">לא עכשיו</button>
+  <div class="actions">
+    <button type="button" class="btn btn-outline" id="bioLater">לא עכשיו</button>
     <button type="button" class="btn" id="bioEnable">הפעלה</button>
   </div>
 </div></div>
 
 <div class="modal" id="passwordModal"><div class="modal-content">
   <h3>הסיסמה שלי</h3>
-  <form onsubmit="return onOwnPassword(event);">
-    <div class="form-group"><label>סיסמה חדשה</label><input id="ownPassword" type="password" minlength="8" maxlength="72" required></div>
-    <div class="form-group"><label>אימות</label><input id="ownPassword2" type="password" minlength="8" maxlength="72" required></div>
-    <div class="row" style="display:flex;gap:0.4rem;justify-content:flex-end;"><button type="button" class="btn" style="background:#64748b;" onclick="closeModal('passwordModal')">ביטול</button><button class="btn" type="submit">שמירה</button></div>
+  <form id="ownPasswordForm" autocomplete="off">
+    <div class="form-group"><label for="ownPassword">סיסמה חדשה</label><input id="ownPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></div>
+    <div class="form-group"><label for="ownPassword2">אימות</label><input id="ownPassword2" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></div>
+    <div class="actions"><button type="button" class="btn btn-outline" id="ownPasswordCancel">ביטול</button><button class="btn" type="submit">שמירה</button></div>
   </form>
 </div></div>
 
@@ -293,9 +529,15 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .closer-tools { dis
 <script src="biometric.js"></script>
 <script>
 'use strict';
-var leads = [], classes = [], events = [], rabbaniyot = [], users = [];
+var leads = [], classes = [], events = [], rabbaniyot = [], users = [], availability = [], dateAvailability = [], goals = [], serverDupes = null;
 var currentUser = null, groupLeads = false, mineClosings = false, initError = null, deferredInstall = null;
-var lockedUser = null, bioBusy = false, bioSupported = false;
+var lockedUser = null, bioBusy = false, bioSupported = false, loginBusy = false, userPasswordTouched = false;
+var leadChip = '', hiddenAt = 0, weekOffset = 0, calOffset = 0, calMode = 'month', reloadPromise = null;
+var AUTO_LOCK_MS = 5 * 60 * 1000;
+var THEME_KEY = 'zohar_theme';
+var DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+var TREATMENTS = [['new', 'חדש'], ['no_answer', 'לא ענתה'], ['call_back', 'לחזור אליה'], ['not_interested', 'לא מעוניינת'], ['class_scheduled', 'נקבע חוג']];
+
 function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function isAdmin() { return !!(currentUser && currentUser.role === 'admin'); }
 function isActivist() { return !!(currentUser && currentUser.role === 'activist'); }
@@ -304,24 +546,47 @@ function isRabbanit() { return !!(currentUser && currentUser.role === 'rabbanit'
 function roleLabel(role) { return { admin: 'מנהל', activist: 'פעיל', rabbanit: 'רבנית', call_center: 'מוקד' }[role] || 'משתמש'; }
 function setVal(id, value) { var el = document.getElementById(id); if (el) el.value = value == null ? '' : value; }
 function val(id) { var el = document.getElementById(id); return el ? el.value : ''; }
+function money(n) { return new Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS', maximumFractionDigits: 0 }).format(Number(n) || 0); }
+function pct(part, whole) { if (!whole) return '–'; return Math.round(part / whole * 100) + '%'; }
+function delta(curr, prev) { if (!prev) return '–'; var n = Math.round((curr - prev) / Math.abs(prev) * 100); return (n > 0 ? '+' : '') + n + '%'; }
 function rabbanitName(id) {
   if (!id) return '';
   var row = rabbaniyot.find(function (item) { return item.id === id; });
   if (row) return row.name + (row.active === false ? ' (לא פעילה)' : '');
-  var lead = leads.concat(classes).concat(events).find(function (item) { return item.rabbanit === id && item.rabbanitName; });
-  return lead ? lead.rabbanitName : '';
+  var found = leads.concat(classes).concat(events).find(function (item) { return item.rabbanit === id && item.rabbanitName; });
+  return found ? found.rabbanitName : '';
 }
 function personName(id) {
   if (!id) return '';
   if (currentUser && id === currentUser.id) return currentUser.name || currentUser.username;
   var person = users.find(function (item) { return item.id === id; });
-  return person ? (person.name || person.username) : 'סוגרת';
+  return person ? (person.name || person.username) : '';
+}
+function myRabbanitId() {
+  if (!currentUser) return '';
+  var row = rabbaniyot.find(function (item) { return item.profileId === currentUser.id; });
+  return row ? row.id : (currentUser.rabbaniyaId || '');
 }
 function addressOf(item) { return [item.street, item.houseNumber, item.city].filter(Boolean).join(' '); }
+function addressQuery(item) {
+  var street = [item.street, item.houseNumber].filter(Boolean).join(' ');
+  if (!street && !item.city) return '';
+  return street ? street + (item.city ? ', ' + item.city : '') : item.city;
+}
+function treatmentLabel(code) {
+  var row = TREATMENTS.filter(function (item) { return item[0] === code; })[0];
+  return row ? row[1] : 'חדש';
+}
+function eventStatusLabel(status) {
+  return { pending: 'טרם דווח', held: 'התקיים', did_not_happen: 'לא התקיים', cancelled: 'בוטל' }[status] || 'טרם דווח';
+}
+function eventBadge(status) {
+  var kind = status === 'held' ? 'ok' : (status === 'did_not_happen' || status === 'cancelled' ? 'no' : 'warn');
+  return '<span class="badge ' + kind + '">' + esc(eventStatusLabel(status)) + '</span>';
+}
 function formatWhen(value) {
   if (!value) return '';
-  var date = new Date(value);
-  return isNaN(date.getTime()) ? '' : date.toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' });
+  return ZoharData.formatArrival(value) || '';
 }
 function toLocalInput(value) {
   if (!value) return '';
@@ -330,28 +595,144 @@ function toLocalInput(value) {
   var p = function (n) { return String(n).padStart(2, '0'); };
   return date.getFullYear() + '-' + p(date.getMonth() + 1) + '-' + p(date.getDate()) + 'T' + p(date.getHours()) + ':' + p(date.getMinutes());
 }
-function today() { return new Date().toISOString().slice(0, 10); }
+function today() {
+  var parts = ZoharData.jerusalemParts(new Date());
+  return parts ? parts.year + '-' + parts.month + '-' + parts.day : new Date().toISOString().slice(0, 10);
+}
+function defaultClassTime() {
+  var date = new Date();
+  date.setDate(date.getDate() + 3);
+  date.setHours(20, 0, 0, 0);
+  return toLocalInput(date);
+}
 function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+function openModal(id) { document.getElementById(id).classList.add('active'); }
 function canOpen(name) {
   if (name === 'leads' || name === 'closings') return isAdmin() || isCallCenter() || isRabbanit();
   if (name === 'events') return isAdmin() || isRabbanit() || isActivist();
-  if (name === 'rabbaniyot' || name === 'users') return isAdmin();
+  if (name === 'summary' || name === 'goals' || name === 'more') return isAdmin();
+  if (name === 'me') return isRabbanit();
+  if (name === 'calendar') return isAdmin() || isCallCenter() || isRabbanit();
   return false;
 }
-function defaultTab() {
-  if (isActivist()) return 'events';
-  return 'leads';
+function defaultTab() { return isActivist() ? 'events' : 'leads'; }
+function reloadData() {
+  if (reloadPromise) return reloadPromise;
+  reloadPromise = (async function () {
+    leads = await ZoharData.listLeads();
+    classes = await ZoharData.listHomeClasses();
+    events = await ZoharData.listEvents();
+    users = await ZoharData.listUsers();
+    try { rabbaniyot = await ZoharData.listRabbaniyot(); } catch (err) { rabbaniyot = []; }
+    try { availability = await ZoharData.listAvailability(); } catch (err) { availability = []; }
+    try { dateAvailability = await ZoharData.listDateAvailability(); } catch (err) { dateAvailability = []; }
+    try { goals = await ZoharData.listGoals(); } catch (err) { goals = []; }
+    try { serverDupes = await ZoharData.listDuplicates(); } catch (err) { serverDupes = null; }
+  })();
+  return reloadPromise.then(function (value) { reloadPromise = null; return value; }, function (err) { reloadPromise = null; throw err; });
 }
-async function reloadData() {
-  leads = await ZoharData.listLeads();
-  classes = await ZoharData.listHomeClasses();
-  events = await ZoharData.listEvents();
-  users = await ZoharData.listUsers();
-  try { rabbaniyot = await ZoharData.listRabbaniyot(); } catch (err) { rabbaniyot = []; }
+function reminderDue(lead) {
+  if (!lead || !lead.reminderAt || lead.treatment === 'class_scheduled') return false;
+  var at = new Date(lead.reminderAt).getTime();
+  return !isNaN(at) && at <= Date.now();
 }
+function staleLead(lead) {
+  if (!lead || lead.status === 'closed' || lead.treatment !== 'new') return false;
+  var at = new Date(lead.arrivedAt || lead.createdAt).getTime();
+  return !isNaN(at) && Date.now() - at >= 24 * 60 * 60 * 1000;
+}
+function needsCare(lead) {
+  if (!lead || lead.status === 'closed') return false;
+  return lead.treatment === 'new' || reminderDue(lead);
+}
+function duplicateMap() {
+  if (Array.isArray(serverDupes)) {
+    var fromServer = {};
+    serverDupes.forEach(function (row) {
+      if (!fromServer[row.leadId]) fromServer[row.leadId] = [];
+      if (row.otherName && !fromServer[row.leadId].some(function (item) { return item.name === row.otherName; })) {
+        fromServer[row.leadId].push({ name: row.otherName });
+      }
+    });
+    return fromServer;
+  }
+  var buckets = {};
+  leads.forEach(function (lead) {
+    var key = ZoharData.digitsPhone(lead.phone);
+    if (!key) return;
+    if (!buckets[key]) buckets[key] = [];
+    buckets[key].push(lead);
+  });
+  var map = {};
+  Object.keys(buckets).forEach(function (key) {
+    if (buckets[key].length < 2) return;
+    buckets[key].forEach(function (lead) {
+      map[lead.id] = buckets[key].filter(function (other) { return other.id !== lead.id; });
+    });
+  });
+  return map;
+}
+function monthKey(value) {
+  var parts = ZoharData.jerusalemParts(value);
+  return parts ? parts.year + '-' + parts.month : '';
+}
+function prevMonth(key) {
+  var parts = String(key || '').split('-').map(Number);
+  if (parts.length < 2) return '';
+  var d = new Date(Date.UTC(parts[0], parts[1] - 1, 1) - 86400000);
+  var p = function (n) { return String(n).padStart(2, '0'); };
+  return d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1);
+}
+function externalLink(href, label) {
+  return '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(label) + '</a>';
+}
+function phoneLinks(phone) {
+  var html = '';
+  var digits = ZoharData.digitsPhone(phone);
+  if (digits) html += '<a href="tel:' + esc(digits) + '">' + esc(phone || digits) + '</a>';
+  var wa = ZoharData.whatsappUrl(phone);
+  if (wa) html += externalLink(wa, 'וואטסאפ');
+  return html;
+}
+function placeLinks(item) {
+  var query = addressQuery(item);
+  if (!query) return '';
+  return externalLink('https://waze.com/ul?q=' + encodeURIComponent(query), 'ניווט ב-Waze') +
+    externalLink('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query), 'מפות גוגל');
+}
+function historyHtml(rows) {
+  var list = rows || [];
+  if (!list.length) return '';
+  return list.slice().reverse().map(function (entry) {
+    var line = entry.type === 'cancel'
+      ? 'בוטל מ-' + (formatWhen(entry.from) || '') + ': ' + (entry.reason || '')
+      : 'נדחה מ-' + (formatWhen(entry.from) || '') + ' ל-' + (formatWhen(entry.to) || '') + ': ' + (entry.reason || '');
+    return '<p>' + esc(line) + '</p>';
+  }).join('');
+}
+function incompleteAddress(item) {
+  return !item || !item.city || !item.street || !item.houseNumber;
+}
+function classById(id) { return classes.find(function (item) { return item.id === id; }); }
+function eventForClass(id) { return events.find(function (item) { return item.homeClassId === id; }); }
+
+function applyTheme(mode) {
+  var theme = mode || localStorage.getItem(THEME_KEY) || 'system';
+  if (theme === 'dark' || theme === 'light') document.documentElement.setAttribute('data-theme', theme);
+  else document.documentElement.removeAttribute('data-theme');
+  var dark = theme === 'dark' || (theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', dark ? '#161B24' : '#1E3A8A');
+}
+function chosenTheme() {
+  var picked = document.querySelector('input[name="themeMode"]:checked');
+  return picked ? picked.value : (localStorage.getItem(THEME_KEY) || 'system');
+}
+
 async function enterApp(user) {
   currentUser = user;
   lockedUser = null;
+  hiddenAt = 0;
   await reloadData();
   document.body.dataset.role = user.role;
   document.getElementById('userInfo').textContent = 'שלום ' + user.name + ' (' + roleLabel(user.role) + ')';
@@ -367,20 +748,24 @@ async function refreshBioUi() {
   if (currentUser) document.getElementById('bioToggle').checked = ZoharBiometric.enabled(currentUser.id);
 }
 function openSettings() {
-  refreshBioUi().then(function () {
-    document.getElementById('settingsModal').classList.add('active');
-  });
+  var mode = localStorage.getItem(THEME_KEY) || 'system';
+  document.querySelectorAll('input[name="themeMode"]').forEach(function (input) { input.checked = input.value === mode; });
+  refreshBioUi().then(function () { openModal('settingsModal'); });
 }
-function showLock(user) {
+function showLock(user, opts) {
+  opts = opts || {};
   lockedUser = user;
   currentUser = null;
+  document.querySelectorAll('.modal.active').forEach(function (el) { el.classList.remove('active'); });
   document.getElementById('app').classList.add('hidden');
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('lockUser').textContent = 'שלום ' + (user.name || user.username || '');
   document.getElementById('lockError').classList.add('hidden');
-  document.getElementById('lockBiometric').classList.toggle('hidden', !bioSupported);
+  var canBio = !!(bioSupported && ZoharBiometric.enabled(user.id));
+  document.getElementById('lockBiometric').classList.toggle('hidden', !canBio);
   document.getElementById('lockScreen').classList.remove('hidden');
-  if (!/iphone|ipad|ipod/i.test(navigator.userAgent)) unlockWithBiometric(false);
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (canBio && (opts.autoPrompt || !ios)) unlockWithBiometric(false);
 }
 async function unlockWithBiometric(fromUser) {
   if (!lockedUser || bioBusy) return;
@@ -399,9 +784,7 @@ async function unlockWithBiometric(fromUser) {
       el.textContent = err.message || 'האימות בוטל או נכשל. אפשר לנסות שוב או להיכנס עם סיסמה.';
       el.classList.remove('hidden');
     }
-  } finally {
-    bioBusy = false;
-  }
+  } finally { bioBusy = false; }
 }
 async function unlockWithPassword() {
   lockedUser = null;
@@ -417,21 +800,14 @@ async function enableBiometric() {
     closeModal('bioOffer');
     await refreshBioUi();
     alert('האימות הביומטרי הופעל במכשיר הזה');
-  } catch (err) {
-    alert(err.message || 'לא ניתן להפעיל את האימות הביומטרי');
-  }
+  } catch (err) { alert(err.message || 'לא ניתן להפעיל את האימות הביומטרי'); }
 }
 async function onBioToggle() {
   var toggle = document.getElementById('bioToggle');
   if (!currentUser) { toggle.checked = false; return; }
   if (toggle.checked) {
-    try {
-      await ZoharBiometric.register(currentUser);
-      alert('האימות הביומטרי הופעל במכשיר הזה');
-    } catch (err) {
-      toggle.checked = ZoharBiometric.enabled(currentUser.id);
-      alert(err.message || 'לא ניתן להפעיל את האימות הביומטרי');
-    }
+    try { await ZoharBiometric.register(currentUser); alert('האימות הביומטרי הופעל במכשיר הזה'); }
+    catch (err) { toggle.checked = ZoharBiometric.enabled(currentUser.id); alert(err.message || 'לא ניתן להפעיל את האימות הביומטרי'); }
     return;
   }
   ZoharBiometric.clear(currentUser.id);
@@ -440,7 +816,7 @@ async function onBioToggle() {
 async function maybeOfferBiometric(user) {
   bioSupported = await ZoharBiometric.available();
   if (!bioSupported || ZoharBiometric.enabled(user.id)) return;
-  document.getElementById('bioOffer').classList.add('active');
+  openModal('bioOffer');
 }
 async function resumeSession() {
   var existing = ZoharData.session();
@@ -449,16 +825,26 @@ async function resumeSession() {
     document.getElementById('loginScreen').classList.add('hidden');
     document.getElementById('app').classList.add('hidden');
     bioSupported = await ZoharBiometric.available();
-    if (bioSupported) {
-      showLock(existing);
-      return;
-    }
+    if (bioSupported) { showLock(existing); return; }
   }
   return enterApp(existing);
 }
+async function updateApp() {
+  try {
+    if (window.caches) {
+      var keys = await caches.keys();
+      await Promise.all(keys.map(function (key) { return caches.delete(key); }));
+    }
+    if ('serviceWorker' in navigator) {
+      var regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(function (reg) { return reg.unregister(); }));
+    }
+  } catch (err) {}
+  location.reload();
+}
 function showTab(name) {
   if (!canOpen(name)) name = defaultTab();
-  ['leads', 'closings', 'events', 'rabbaniyot', 'users'].forEach(function (panel) {
+  ['leads', 'closings', 'calendar', 'events', 'summary', 'goals', 'me', 'more'].forEach(function (panel) {
     document.getElementById('panel-' + panel).classList.toggle('hidden', panel !== name);
   });
   document.querySelectorAll('#bottomNav button').forEach(function (btn) {
@@ -466,51 +852,72 @@ function showTab(name) {
   });
   if (name === 'leads') renderLeads();
   if (name === 'closings') renderClosings();
+  if (name === 'calendar') renderCalendar();
   if (name === 'events') renderEvents();
-  if (name === 'rabbaniyot') renderRabbaniyot();
-  if (name === 'users') renderUsers();
+  if (name === 'summary') renderSummary();
+  if (name === 'goals') renderGoals();
+  if (name === 'me') renderMe();
+  if (name === 'more') renderMore();
 }
 function fillRabbanitSelect(select, selected, emptyLabel) {
-  var html = emptyLabel ? '<option value="">' + esc(emptyLabel) + '</option>' : '<option value="">בחרו רבנית</option>';
+  var html = '<option value="">' + esc(emptyLabel || 'בחרו רבנית') + '</option>';
   rabbaniyot.filter(function (row) { return row.active !== false || row.id === selected; }).forEach(function (row) {
     html += '<option value="' + esc(row.id) + '">' + esc(row.name) + (row.active === false ? ' (לא פעילה)' : '') + '</option>';
   });
   select.innerHTML = html;
   select.value = selected || '';
 }
-function fillPeopleSelect(select, selected) {
-  var chosen = selected || (currentUser && currentUser.id) || '';
-  var html = '';
-  var seen = false;
+function fillPeopleSelect(select, selected, emptyLabel) {
+  var chosen = selected || '';
+  var html = emptyLabel ? '<option value="">' + esc(emptyLabel) + '</option>' : '';
+  var seen = !chosen;
   users.forEach(function (person) {
     if (person.id === chosen) seen = true;
     html += '<option value="' + esc(person.id) + '">' + esc(person.name || person.username) + '</option>';
   });
-  if (chosen && !seen) html = '<option value="' + esc(chosen) + '">' + esc(personName(chosen)) + '</option>' + html;
+  if (chosen && !seen) html = '<option value="' + esc(chosen) + '">' + esc(personName(chosen) || 'משתמש') + '</option>' + html;
   select.innerHTML = html || '<option value="">—</option>';
   if (chosen) select.value = chosen;
+}
+function fillAgentSelect(select, selected) {
+  var html = '<option value="">לא משובץ</option>';
+  users.filter(function (person) { return person.role === 'call_center' && (person.active !== false || person.id === selected); }).forEach(function (person) {
+    html += '<option value="' + esc(person.id) + '">' + esc(person.name || person.username) + '</option>';
+  });
+  select.innerHTML = html;
+  select.value = selected || '';
+}
+function fillTreatment(selected) {
+  var select = document.getElementById('leadTreatment');
+  select.innerHTML = TREATMENTS.map(function (item) { return '<option value="' + item[0] + '">' + item[1] + '</option>'; }).join('');
+  select.value = selected || 'new';
 }
 function fillCloserFilters() {
   ['filterCloser', 'filterClosingCloser'].forEach(function (id) {
     var select = document.getElementById(id);
     if (!select || !isAdmin()) return;
     var current = select.value;
-    var html = '<option value="">כל הסוגרות</option><option value="mine">הסגירות שלי</option>';
-    users.forEach(function (person) {
-      html += '<option value="' + esc(person.id) + '">' + esc(person.name || person.username) + '</option>';
-    });
+    var html = '<option value="">כל הסוגרות</option><option value="mine">שלי</option>';
+    users.forEach(function (person) { html += '<option value="' + esc(person.id) + '">' + esc(person.name || person.username) + '</option>'; });
     select.innerHTML = html;
     select.value = current;
   });
-  var rabbanitFilters = ['filterRabbanit', 'filterClosingRabbanit'];
-  rabbanitFilters.forEach(function (id) {
+  var agent = document.getElementById('filterAgent');
+  if (agent && isAdmin()) {
+    var currentAgent = agent.value;
+    var htmlAgent = '<option value="">כל המוקדניות</option><option value="none">לא משובץ</option>';
+    users.filter(function (person) { return person.role === 'call_center'; }).forEach(function (person) {
+      htmlAgent += '<option value="' + esc(person.id) + '">' + esc(person.name || person.username) + '</option>';
+    });
+    agent.innerHTML = htmlAgent;
+    if ([].slice.call(agent.options).some(function (opt) { return opt.value === currentAgent; })) agent.value = currentAgent;
+  }
+  ['filterRabbanit', 'filterClosingRabbanit'].forEach(function (id) {
     var select = document.getElementById(id);
     if (!select) return;
     var current = select.value;
     var html = '<option value="">כל הרבניות</option>' + (id === 'filterRabbanit' ? '<option value="general">לידים כלליים</option>' : '');
-    rabbaniyot.forEach(function (row) {
-      html += '<option value="' + esc(row.id) + '">' + esc(row.name) + (row.active === false ? ' (לא פעילה)' : '') + '</option>';
-    });
+    rabbaniyot.forEach(function (row) { html += '<option value="' + esc(row.id) + '">' + esc(row.name) + (row.active === false ? ' (לא פעילה)' : '') + '</option>'; });
     select.innerHTML = html;
     if ([].slice.call(select.options).some(function (opt) { return opt.value === current; })) select.value = current;
   });
@@ -520,45 +927,58 @@ function closerMatch(id, filter) {
   if (filter === 'mine') return id === (currentUser && currentUser.id);
   return id === filter;
 }
+function visibleLead(lead) {
+  if (isRabbanit() && lead.rabbanit !== myRabbanitId()) return false;
+  if (isCallCenter() && lead.agentId && lead.agentId !== currentUser.id) return false;
+  return true;
+}
 function renderLeads() {
   fillCloserFilters();
   var q = (document.getElementById('leadSearch').value || '').trim();
   var status = document.getElementById('filterLeadStatus').value;
   var rabbanit = (isAdmin() || isCallCenter()) ? document.getElementById('filterRabbanit').value : '';
   var closer = isAdmin() ? document.getElementById('filterCloser').value : '';
+  var agent = isAdmin() ? document.getElementById('filterAgent').value : '';
   var rows = leads.filter(function (lead) {
-    if (q && (lead.name + lead.phone).indexOf(q) < 0) return false;
+    if (!visibleLead(lead)) return false;
+    if (q && (lead.name + ' ' + lead.phone).indexOf(q) < 0) return false;
     if (status && lead.status !== status) return false;
     if (rabbanit === 'general' && lead.rabbanit) return false;
     if (rabbanit && rabbanit !== 'general' && lead.rabbanit !== rabbanit) return false;
     if (!closerMatch(lead.closerId, closer)) return false;
+    if (agent === 'none' && lead.agentId) return false;
+    if (agent && agent !== 'none' && lead.agentId !== agent) return false;
+    if (leadChip === 'unassigned' && lead.rabbanit) return false;
+    if (leadChip === 'open' && lead.status === 'closed') return false;
+    if (leadChip === 'needs' && !needsCare(lead)) return false;
     return true;
-  });
-  var host = document.getElementById('leadCards');
-  if (!rows.length) { host.innerHTML = '<p>אין לידים</p>'; return; }
-  function card(lead) {
-    return '<article class="card"><h3>' + esc(lead.name) + '</h3><p>' + esc(lead.city || 'בלי עיר') + ' · ' + esc(lead.phone || '') + '</p><p>רבנית: ' + esc(lead.rabbanit ? (rabbanitName(lead.rabbanit) || lead.rabbanitName || 'רבנית') : 'ליד כללי') + '</p><p>סוגרת: ' + esc(personName(lead.closerId) || '-') + '</p><p><span class="badge ' + (lead.status === 'closed' ? 'ok' : 'no') + '">' + (lead.status === 'closed' ? 'נסגר' : 'לא נסגר') + '</span></p><div class="row"><button type="button" class="btn" data-edit-lead="' + esc(lead.id) + '">עריכה</button>' + (isAdmin() ? '<button type="button" class="btn" style="background:#dc2626;" data-del-lead="' + esc(lead.id) + '">מחיקה</button>' : '') + '</div></article>';
+  }).sort(function (a, b) { return String(b.arrivedAt || b.createdAt).localeCompare(String(a.arrivedAt || a.createdAt)); });
+  var banners = [];
+  if (isAdmin() || isCallCenter()) {
+    if (!ZoharData.schemaReady()) banners.push('חלק מהיכולות החדשות מחכות לעדכון המסד.');
+    var due = leads.filter(function (lead) { return visibleLead(lead) && reminderDue(lead); }).length;
+    var stale = leads.filter(function (lead) { return visibleLead(lead) && staleLead(lead); }).length;
+    var dupes = Object.keys(duplicateMap()).filter(function (id) { return visibleLead(leads.find(function (lead) { return lead.id === id; }) || {}); }).length;
+    if (due) banners.push(due + ' תזכורות לחזור פעילות');
+    if (stale) banners.push(stale + ' לידים ממתינים לטיפול מעל 24 שעות');
+    if (dupes) banners.push(dupes + ' לידים עם טלפון כפול');
   }
+  document.getElementById('leadBanners').innerHTML = banners.map(function (text) { return '<p class="banner">' + esc(text) + '</p>'; }).join('');
+  var host = document.getElementById('leadCards');
+  function card(lead) {
+    return '<button type="button" class="card-btn" data-open-lead="' + esc(lead.id) + '"><h3>' + esc(lead.name) + '</h3><p>' + esc(lead.phone || 'בלי טלפון') + '</p><p>' + esc(formatWhen(lead.arrivedAt || lead.createdAt)) + '</p></button>';
+  }
+  if (!rows.length) { host.innerHTML = '<p class="empty">אין לידים</p>'; return; }
   if (groupLeads && isAdmin()) {
     var groups = {};
-    rows.forEach(function (lead) {
-      var key = lead.closerId || 'none';
-      if (!groups[key]) groups[key] = [];
-      groups[key].push(lead);
-    });
+    rows.forEach(function (lead) { var key = lead.closerId || 'none'; if (!groups[key]) groups[key] = []; groups[key].push(lead); });
     host.innerHTML = Object.keys(groups).map(function (key) {
-      return '<h3 class="group-title">' + esc(key === 'none' ? 'בלי סוגרת' : personName(key)) + '</h3>' + groups[key].map(card).join('');
+      return '<h3 class="group-title">' + esc(key === 'none' ? 'בלי סוגרת' : (personName(key) || 'סוגרת')) + '</h3>' + groups[key].map(card).join('');
     }).join('');
     return;
   }
   host.innerHTML = rows.map(card).join('');
 }
-function showMyLeads() {
-  if (!isAdmin()) return;
-  document.getElementById('filterCloser').value = 'mine';
-  renderLeads();
-}
-function toggleGroupLeads() { groupLeads = !groupLeads; renderLeads(); }
 function renderClosings() {
   fillCloserFilters();
   var closer = isAdmin() ? document.getElementById('filterClosingCloser').value : (mineClosings ? 'mine' : '');
@@ -566,160 +986,798 @@ function renderClosings() {
   var mineBtn = document.getElementById('myClosingsBtn');
   if (mineBtn) mineBtn.textContent = (isAdmin() ? closer === 'mine' : mineClosings) ? 'כל הסגירות' : 'הסגירות שלי';
   var rows = classes.filter(function (item) {
+    if (isRabbanit() && item.rabbanit !== myRabbanitId()) return false;
     if (!closerMatch(item.closerId, closer)) return false;
     if (rabbanit && item.rabbanit !== rabbanit) return false;
     return true;
   });
   document.getElementById('closingCards').innerHTML = rows.map(function (item) {
-    return '<article class="card"><h3>' + esc(addressOf(item) || item.city || 'חוג בית') + '</h3><p>' + esc(item.phone || '') + ' · ' + esc(item.rabbanit ? (rabbanitName(item.rabbanit) || item.rabbanitName) : 'בלי רבנית') + '</p><p>נסגר: ' + esc(item.closedOn || '-') + '</p><p>אירוע: ' + esc(formatWhen(item.eventAt) || '-') + '</p><p>סוגרת: ' + esc(personName(item.closerId) || '-') + '</p><div class="row"><button type="button" class="btn" data-edit-closing="' + esc(item.id) + '">עריכה</button>' + (isAdmin() ? '<button type="button" class="btn" style="background:#dc2626;" data-del-closing="' + esc(item.id) + '">מחיקה</button>' : '') + '</div></article>';
-  }).join('') || '<p>אין סגירות</p>';
-}
-function showMyClosings() {
-  if (isAdmin()) {
-    var select = document.getElementById('filterClosingCloser');
-    select.value = select.value === 'mine' ? '' : 'mine';
-  } else {
-    mineClosings = !mineClosings;
-  }
-  renderClosings();
+    var title = addressOf(item) || item.city || 'חוג בית';
+    var state = item.cancelledAt ? 'בוטל' : '';
+    return '<button type="button" class="card-btn" data-open-closing="' + esc(item.id) + '"><h3>' + esc(title) + '</h3><p>' + esc(formatWhen(item.eventAt) || 'בלי מועד') + (state ? ' · ' + state : '') + '</p></button>';
+  }).join('') || '<p class="empty">אין סגירות</p>';
 }
 function renderEvents() {
-  document.getElementById('eventCards').innerHTML = events.map(function (item) {
-    var missed = item.status === 'did_not_happen';
-    return '<article class="card"><h3>' + esc(addressOf(item) || 'אירוע') + '</h3><p>' + esc(formatWhen(item.eventAt) || 'בלי מועד') + ' · ' + esc(item.phone || '') + '</p><p>רבנית: ' + esc(item.rabbanit ? (rabbanitName(item.rabbanit) || item.rabbanitName || 'רבנית') : '-') + '</p><p>מתרים: ' + esc(item.fundraiser || '-') + ' · הוראות קבע: ' + esc(item.standingOrders || 0) + ' · מזומן: ₪' + esc(Math.round(item.cash || 0)) + '</p>' + (isAdmin() ? '<p>פעיל: ' + esc(personName(item.activistId) || '-') + '</p>' : '') + '<p><span class="badge ' + (missed ? 'no' : 'ok') + '">' + (missed ? 'לא התקיים' : 'התקיים') + '</span></p><div class="row"><button type="button" class="btn" data-edit-event="' + esc(item.id) + '">עריכה</button>' + (isAdmin() ? '<button type="button" class="btn" style="background:#dc2626;" data-del-event="' + esc(item.id) + '">מחיקה</button>' : '') + '</div></article>';
-  }).join('') || '<p>אין אירועים</p>';
+  var visible = events.filter(function (item) {
+    if (isActivist() && item.activistId !== currentUser.id) return false;
+    if (isRabbanit() && item.rabbanit !== myRabbanitId()) return false;
+    return true;
+  });
+  var overdue = visible.filter(function (item) { return item.status === 'pending' && item.eventAt && new Date(item.eventAt).getTime() < Date.now(); }).length;
+  document.getElementById('eventBanners').innerHTML = overdue ? '<p class="banner">' + overdue + ' חוגים שעברו ללא דיווח</p>' : '';
+  document.getElementById('eventCards').innerHTML = visible.map(function (item) {
+    return '<button type="button" class="card-btn" data-open-event="' + esc(item.id) + '"><h3>' + esc(addressOf(item) || 'אירוע') + '</h3><p>' + esc(formatWhen(item.eventAt) || 'בלי מועד') + '</p><p>' + eventBadge(item.status) + '</p></button>';
+  }).join('') || '<p class="empty">אין אירועים</p>';
 }
+
 function openLeadModal(id) {
   var lead = id ? leads.find(function (item) { return item.id === id; }) : null;
   document.getElementById('leadForm').reset();
-  document.getElementById('leadModalTitle').textContent = lead ? 'עריכת ליד' : 'ליד חדש';
+  document.getElementById('leadModalTitle').textContent = lead ? 'ליד' : 'ליד חדש';
   setVal('leadId', lead ? lead.id : '');
   setVal('leadName', lead ? lead.name : '');
   setVal('leadCity', lead ? lead.city : '');
   setVal('leadPhone', lead ? lead.phone : '');
   setVal('leadStatus', lead ? lead.status : 'not_closed');
   setVal('leadNotes', lead ? lead.notes : '');
-  fillRabbanitSelect(document.getElementById('leadRabbanit'), lead ? lead.rabbanit : '', true);
+  setVal('leadSource', lead ? lead.source : '');
+  setVal('leadCost', lead ? lead.cost : 0);
+  setVal('leadArrived', lead ? toLocalInput(lead.arrivedAt || lead.createdAt) : toLocalInput(new Date()));
+  setVal('leadReminder', lead ? toLocalInput(lead.reminderAt) : '');
+  fillTreatment(lead ? lead.treatment : 'new');
+  document.getElementById('leadTreatment').disabled = isRabbanit();
+  document.getElementById('leadReminder').disabled = isRabbanit();
+  fillRabbanitSelect(document.getElementById('leadRabbanit'), lead ? lead.rabbanit : '', 'ליד כללי');
   document.getElementById('leadRabbanit').disabled = isRabbanit();
-  fillPeopleSelect(document.getElementById('leadCloser'), lead ? lead.closerId : (currentUser && currentUser.id), 'ברירת מחדל (אני)');
-  var text = document.getElementById('leadCloserText');
-  text.classList.toggle('hidden', isAdmin());
-  text.textContent = 'סוגרת: ' + (lead ? (personName(lead.closerId) || '-') : (currentUser.name || ''));
-  document.getElementById('leadModal').classList.add('active');
+  fillPeopleSelect(document.getElementById('leadCloser'), lead ? lead.closerId : (currentUser && currentUser.id), '');
+  fillAgentSelect(document.getElementById('leadAgent'), lead ? lead.agentId : '');
+  document.getElementById('leadCloserText').textContent = isAdmin() ? '' : ('סוגרת: ' + (lead ? (personName(lead.closerId) || '–') : (currentUser.name || '')));
+  var agentText = !lead || !lead.agentId ? 'לא משובץ' : (personName(lead.agentId) || 'מוקדנית');
+  document.getElementById('leadAgentText').textContent = isAdmin() ? '' : ('מוקדנית: ' + agentText);
+  document.getElementById('leadArrivedText').textContent = isAdmin() ? '' : ('הגעה: ' + (lead ? formatWhen(lead.arrivedAt || lead.createdAt) : formatWhen(new Date())));
+  document.getElementById('leadLinks').innerHTML = lead ? phoneLinks(lead.phone) : '';
+  document.getElementById('leadFlags').innerHTML = leadFlags(lead);
+  document.getElementById('leadClaim').classList.toggle('hidden', !(isCallCenter() && lead && !lead.agentId));
+  document.getElementById('leadConvert').classList.toggle('hidden', !(lead && lead.status !== 'closed' && (isAdmin() || isCallCenter())));
+  document.getElementById('leadDelete').classList.toggle('hidden', !(isAdmin() && lead));
+  openModal('leadModal');
 }
-function onSaveLead(e) { e.preventDefault(); saveLeadForm(); return false; }
-async function saveLeadForm() {
+function leadFlags(lead) {
+  if (!lead) return '';
+  var bits = [];
+  bits.push('<p><span class="badge warn">' + esc(treatmentLabel(lead.treatment)) + '</span></p>');
+  var dupes = duplicateMap()[lead.id];
+  if (dupes) {
+    var names = dupes.map(function (item) { return item.name; }).filter(Boolean);
+    bits.push('<p class="banner">כפילות' + (names.length ? ': ' + esc(names.join(', ')) : '') + '</p>');
+  }
+  if (lead.phone && ZoharData.phoneError(lead.phone, false)) bits.push('<p class="banner">טלפון לא תקין</p>');
+  if (reminderDue(lead)) bits.push('<p class="banner">תזכורת פעילה</p>');
+  if (staleLead(lead)) bits.push('<p class="banner">מעל 24 שעות</p>');
+  return bits.join('');
+}
+async function saveLeadForm(e) {
+  e.preventDefault();
   try {
     await ZoharData.saveLead({
       id: val('leadId') || undefined,
       name: val('leadName'), city: val('leadCity'), phone: val('leadPhone'),
-      rabbanit: val('leadRabbanit'), closerId: val('leadCloser'),
-      status: val('leadStatus'), notes: val('leadNotes')
+      rabbanit: val('leadRabbanit'), closerId: val('leadCloser'), agentId: val('leadAgent'),
+      status: val('leadStatus'), treatment: val('leadTreatment'), notes: val('leadNotes'),
+      reminderAt: val('leadReminder'), source: val('leadSource'), cost: val('leadCost'),
+      arrivedAt: val('leadArrived')
     });
     await reloadData(); closeModal('leadModal'); renderLeads();
   } catch (err) { alert(err.message || 'השמירה נכשלה'); }
 }
-function openClosingModal(id) {
+async function autoAssign() {
+  var agents = users.filter(function (person) { return person.role === 'call_center' && person.active !== false; });
+  var open = leads.filter(function (lead) { return lead.status !== 'closed' && !lead.agentId; });
+  if (!agents.length) { alert('אין מוקדניות פעילות'); return; }
+  if (!open.length) { alert('אין לידים פתוחים בלי מוקדנית'); return; }
+  if (!confirm('לחלק ' + open.length + ' לידים בין ' + agents.length + ' מוקדניות?')) return;
+  try {
+    await ZoharData.assignLeadAgents(open.map(function (lead, index) { return { id: lead.id, agentId: agents[index % agents.length].id }; }));
+    await reloadData(); renderLeads();
+  } catch (err) { alert(err.message || 'החלוקה נכשלה'); }
+}
+function confirmSlot(rabbanitId, eventAt) {
+  if (!rabbanitId || !eventAt) return true;
+  var parts = ZoharData.jerusalemParts(eventAt);
+  if (!parts) return true;
+  var hours = effectiveHours(rabbanitId, parts.key, parts.weekday);
+  var minutes = Number(parts.hour) * 60 + Number(parts.minute);
+  var start = minutesOf(hours.start);
+  var end = minutesOf(hours.end);
+  var outside = !hours.enabled || start == null || end == null || minutes < start || minutes >= end;
+  if (!outside) return true;
+  var name = rabbanitName(rabbanitId) || 'הרבנית';
+  if (isCallCenter()) { alert(name + ' לא זמינה ביום ובשעה שנבחרו.'); return false; }
+  if (isAdmin()) return confirm(name + ' לא זמינה ביום ובשעה שנבחרו. להמשיך בכל זאת?');
+  return true;
+}
+function openClosingModal(id, fromLead) {
   var item = id ? classes.find(function (row) { return row.id === id; }) : null;
   document.getElementById('closingForm').reset();
-  document.getElementById('closingModalTitle').textContent = item ? 'עריכת סגירה' : 'סגירת חוג בית';
+  document.getElementById('closingModalTitle').textContent = item ? 'סגירת חוג בית' : 'סגירת חוג בית';
   var leadSelect = document.getElementById('closingLead');
   leadSelect.innerHTML = '<option value="">בלי ליד</option>' + leads.map(function (lead) {
     return '<option value="' + esc(lead.id) + '">' + esc(lead.name) + ' · ' + esc(lead.phone || '') + '</option>';
   }).join('');
   setVal('closingId', item ? item.id : '');
-  setVal('closingLead', item ? item.leadId : '');
-  setVal('closingCity', item ? item.city : '');
+  setVal('closingLead', item ? item.leadId : (fromLead ? fromLead.id : ''));
+  setVal('closingCity', item ? item.city : (fromLead ? fromLead.city : ''));
   setVal('closingStreet', item ? item.street : '');
   setVal('closingHouse', item ? item.houseNumber : '');
-  setVal('closingPhone', item ? item.phone : '');
+  setVal('closingPhone', item ? item.phone : (fromLead ? fromLead.phone : ''));
   setVal('closingClosedOn', item && item.closedOn ? item.closedOn : today());
-  setVal('closingEventAt', item ? toLocalInput(item.eventAt) : '');
-  fillRabbanitSelect(document.getElementById('closingRabbanit'), item ? item.rabbanit : '', 'ללא רבנית');
+  setVal('closingEventAt', item ? toLocalInput(item.eventAt) : (fromLead ? defaultClassTime() : ''));
+  fillRabbanitSelect(document.getElementById('closingRabbanit'), item ? item.rabbanit : (fromLead ? fromLead.rabbanit : ''), 'ללא רבנית');
   document.getElementById('closingRabbanit').disabled = isRabbanit();
   fillPeopleSelect(document.getElementById('closingCloser'), item ? item.closerId : '', 'ברירת מחדל (אני)');
-  var text = document.getElementById('closingCloserText');
-  text.classList.toggle('hidden', isAdmin());
-  text.textContent = 'סוגרת: ' + (item ? personName(item.closerId) : (currentUser.name || ''));
-  document.getElementById('closingModal').classList.add('active');
+  document.getElementById('closingCloserText').textContent = isAdmin() ? '' : ('סוגרת: ' + (item ? (personName(item.closerId) || '–') : (currentUser.name || '')));
+  var shown = item || { city: fromLead && fromLead.city, phone: fromLead && fromLead.phone, street: '', houseNumber: '' };
+  document.getElementById('closingFlags').innerHTML = item && incompleteAddress(item) ? '<p class="banner">כתובת לא שלמה</p>' : '';
+  document.getElementById('closingLinks').innerHTML = (item ? phoneLinks(item.phone) : '') + (item ? placeLinks(item) : '');
+  document.getElementById('closingHistory').innerHTML = item ? historyHtml(item.history) : '';
+  document.getElementById('closingPostpone').classList.toggle('hidden', !(item && !item.cancelledAt && (isAdmin() || isCallCenter())));
+  document.getElementById('closingDelete').classList.toggle('hidden', !(isAdmin() && item));
+  openModal('closingModal');
 }
-document.getElementById('closingLead').addEventListener('change', function () {
-  var lead = leads.find(function (item) { return item.id === document.getElementById('closingLead').value; });
-  if (!lead) return;
-  if (!val('closingCity')) setVal('closingCity', lead.city);
-  if (!val('closingPhone')) setVal('closingPhone', lead.phone);
-  if (!isRabbanit() && lead.rabbanit) setVal('closingRabbanit', lead.rabbanit);
-});
-function onSaveClosing(e) { e.preventDefault(); saveClosingForm(); return false; }
-async function saveClosingForm() {
+async function saveClosingForm(e) {
+  e.preventDefault();
+  if (!confirmSlot(val('closingRabbanit'), val('closingEventAt'))) return;
   try {
     await ZoharData.saveHomeClass({
-      id: val('closingId') || undefined,
-      leadId: val('closingLead'),
+      id: val('closingId') || undefined, leadId: val('closingLead'),
       city: val('closingCity'), street: val('closingStreet'), houseNumber: val('closingHouse'),
       phone: val('closingPhone'), rabbanit: val('closingRabbanit'),
-      closedOn: val('closingClosedOn'), eventAt: val('closingEventAt'),
-      closerId: val('closingCloser')
+      closedOn: val('closingClosedOn'), eventAt: val('closingEventAt'), closerId: val('closingCloser')
     });
-    await reloadData(); closeModal('closingModal'); renderClosings();
+    await reloadData(); closeModal('closingModal'); renderClosings(); if (!document.getElementById('panel-leads').classList.contains('hidden')) renderLeads();
+  } catch (err) { alert(err.message || 'השמירה נכשלה'); }
+}
+function openPostpone() {
+  var item = classes.find(function (row) { return row.id === val('closingId'); });
+  if (!item) return;
+  document.getElementById('postponeForm').reset();
+  setVal('postponeId', item.id);
+  setVal('postponeAt', toLocalInput(item.eventAt));
+  document.getElementById('postponeWhen').classList.remove('hidden');
+  openModal('postponeModal');
+}
+async function savePostpone(e) {
+  e.preventDefault();
+  var item = classes.find(function (row) { return row.id === val('postponeId'); });
+  if (!item) return;
+  var reason = val('postponeReason').trim();
+  if (!reason) { alert('מלאו סיבה'); return; }
+  var type = val('postponeType');
+  var history = (item.history || []).slice();
+  var entry = { at: new Date().toISOString(), by: currentUser.id, type: type === 'cancel' ? 'cancel' : 'postpone', from: item.eventAt, to: null, reason: reason };
+  var eventAt = item.eventAt;
+  var payload = {
+    id: item.id, leadId: item.leadId, city: item.city, street: item.street, houseNumber: item.houseNumber,
+    phone: item.phone, rabbanit: item.rabbanit, closedOn: item.closedOn, closerId: item.closerId
+  };
+  if (type === 'postpone') {
+    if (!val('postponeAt')) { alert('מלאו תאריך ושעה'); return; }
+    if (!confirmSlot(item.rabbanit, val('postponeAt'))) return;
+    eventAt = val('postponeAt');
+    entry.to = new Date(eventAt).toISOString();
+  } else {
+    payload.cancelledAt = new Date().toISOString();
+    payload.cancelReason = reason;
+  }
+  history.push(entry);
+  payload.eventAt = eventAt;
+  payload.scheduleHistory = history;
+  try {
+    await ZoharData.saveHomeClass(payload);
+    await reloadData(); closeModal('postponeModal'); closeModal('closingModal'); renderClosings();
   } catch (err) { alert(err.message || 'השמירה נכשלה'); }
 }
 function openEventModal(id) {
   var item = id ? events.find(function (row) { return row.id === id; }) : null;
   document.getElementById('eventForm').reset();
-  document.getElementById('eventModalTitle').textContent = item ? 'עריכת אירוע' : 'אירוע חדש';
+  document.getElementById('eventModalTitle').textContent = item ? 'אירוע' : 'אירוע חדש';
   setVal('eventId', item ? item.id : '');
   setVal('eventHomeClass', item ? item.homeClassId : '');
   var manual = isAdmin() && !(item && item.homeClassId);
   document.getElementById('eventManualFields').classList.toggle('hidden', !manual);
-  document.getElementById('eventSynced').textContent = item && item.homeClassId
-    ? (addressOf(item) + ' · ' + (formatWhen(item.eventAt) || '') + ' · ' + (item.phone || ''))
-    : (item ? '' : 'אירוע ידני, בלי חוג בית');
   setVal('eventCity', item ? item.city : '');
   setVal('eventStreet', item ? item.street : '');
   setVal('eventHouse', item ? item.houseNumber : '');
   setVal('eventPhone', item ? item.phone : '');
   setVal('eventAt', item ? toLocalInput(item.eventAt) : '');
   fillRabbanitSelect(document.getElementById('eventRabbanit'), item ? item.rabbanit : '', 'ללא רבנית');
+  setVal('eventStatus', item ? item.status : 'pending');
   setVal('eventFundraiser', item ? item.fundraiser : '');
   setVal('eventOrders', item ? item.standingOrders : 0);
   setVal('eventCash', item ? item.cash : 0);
-  document.getElementById('eventDidNot').checked = !!(item && item.status === 'did_not_happen');
   var activists = users.filter(function (person) { return person.role === 'activist'; });
-  document.getElementById('eventActivist').innerHTML = '<option value="">בלי פעיל</option>' + activists.map(function (person) {
+  var activistHtml = '<option value="">בלי פעיל</option>' + activists.map(function (person) {
     return '<option value="' + esc(person.id) + '">' + esc(person.name || person.username) + '</option>';
   }).join('');
+  document.getElementById('eventActivist').innerHTML = activistHtml;
+  document.getElementById('reportActivist').innerHTML = activistHtml;
   setVal('eventActivist', item ? item.activistId : '');
   setVal('eventCost', item ? item.cost : 0);
   setVal('eventEventCost', item ? item.eventCost : 0);
   setVal('eventOneTime', item ? item.oneTime : 0);
   setVal('eventMonthly', item ? item.monthlyAmount : 0);
   setVal('eventOrderStart', item ? item.orderStart : '');
-  document.getElementById('eventModal').classList.add('active');
+  document.getElementById('eventStatusLine').innerHTML = item ? eventBadge(item.status) : '';
+  document.getElementById('eventFlags').innerHTML = item && incompleteAddress(item) ? '<p class="banner">כתובת לא שלמה</p>' : '';
+  document.getElementById('eventLinks').innerHTML = item ? (phoneLinks(item.phone) + placeLinks(item)) : '';
+  var linked = item && item.homeClassId ? classById(item.homeClassId) : null;
+  document.getElementById('eventHistory').innerHTML = linked ? historyHtml(linked.history) : '';
+  var canReport = !!(item && (isAdmin() || isActivist()));
+  var reportBtn = document.getElementById('eventReport');
+  reportBtn.classList.toggle('hidden', !canReport);
+  reportBtn.textContent = item && item.status === 'pending' ? 'דיווח על החוג' : 'עריכת דיווח';
+  document.getElementById('eventDelete').classList.toggle('hidden', !(isAdmin() && item));
+  var readOnly = isRabbanit();
+  document.getElementById('eventSave').classList.toggle('hidden', readOnly);
+  document.querySelectorAll('#eventForm input, #eventForm select, #eventForm textarea').forEach(function (el) { el.disabled = readOnly; });
+  openModal('eventModal');
 }
-function onSaveEvent(e) { e.preventDefault(); saveEventForm(); return false; }
-async function saveEventForm() {
+async function saveEventForm(e) {
+  e.preventDefault();
   try {
     await ZoharData.saveEvent({
-      id: val('eventId') || undefined,
-      homeClassId: val('eventHomeClass'),
+      id: val('eventId') || undefined, homeClassId: val('eventHomeClass'),
       city: val('eventCity'), street: val('eventStreet'), houseNumber: val('eventHouse'),
-      phone: val('eventPhone'), eventAt: val('eventAt'),
-      rabbanit: val('eventRabbanit'), fundraiser: val('eventFundraiser'),
-      standingOrders: val('eventOrders'), cash: val('eventCash'),
-      didNotHappen: document.getElementById('eventDidNot').checked,
-      activistId: val('eventActivist'),
-      cost: val('eventCost'), eventCost: val('eventEventCost'),
-      oneTime: val('eventOneTime'), monthlyAmount: val('eventMonthly'),
-      orderStart: val('eventOrderStart')
+      phone: val('eventPhone'), eventAt: val('eventAt'), rabbanit: val('eventRabbanit'),
+      fundraiser: val('eventFundraiser'), standingOrders: val('eventOrders'), cash: val('eventCash'),
+      status: val('eventStatus'), activistId: val('eventActivist'),
+      cost: val('eventCost'), eventCost: val('eventEventCost'), oneTime: val('eventOneTime'),
+      monthlyAmount: val('eventMonthly'), orderStart: val('eventOrderStart')
     });
     await reloadData(); closeModal('eventModal'); renderEvents();
   } catch (err) { alert(err.message || 'השמירה נכשלה'); }
 }
+function openReport() {
+  var item = events.find(function (row) { return row.id === val('eventId'); });
+  if (!item) return;
+  document.getElementById('reportForm').reset();
+  setVal('reportId', item.id);
+  setVal('reportHappened', item.status === 'did_not_happen' ? 'no' : 'yes');
+  setVal('reportOrders', item.standingOrders || 0);
+  setVal('reportCash', item.cash || 0);
+  setVal('reportFundraiser', item.fundraiser || '');
+  setVal('reportActivist', item.activistId || (isActivist() ? currentUser.id : ''));
+  document.getElementById('reportTitle').textContent = item.status === 'pending' ? 'דיווח על החוג' : 'עריכת דיווח';
+  syncReportFields();
+  openModal('reportModal');
+}
+function syncReportFields() {
+  var off = val('reportHappened') === 'no';
+  document.getElementById('reportOrders').disabled = off;
+  document.getElementById('reportCash').disabled = off;
+  if (off) { setVal('reportOrders', 0); setVal('reportCash', 0); }
+}
+async function saveReport(e) {
+  e.preventDefault();
+  var happened = val('reportHappened') !== 'no';
+  try {
+    await ZoharData.saveEvent({
+      id: val('reportId'), report: true, homeClassId: 'linked',
+      status: happened ? 'held' : 'did_not_happen',
+      standingOrders: happened ? val('reportOrders') : 0,
+      cash: happened ? val('reportCash') : 0,
+      fundraiser: val('reportFundraiser'),
+      activistId: isAdmin() ? val('reportActivist') : ''
+    });
+    await reloadData(); closeModal('reportModal'); closeModal('eventModal'); renderEvents();
+  } catch (err) { alert(err.message || 'השמירה נכשלה'); }
+}
+function openRoute() {
+  var startParts = ZoharData.jerusalemParts(new Date());
+  var start = new Date(startParts.key + 'T00:00:00Z');
+  var shown = ZoharData.jerusalemParts(start);
+  start = new Date(start.getTime() - (Number(shown.hour) * 60 + Number(shown.minute)) * 60000);
+  var upcoming = events.filter(function (item) {
+    if (isActivist() && item.activistId !== currentUser.id) return false;
+    if (isRabbanit() && item.rabbanit !== myRabbanitId()) return false;
+    if (!item.eventAt || item.status === 'cancelled' || item.status === 'did_not_happen') return false;
+    return new Date(item.eventAt).getTime() >= start.getTime();
+  }).sort(function (a, b) { return new Date(a.eventAt) - new Date(b.eventAt); });
+  var stops = [];
+  upcoming.forEach(function (item) { var query = addressQuery(item); if (query && stops.indexOf(query) < 0) stops.push(query); });
+  stops = stops.slice(0, 10);
+  if (!stops.length) { alert('אין כתובות לחוגים הקרובים'); return; }
+  var url = stops.length === 1
+    ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(stops[0])
+    : 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(stops[stops.length - 1]) + '&waypoints=' + encodeURIComponent(stops.slice(0, -1).join('|'));
+  window.open(url, '_blank', 'noopener');
+}
+
+function activeRabbaniyot() { return rabbaniyot.filter(function (row) { return row.active !== false; }); }
+function classesOf(rabbanitId, month) {
+  return classes.filter(function (item) {
+    if (item.cancelledAt) return false;
+    if (rabbanitId && item.rabbanit !== rabbanitId) return false;
+    if (rabbanitId === '' && item.rabbanit) return false;
+    if (month && monthKey(item.eventAt) !== month) return false;
+    return true;
+  });
+}
+function eventsOf(rabbanitId, month, heldOnly) {
+  return events.filter(function (item) {
+    if (heldOnly && item.status !== 'held') return false;
+    if (rabbanitId && item.rabbanit !== rabbanitId) return false;
+    if (rabbanitId === '' && item.rabbanit) return false;
+    if (month && monthKey(item.eventAt) !== month) return false;
+    return true;
+  });
+}
+function sum(list, pick) { return list.reduce(function (total, item) { return total + (Number(pick(item)) || 0); }, 0); }
+function renderSummary() {
+  var month = monthKey(new Date());
+  var previous = prevMonth(month);
+  var openClasses = classes.filter(function (item) { return !item.cancelledAt; });
+  var held = events.filter(function (item) { return item.status === 'held'; });
+  var withOrders = held.filter(function (item) { return item.standingOrders > 0; });
+  var spend = sum(leads, function (lead) { return lead.cost; });
+  var tiles = [
+    ['מספר לידים', String(leads.length)],
+    ['הוצאות פרסום', money(spend)],
+    ['עלות ליד ממוצעת', leads.length ? money(spend / leads.length) : '–'],
+    ['חוגים שנסגרו', String(openClasses.length)],
+    ['הוראות קבע', String(sum(held, function (item) { return item.standingOrders; }))],
+    ['מזומן', money(sum(held, function (item) { return item.cash; }))]
+  ];
+  var html = '<div class="tiles">' + tiles.map(function (tile) { return '<div class="tile"><b>' + esc(tile[1]) + '</b><span>' + esc(tile[0]) + '</span></div>'; }).join('') + '</div>';
+  var groups = [{ id: '', name: 'ללא שיוך' }].concat(rabbaniyot.map(function (row) { return { id: row.id, name: row.name }; }));
+  html += '<h3 class="section-title">לפי רבנית</h3><div class="table-wrap"><table><thead><tr><th>רבנית</th><th>לידים</th><th>הוצאה</th><th>עלות לליד</th><th>חוגים</th><th>עלות לחוג</th><th>הוראות קבע</th><th>מזומן</th></tr></thead><tbody>';
+  html += groups.map(function (group) {
+    var groupLeads = leads.filter(function (lead) { return group.id ? lead.rabbanit === group.id : !lead.rabbanit; });
+    var groupClasses = classesOf(group.id);
+    var groupHeld = eventsOf(group.id, '', true);
+    var groupSpend = sum(groupLeads, function (lead) { return lead.cost; });
+    if (!group.id && !groupLeads.length && !groupClasses.length) return '';
+    return '<tr><td>' + esc(group.name) + '</td><td>' + groupLeads.length + '</td><td>' + esc(money(groupSpend)) + '</td><td>' + (groupLeads.length ? esc(money(groupSpend / groupLeads.length)) : '–') + '</td><td>' + groupClasses.length + '</td><td>' + (groupClasses.length ? esc(money(groupSpend / groupClasses.length)) : '–') + '</td><td>' + sum(groupHeld, function (item) { return item.standingOrders; }) + '</td><td>' + esc(money(sum(groupHeld, function (item) { return item.cash; }))) + '</td></tr>';
+  }).join('') + '</tbody></table></div>';
+  html += '<h3 class="section-title">לפי חוג בית</h3><div class="table-wrap"><table><thead><tr><th>תאריך</th><th>כתובת</th><th>רבנית</th><th>עלות</th><th>הוראות קבע</th><th>מזומן</th></tr></thead><tbody>';
+  html += openClasses.concat(classes.filter(function (item) { return item.cancelledAt; })).map(function (item) {
+    var ev = eventForClass(item.id);
+    var pending = !ev || ev.status === 'pending' || ev.status === 'cancelled' || item.cancelledAt;
+    return '<tr><td>' + esc(formatWhen(item.eventAt)) + '</td><td>' + esc(addressOf(item) || item.city) + '</td><td>' + esc(item.rabbanit ? (rabbanitName(item.rabbanit) || '') : 'ללא שיוך') + '</td><td>' + esc(money(ev ? ev.cost : 0)) + '</td><td>' + (pending ? '–' : String(ev.standingOrders || 0)) + '</td><td>' + (pending ? '–' : esc(money(ev.cash || 0))) + '</td></tr>';
+  }).join('') + '</tbody></table></div>';
+  html += '<h3 class="section-title">משפך המרה</h3><p class="hint" style="text-align:right;">האחוז הוא מהשלב הקודם</p><div class="table-wrap"><table><thead><tr><th>שלב</th><th>כמות</th><th>אחוז</th></tr></thead><tbody>';
+  html += '<tr><td>לידים</td><td>' + leads.length + '</td><td>–</td></tr>';
+  html += '<tr><td>חוג נקבע</td><td>' + openClasses.length + '</td><td>' + pct(openClasses.length, leads.length) + '</td></tr>';
+  html += '<tr><td>חוג התקיים</td><td>' + held.length + '</td><td>' + pct(held.length, openClasses.length) + '</td></tr>';
+  html += '<tr><td>חוג עם הוראות קבע</td><td>' + withOrders.length + '</td><td>' + pct(withOrders.length, held.length) + '</td></tr>';
+  html += '</tbody></table></div>';
+  var sources = {};
+  leads.forEach(function (lead) {
+    var key = lead.source || 'ללא מקור';
+    if (!sources[key]) sources[key] = { spend: 0, ids: {} };
+    sources[key].spend += Number(lead.cost) || 0;
+    sources[key].ids[lead.id] = true;
+  });
+  html += '<h3 class="section-title">עלות להוראת קבע לפי קמפיין</h3><div class="table-wrap"><table><thead><tr><th>מקור</th><th>הוצאה</th><th>הוראות קבע</th><th>עלות להוראה</th></tr></thead><tbody>';
+  html += Object.keys(sources).map(function (key) {
+    var orders = 0;
+    held.forEach(function (ev) {
+      var linked = ev.homeClassId ? classById(ev.homeClassId) : null;
+      if (linked && sources[key].ids[linked.leadId]) orders += Number(ev.standingOrders) || 0;
+    });
+    return '<tr><td>' + esc(key) + '</td><td>' + esc(money(sources[key].spend)) + '</td><td>' + orders + '</td><td>' + (orders ? esc(money(sources[key].spend / orders)) : '–') + '</td></tr>';
+  }).join('') + '</tbody></table></div>';
+  function monthStat(key) {
+    var monthLeads = leads.filter(function (lead) { return monthKey(lead.arrivedAt || lead.createdAt) === key; });
+    var monthClasses = classes.filter(function (item) { return !item.cancelledAt && monthKey(item.eventAt) === key; });
+    var monthHeld = events.filter(function (item) { return item.status === 'held' && monthKey(item.eventAt) === key; });
+    return {
+      leads: monthLeads.length,
+      spend: sum(monthLeads, function (lead) { return lead.cost; }),
+      classes: monthClasses.length,
+      held: monthHeld.length,
+      orders: sum(monthHeld, function (item) { return item.standingOrders; }),
+      cash: sum(monthHeld, function (item) { return item.cash; })
+    };
+  }
+  var nowStat = monthStat(month);
+  var prevStat = monthStat(previous);
+  var compareRows = [
+    ['לידים', nowStat.leads, prevStat.leads, false],
+    ['הוצאות פרסום', nowStat.spend, prevStat.spend, true],
+    ['חוגים', nowStat.classes, prevStat.classes, false],
+    ['חוגים שהתקיימו', nowStat.held, prevStat.held, false],
+    ['הוראות קבע', nowStat.orders, prevStat.orders, false],
+    ['מזומן', nowStat.cash, prevStat.cash, true]
+  ];
+  html += '<h3 class="section-title">השוואה לחודש הקודם</h3><div class="table-wrap"><table><thead><tr><th></th><th>חודש זה</th><th>חודש קודם</th><th>שינוי %</th></tr></thead><tbody>';
+  html += compareRows.map(function (row) {
+    return '<tr><td>' + esc(row[0]) + '</td><td>' + (row[3] ? esc(money(row[1])) : row[1]) + '</td><td>' + (row[3] ? esc(money(row[2])) : row[2]) + '</td><td>' + delta(row[1], row[2]) + '</td></tr>';
+  }).join('') + '</tbody></table></div>';
+  document.getElementById('summaryBody').innerHTML = html;
+}
+function goalFor(id, month) {
+  return goals.find(function (goal) { return goal.rabbanitId === id && String(goal.month).slice(0, 7) === month; }) || { classesTarget: 10, ordersTarget: 40 };
+}
+function renderGoals() {
+  var month = monthKey(new Date());
+  var monthDate = month + '-01';
+  var rows = activeRabbaniyot().map(function (row) {
+    var goal = goalFor(row.id, month);
+    var count = classesOf(row.id, month).length;
+    var orders = sum(eventsOf(row.id, month, true), function (item) { return item.standingOrders; });
+    var classPct = goal.classesTarget ? Math.min(100, Math.round(count / goal.classesTarget * 100)) : 0;
+    var orderPct = goal.ordersTarget ? Math.min(100, Math.round(orders / goal.ordersTarget * 100)) : 0;
+    return '<article class="card"><h3>' + esc(row.name) + '</h3><p>חוגים ' + count + ' / ' + esc(goal.classesTarget) + '</p><div class="bar"><i style="width:' + classPct + '%"></i></div><p>הוראות קבע ' + orders + ' / ' + esc(goal.ordersTarget) + '</p><div class="bar"><i style="width:' + orderPct + '%"></i></div><div class="form-group"><label>יעד חוגים</label><input data-goal-classes="' + esc(row.id) + '" data-month="' + esc(monthDate) + '" type="number" min="0" value="' + esc(goal.classesTarget) + '"></div><div class="form-group"><label>יעד הוראות קבע</label><input data-goal-orders="' + esc(row.id) + '" type="number" min="0" value="' + esc(goal.ordersTarget) + '"></div></article>';
+  }).join('');
+  function rank(title, pairs) {
+    var html = '<h3 class="section-title">' + esc(title) + '</h3><div class="table-wrap"><table><thead><tr><th>שם</th><th>חוגים שהתקיימו</th><th>הוראות קבע</th></tr></thead><tbody>';
+    html += pairs.sort(function (a, b) { return b.classes - a.classes || b.orders - a.orders; }).map(function (row) {
+      return '<tr><td>' + esc(row.name) + '</td><td>' + row.classes + '</td><td>' + row.orders + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+    return html;
+  }
+  var held = events.filter(function (item) { return item.status === 'held' && monthKey(item.eventAt) === month; });
+  var byRabbanit = activeRabbaniyot().map(function (row) {
+    var list = held.filter(function (item) { return item.rabbanit === row.id; });
+    return { name: row.name, classes: list.length, orders: sum(list, function (item) { return item.standingOrders; }) };
+  });
+  var activistMap = {};
+  var fundMap = {};
+  held.forEach(function (item) {
+    var activist = personName(item.activistId) || 'בלי פעיל';
+    if (!activistMap[activist]) activistMap[activist] = { name: activist, classes: 0, orders: 0 };
+    activistMap[activist].classes += 1;
+    activistMap[activist].orders += Number(item.standingOrders) || 0;
+    var fund = item.fundraiser || '';
+    if (!fund) return;
+    if (!fundMap[fund]) fundMap[fund] = { name: fund, classes: 0, orders: 0 };
+    fundMap[fund].classes += 1;
+    fundMap[fund].orders += Number(item.standingOrders) || 0;
+  });
+  document.getElementById('goalsBody').innerHTML = rows + rank('דירוג רבניות', byRabbanit) + rank('דירוג פעילים', Object.keys(activistMap).map(function (key) { return activistMap[key]; })) + rank('דירוג מתרימים', Object.keys(fundMap).map(function (key) { return fundMap[key]; }));
+}
+async function saveGoals() {
+  var inputs = [].slice.call(document.querySelectorAll('[data-goal-classes]'));
+  try {
+    for (var i = 0; i < inputs.length; i++) {
+      var id = inputs[i].getAttribute('data-goal-classes');
+      var orders = document.querySelector('[data-goal-orders="' + id + '"]');
+      await ZoharData.saveGoal({ rabbanitId: id, month: inputs[i].getAttribute('data-month'), classesTarget: inputs[i].value, ordersTarget: orders ? orders.value : 40 });
+    }
+    await reloadData(); renderGoals();
+  } catch (err) { alert(err.message || 'השמירה נכשלה'); }
+}
+function weekKeys() {
+  var parts = ZoharData.jerusalemParts(new Date());
+  var start = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day)) - parts.weekday * 86400000 + weekOffset * 7 * 86400000;
+  var days = [];
+  for (var i = 0; i < 7; i++) {
+    var date = new Date(start + i * 86400000);
+    var p = function (n) { return String(n).padStart(2, '0'); };
+    days.push(date.getUTCFullYear() + '-' + p(date.getUTCMonth() + 1) + '-' + p(date.getUTCDate()));
+  }
+  return days;
+}
+function calendarRabbaniyot() {
+  if (isRabbanit()) {
+    var mine = myRabbanitId();
+    return rabbaniyot.filter(function (row) { return row.id === mine; });
+  }
+  var active = rabbaniyot.filter(function (row) { return row.active !== false; });
+  return active.length ? active : rabbaniyot.slice();
+}
+function hoursFor(rabbanitId, weekday) {
+  var rows = availability.filter(function (row) { return row.rabbanitId === rabbanitId; });
+  if (!rows.length) return { enabled: true, start: '09:00', end: '22:00' };
+  var row = null;
+  rows.forEach(function (item) { if (Number(item.weekday) === weekday) row = item; });
+  if (!row || row.enabled === false) return { enabled: false, start: '09:00', end: '22:00' };
+  return { enabled: true, start: row.start || '09:00', end: row.end || '22:00' };
+}
+function dateOverride(rabbanitId, key) {
+  var found = null;
+  dateAvailability.forEach(function (row) {
+    if (row.rabbanitId === rabbanitId && row.onDate === key) found = row;
+  });
+  return found;
+}
+function effectiveHours(rabbanitId, key, weekday) {
+  var over = dateOverride(rabbanitId, key);
+  if (over) return { enabled: over.enabled, start: over.start, end: over.end, specific: true };
+  var weekly = hoursFor(rabbanitId, weekday);
+  return { enabled: weekly.enabled, start: weekly.start, end: weekly.end, specific: false };
+}
+function canEditAvailability(rabbanitId) {
+  if (isAdmin()) return true;
+  return isRabbanit() && rabbanitId === myRabbanitId();
+}
+function minutesOf(value) {
+  var match = String(value || '').match(/^(\d{1,2}):(\d{2})/);
+  if (!match) return null;
+  return Number(match[1]) * 60 + Number(match[2]);
+}
+function bookingsOn(rabbanitId, key) {
+  return classes.filter(function (item) {
+    if (item.cancelledAt || item.rabbanit !== rabbanitId) return false;
+    var parts = ZoharData.jerusalemParts(item.eventAt);
+    return !!(parts && parts.key === key);
+  });
+}
+function calMonth() {
+  var now = ZoharData.jerusalemParts(new Date());
+  var cursor = new Date(Date.UTC(Number(now.year), Number(now.month) - 1 + calOffset, 1));
+  return { year: cursor.getUTCFullYear(), month: cursor.getUTCMonth() + 1 };
+}
+function monthCells(year, month) {
+  var first = new Date(Date.UTC(year, month - 1, 1));
+  var count = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  var cells = [];
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  for (var i = 0; i < first.getUTCDay(); i++) cells.push(null);
+  for (var day = 1; day <= count; day++) {
+    cells.push({
+      day: day,
+      weekday: new Date(Date.UTC(year, month - 1, day)).getUTCDay(),
+      key: year + '-' + pad(month) + '-' + pad(day)
+    });
+  }
+  return cells;
+}
+function monthTitle(year, month) {
+  return new Intl.DateTimeFormat('he-IL', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(year, month - 1, 1)));
+}
+function todayKey() {
+  var parts = ZoharData.jerusalemParts(new Date());
+  return parts ? parts.key : '';
+}
+function shortDate(key) {
+  var parts = String(key || '').split('-');
+  return parts.length === 3 ? parts[2] + '.' + parts[1] : key;
+}
+function renderCalendar() {
+  var host = document.getElementById('calendarBody');
+  var people = calendarRabbaniyot();
+  var month = calMonth();
+  var html = '';
+  if (!ZoharData.schemaReady()) html += '<p class="banner">הזמינות המלאה מחכה לעדכון המסד. בינתיים מוצגים החוגים שכבר נקבעו.</p>';
+  if (isRabbanit() && !people.length) {
+    host.innerHTML = html + '<p class="empty">הרבנית לא משויכת לרשימה.</p>';
+    return;
+  }
+  html += '<div class="actions"><button type="button" class="btn btn-outline" data-cal-shift="-1">חודש קודם</button><strong>' + esc(monthTitle(month.year, month.month)) + '</strong><button type="button" class="btn btn-outline" data-cal-shift="1">חודש הבא</button></div>';
+  html += '<div class="chips"><button type="button" class="chip' + (calMode === 'month' ? ' active' : '') + '" data-cal-mode="month">לפי חודש</button><button type="button" class="chip' + (calMode === 'rabbanit' ? ' active' : '') + '" data-cal-mode="rabbanit">לפי רבנית</button></div>';
+  if (calMode === 'rabbanit') html += renderCalendarByRabbanit(people, month);
+  else html += renderCalendarMonth(people, month);
+  host.innerHTML = html;
+}
+function renderCalendarMonth(people, month) {
+  var heads = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
+  var today = todayKey();
+  var html = '<div class="cal-grid">' + heads.map(function (name) { return '<div class="cal-head">' + name + '</div>'; }).join('');
+  monthCells(month.year, month.month).forEach(function (cell) {
+    if (!cell) { html += '<div class="cal-day pad"></div>'; return; }
+    var open = [];
+    var taken = 0;
+    people.forEach(function (person) {
+      var hours = effectiveHours(person.id, cell.key, cell.weekday);
+      if (!hours.enabled) return;
+      open.push(person);
+      taken += bookingsOn(person.id, cell.key).length;
+    });
+    var cls = 'cal-day' + (open.length ? ' open' : '') + (cell.key === today ? ' today' : '');
+    html += '<button type="button" class="' + cls + '" data-cal-day="' + esc(cell.key) + '"><span class="num">' + cell.day + '</span>';
+    if (open.length === 1) html += '<span class="meta">' + esc(open[0].name) + '</span>';
+    else if (open.length) html += '<span class="meta">' + open.length + ' פנויות</span>';
+    if (taken === 1) html += '<span class="taken">תפוס</span>';
+    else if (taken) html += '<span class="taken">' + taken + ' תפוסים</span>';
+    html += '</button>';
+  });
+  return html + '</div>';
+}
+function weekEditor(person) {
+  if (!canEditAvailability(person.id)) return '';
+  var saved = availability.filter(function (row) { return row.rabbanitId === person.id; });
+  var html = '<h3 class="section-title">שעות קבועות</h3><p class="hint" style="text-align:right;">חוזרות כל שבוע. תאריך בודד נשמר מתוך היום ביומן.</p>';
+  html += DAY_NAMES.map(function (name, index) {
+    var row = saved.find(function (item) { return item.weekday === index; });
+    var enabled = saved.length ? !!(row && row.enabled) : true;
+    var start = row ? row.start : '09:00';
+    var end = row ? row.end : '22:00';
+    var key = person.id + '-' + index;
+    return '<label class="switch-row"><span>' + name + '</span><input type="checkbox" data-week-on="' + esc(key) + '"' + (enabled ? ' checked' : '') + '></label><div class="form-group"><label>משעה</label><input data-week-start="' + esc(key) + '" type="time" value="' + esc(start) + '"></div><div class="form-group"><label>עד שעה</label><input data-week-end="' + esc(key) + '" type="time" value="' + esc(end) + '"></div>';
+  }).join('');
+  return html + '<button type="button" class="btn" data-save-week="' + esc(person.id) + '">שמירת שעות קבועות</button>';
+}
+function renderCalendarByRabbanit(people, month) {
+  var cells = monthCells(month.year, month.month).filter(Boolean);
+  return people.map(function (person) {
+    var lines = DAY_NAMES.map(function (name, index) {
+      var hours = hoursFor(person.id, index);
+      return hours.enabled ? name + ' ' + hours.start + '–' + hours.end : name + ' לא';
+    }).join(' · ');
+    var free = [];
+    var busy = [];
+    var special = [];
+    cells.forEach(function (cell) {
+      var hours = effectiveHours(person.id, cell.key, cell.weekday);
+      if (hours.specific) special.push(shortDate(cell.key) + (hours.enabled ? ' ' + hours.start + '–' + hours.end : ' לא'));
+      if (!hours.enabled) return;
+      var booked = bookingsOn(person.id, cell.key);
+      free.push(shortDate(cell.key));
+      booked.forEach(function (item) {
+        var parts = ZoharData.jerusalemParts(item.eventAt);
+        busy.push(shortDate(cell.key) + ' ' + ((parts && parts.time) || '') + ' · ' + (addressOf(item) || item.city || 'חוג'));
+      });
+    });
+    return '<article class="card"><h3>' + esc(person.name) + (person.active === false ? ' (לא פעילה)' : '') + '</h3><p>' + esc(lines) + '</p><p><span class="badge ok">יכולה לארח</span> ' + (free.length ? esc(free.join(', ')) : 'אין יום החודש') + '</p>' + (special.length ? '<p>תאריך מיוחד: ' + esc(special.join(' · ')) + '</p>' : '') + '<p><span class="badge warn">תפוס</span> ' + (busy.length ? esc(busy.join(' · ')) : 'אין חוג תפוס החודש') + '</p>' + weekEditor(person) + '</article>';
+  }).join('') || '<p class="empty">אין רבניות</p>';
+}
+function openCalDay(key) {
+  var people = calendarRabbaniyot();
+  var weekday = new Date(Date.UTC(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1, Number(key.slice(8, 10)))).getUTCDay();
+  var past = key < todayKey();
+  document.getElementById('calDayTitle').textContent = DAY_NAMES[weekday] + ' ' + key.split('-').reverse().join('.');
+  var html = people.map(function (person) {
+    var hours = effectiveHours(person.id, key, weekday);
+    var booked = bookingsOn(person.id, key).map(function (item) {
+      var parts = ZoharData.jerusalemParts(item.eventAt);
+      return '<p><span class="badge warn">תפוס</span> ' + esc((parts && parts.time) || '') + ' · ' + esc(addressOf(item) || item.city || '') + '</p>';
+    }).join('');
+    var status = hours.enabled
+      ? '<p><span class="badge ok">פנוי</span> ' + esc(hours.start) + '–' + esc(hours.end) + (hours.specific ? ' · התאריך הזה' : '') + '</p>'
+      : '<p>לא זמינה ביום הזה' + (hours.specific ? ' · התאריך הזה' : '') + '</p>';
+    var book = (!past && hours.enabled) ? '<button type="button" class="btn" data-cal-book="' + esc(person.id) + '" data-cal-date="' + esc(key) + '">קביעת חוג</button>' : '';
+    var editor = '';
+    if (canEditAvailability(person.id)) {
+      editor = '<h3 class="section-title">התאריך הזה בלבד</h3><label class="switch-row"><span>פנויה</span><input type="checkbox" data-date-on="' + esc(person.id) + '"' + (hours.enabled ? ' checked' : '') + '></label><div class="form-group"><label>משעה</label><input data-date-start="' + esc(person.id) + '" type="time" value="' + esc(hours.start || '09:00') + '"></div><div class="form-group"><label>עד שעה</label><input data-date-end="' + esc(person.id) + '" type="time" value="' + esc(hours.end || '22:00') + '"></div><div class="actions"><button type="button" class="btn" data-save-date="' + esc(person.id) + '" data-cal-date="' + esc(key) + '">שמירת התאריך</button>' + (hours.specific ? '<button type="button" class="btn btn-outline" data-clear-date="' + esc(person.id) + '" data-cal-date="' + esc(key) + '">חזרה לשעות הקבועות</button>' : '') + '</div>';
+    }
+    return '<article class="card"><h3>' + esc(person.name) + '</h3>' + status + (booked || '<p>אין חוג תפוס</p>') + book + editor + '</article>';
+  }).join('');
+  document.getElementById('calDayBody').innerHTML = html || '<p class="empty">אין רבניות ליום הזה</p>';
+  openModal('calDayModal');
+}
+function bookFromCalendar(rabbanitId, key) {
+  var weekday = new Date(Date.UTC(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1, Number(key.slice(8, 10)))).getUTCDay();
+  var hours = effectiveHours(rabbanitId, key, weekday);
+  if (!hours.enabled) return;
+  var time = '20:00';
+  if (time < hours.start || time >= hours.end) time = hours.start;
+  closeModal('calDayModal');
+  openClosingModal();
+  setVal('closingRabbanit', rabbanitId);
+  setVal('closingEventAt', key + 'T' + time);
+  setVal('closingClosedOn', today());
+}
+function renderMe() {
+  var mine = myRabbanitId();
+  var myLeads = leads.filter(function (lead) { return lead.rabbanit === mine; });
+  var myClasses = classes.filter(function (item) { return item.rabbanit === mine && !item.cancelledAt; });
+  var myHeld = events.filter(function (item) { return item.rabbanit === mine && item.status === 'held'; });
+  var html = '<div class="tiles"><div class="tile"><b>' + myLeads.length + '</b><span>לידים</span></div><div class="tile"><b>' + myClasses.length + '</b><span>חוגים</span></div><div class="tile"><b>' + myHeld.length + '</b><span>חוגים שהתקיימו</span></div><div class="tile"><b>' + sum(myHeld, function (item) { return item.standingOrders; }) + '</b><span>הוראות קבע</span></div></div>';
+  var days = weekKeys();
+  html += '<div class="actions"><button type="button" class="btn btn-outline" id="weekPrev">שבוע קודם</button><button type="button" class="btn btn-outline" id="weekNext">שבוע הבא</button></div>';
+  html += '<h3 class="section-title">יומן שבועי</h3>';
+  html += days.map(function (key, index) {
+    var items = myClasses.filter(function (item) { var parts = ZoharData.jerusalemParts(item.eventAt); return parts && parts.key === key; });
+    return '<h3 class="group-title">' + DAY_NAMES[index] + ' ' + esc(key.split('-').reverse().join('.')) + '</h3>' + (items.map(function (item) {
+      var parts = ZoharData.jerusalemParts(item.eventAt);
+      return '<p>' + esc((parts && parts.time) || '') + ' · ' + esc(addressOf(item) || item.city || '') + '</p>';
+    }).join('') || '<p class="empty">אין חוג</p>');
+  }).join('');
+  var saved = availability.filter(function (row) { return row.rabbanitId === mine; });
+  html += '<h3 class="section-title">זמינות</h3><p class="hint" style="text-align:right;">המוקד יוכל לקבוע חוגים רק בימים ובשעות שסימנת.</p>';
+  html += DAY_NAMES.map(function (name, index) {
+    var row = saved.find(function (item) { return item.weekday === index; });
+    var enabled = saved.length ? !!(row && row.enabled) : true;
+    var start = row ? row.start : '09:00';
+    var end = row ? row.end : '22:00';
+    return '<div class="card"><label class="switch-row"><span>' + name + '</span><input type="checkbox" data-day-on="' + index + '"' + (enabled ? ' checked' : '') + '></label><div class="form-group"><label>משעה</label><input data-day-start="' + index + '" type="time" value="' + esc(start) + '"></div><div class="form-group"><label>עד שעה</label><input data-day-end="' + index + '" type="time" value="' + esc(end) + '"></div></div>';
+  }).join('');
+  html += '<div class="actions"><button type="button" class="btn" id="saveAvailability">שמירת זמינות</button></div>';
+  var goal = goalFor(mine, monthKey(new Date()));
+  html += '<p>יעד החודש: ' + esc(goal.classesTarget) + ' חוגים, ' + esc(goal.ordersTarget) + ' הוראות קבע.</p>';
+  document.getElementById('meBody').innerHTML = html;
+}
+async function saveAvailability() {
+  var mine = myRabbanitId();
+  if (!mine) { alert('הרבנית לא משויכת לרשימה'); return; }
+  var days = DAY_NAMES.map(function (name, index) {
+    return {
+      weekday: index,
+      enabled: !!document.querySelector('[data-day-on="' + index + '"]').checked,
+      start: document.querySelector('[data-day-start="' + index + '"]').value || '09:00',
+      end: document.querySelector('[data-day-end="' + index + '"]').value || '22:00'
+    };
+  });
+  if (days.some(function (day) { return day.enabled && day.start >= day.end; })) {
+    alert('שעת הסיום צריכה להיות אחרי שעת ההתחלה');
+    return;
+  }
+  try { await ZoharData.saveAvailability(mine, days); await reloadData(); renderMe(); }
+  catch (err) { alert(err.message || 'השמירה נכשלה'); }
+}
+function renderCities() {
+  var counts = {};
+  var total = 0;
+  classes.forEach(function (item) {
+    if (item.cancelledAt) return;
+    var city = item.city || 'בלי עיר';
+    counts[city] = (counts[city] || 0) + 1;
+    total += 1;
+  });
+  var keys = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
+  document.getElementById('cityBars').innerHTML = keys.map(function (city) {
+    var width = total ? Math.round(counts[city] / total * 100) : 0;
+    return '<p>' + esc(city) + ' · ' + counts[city] + '</p><div class="bar"><i style="width:' + width + '%"></i></div>';
+  }).join('') || '<p class="empty">אין חוגים</p>';
+}
+function csvCell(value) {
+  var text = value == null ? '' : String(value);
+  if (/[",\n\r]/.test(text)) return '"' + text.replace(/"/g, '""') + '"';
+  return text;
+}
+function downloadCsv(filename, rows) {
+  var csv = rows.map(function (row) { return row.map(csvCell).join(','); }).join('\r\n');
+  var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+  var link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
+}
+function exportLeads() {
+  var rows = [['תאריך', 'שם', 'טלפון', 'מקור', 'רבנית', 'סטטוס טיפול', 'הערה', 'עלות']];
+  leads.forEach(function (lead) {
+    rows.push([formatWhen(lead.arrivedAt || lead.createdAt), lead.name, lead.phone, lead.source, lead.rabbanit ? rabbanitName(lead.rabbanit) : '', treatmentLabel(lead.treatment), lead.notes, lead.cost]);
+  });
+  downloadCsv('leads.csv', rows);
+}
+function exportClasses() {
+  var rows = [['תאריך חוג', 'שעה', 'שם/כתובת', 'טלפון', 'עיר', 'רחוב', 'מספר בית', 'רבנית', 'פעיל', 'מתרים', 'סטטוס', 'הוראות קבע', 'מזומן', 'עלות']];
+  classes.forEach(function (item) {
+    var ev = eventForClass(item.id);
+    var parts = item.eventAt ? ZoharData.jerusalemParts(item.eventAt) : null;
+    rows.push([
+      parts ? parts.day + '.' + parts.month + '.' + parts.year : '',
+      parts ? parts.time : '',
+      addressOf(item), item.phone, item.city, item.street, item.houseNumber,
+      item.rabbanit ? rabbanitName(item.rabbanit) : '',
+      ev ? (personName(ev.activistId) || '') : '',
+      ev ? ev.fundraiser : '',
+      item.cancelledAt ? 'בוטל' : (ev ? eventStatusLabel(ev.status) : ''),
+      ev ? ev.standingOrders : '',
+      ev ? ev.cash : '',
+      ev ? ev.cost : ''
+    ]);
+  });
+  downloadCsv('classes.csv', rows);
+}
 function renderRabbaniyot() {
   document.getElementById('rabbaniyotList').innerHTML = rabbaniyot.map(function (row) {
-    return '<tr><td>' + esc(row.name) + '</td><td>' + (row.active === false ? 'מושבת' : 'פעילה') + '</td><td>' + (row.profileId ? 'משויכת' : 'לא') + '</td><td><button type="button" class="btn" data-edit-rabbaniya="' + esc(row.id) + '">עריכה</button> <button type="button" class="btn" style="background:#dc2626;" data-del-rabbaniya="' + esc(row.id) + '">מחק</button></td></tr>';
+    return '<tr><td>' + esc(row.name) + '</td><td>' + (row.active === false ? 'מושבת' : 'פעילה') + '</td><td>' + (row.profileId ? 'משויכת' : 'לא') + '</td><td><button type="button" class="btn" data-edit-rabbaniya="' + esc(row.id) + '">עריכה</button> <button type="button" class="btn btn-bad" data-del-rabbaniya="' + esc(row.id) + '">מחק</button></td></tr>';
   }).join('') || '<tr><td colspan="4">אין רבניות</td></tr>';
+}
+function renderUsers() {
+  document.getElementById('usersList').innerHTML = users.map(function (user) {
+    var linked = rabbaniyot.find(function (row) { return row.id === user.rabbaniyaId; });
+    var self = currentUser && user.id === currentUser.id;
+    return '<tr><td>' + esc(user.username) + '</td><td>' + esc(user.name) + '</td><td>' + esc(roleLabel(user.role)) + '</td><td>' + esc(user.role === 'rabbanit' ? ((linked && linked.name) || '–') : '–') + '</td><td>' + (user.active === false ? 'מושבת' : 'פעיל') + '</td><td><button type="button" class="btn" data-edit-user="' + esc(user.id) + '">עריכה</button>' + (self ? '' : ' <button type="button" class="btn btn-bad" data-del-user="' + esc(user.id) + '">מחק</button>') + '</td></tr>';
+  }).join('');
+}
+async function renderMore() {
+  renderRabbaniyot();
+  renderUsers();
+  renderCities();
+  var host = document.getElementById('auditList');
+  try {
+    var rows = await ZoharData.listAudit();
+    host.innerHTML = rows.map(function (row) {
+      return '<p>' + esc(formatWhen(row.at)) + ' · ' + esc(row.userName || 'משתמש') + ' (' + esc(roleLabel(row.role)) + ') · ' + esc(row.action) + '</p>';
+    }).join('') || '<p class="empty">אין רשומות</p>';
+  } catch (err) { host.innerHTML = '<p class="empty">' + esc(err.message || 'אין הרשאה') + '</p>'; }
 }
 function openRabbaniyaModal(id) {
   var row = id ? rabbaniyot.find(function (item) { return item.id === id; }) : null;
@@ -728,34 +1786,35 @@ function openRabbaniyaModal(id) {
   setVal('rabbaniyaName', row ? row.name : '');
   document.getElementById('rabbaniyaActive').checked = row ? row.active !== false : true;
   document.getElementById('rabbaniyaModalTitle').textContent = row ? 'עריכת רבנית' : 'רבנית חדשה';
-  document.getElementById('rabbaniyaModal').classList.add('active');
+  openModal('rabbaniyaModal');
 }
-function onSaveRabbaniya(e) { e.preventDefault(); saveRabbaniyaForm(); return false; }
-async function saveRabbaniyaForm() {
+async function saveRabbaniyaForm(e) {
+  e.preventDefault();
   var id = val('rabbaniyaId');
   try {
     await ZoharData.saveRabbaniya({ id: id || undefined, name: val('rabbaniyaName'), active: document.getElementById('rabbaniyaActive').checked, create: !id });
-    await reloadData(); closeModal('rabbaniyaModal'); renderRabbaniyot();
+    await reloadData(); closeModal('rabbaniyaModal'); renderMore();
   } catch (err) { alert(err.message || 'השמירה נכשלה'); }
-}
-function renderUsers() {
-  document.getElementById('usersList').innerHTML = users.map(function (user) {
-    var linked = rabbaniyot.find(function (row) { return row.id === user.rabbaniyaId; });
-    var self = currentUser && user.id === currentUser.id;
-    return '<tr><td>' + esc(user.username) + '</td><td>' + esc(user.name) + '</td><td>' + esc(roleLabel(user.role)) + '</td><td>' + esc(user.role === 'rabbanit' ? ((linked && linked.name) || '-') : '-') + '</td><td>' + (user.active === false ? 'מושבת' : 'פעיל') + '</td><td><button type="button" class="btn" data-edit-user="' + esc(user.id) + '">עריכה</button>' + (self ? '' : ' <button type="button" class="btn" style="background:#dc2626;" data-del-user="' + esc(user.id) + '">מחק</button>') + '</td></tr>';
-  }).join('');
 }
 function toggleRabbanitHint() {
   document.getElementById('rabbanitNameHint').classList.toggle('hidden', document.getElementById('newRole').value !== 'rabbanit');
+}
+function preparePassword(editing) {
+  var input = document.getElementById('newPassword');
+  userPasswordTouched = false;
+  input.value = '';
+  input.readOnly = true;
+  input.required = !editing;
+  setTimeout(function () { if (!userPasswordTouched) input.value = ''; }, 80);
 }
 function openAddUser() {
   document.getElementById('userForm').reset();
   document.getElementById('userModal').dataset.userId = '';
   document.getElementById('userModalTitle').textContent = 'משתמש חדש';
-  document.getElementById('newPassword').required = true;
   document.getElementById('newUserActive').checked = true;
+  preparePassword(false);
   toggleRabbanitHint();
-  document.getElementById('userModal').classList.add('active');
+  openModal('userModal');
 }
 function openEditUser(id) {
   var user = users.find(function (item) { return item.id === id; });
@@ -766,55 +1825,51 @@ function openEditUser(id) {
   setVal('newUsername', user.username);
   setVal('newDisplayName', user.name);
   setVal('newRole', user.role || 'activist');
-  document.getElementById('newPassword').required = false;
   document.getElementById('newUserActive').checked = user.active !== false;
+  preparePassword(true);
   toggleRabbanitHint();
-  document.getElementById('userModal').classList.add('active');
+  openModal('userModal');
 }
-function onSaveUser(e) { e.preventDefault(); saveUserForm(); return false; }
-async function saveUserForm() {
+async function saveUserForm(e) {
+  e.preventDefault();
   var id = document.getElementById('userModal').dataset.userId;
+  var password = (!id || userPasswordTouched) ? val('newPassword') : '';
+  if (id && !userPasswordTouched) document.getElementById('newPassword').value = '';
   try {
     await ZoharData.saveUser({
-      id: id || undefined,
-      create: !id,
-      username: val('newUsername'),
-      password: val('newPassword'),
-      name: val('newDisplayName'),
-      role: val('newRole'),
-      active: document.getElementById('newUserActive').checked
+      id: id || undefined, create: !id, username: val('newUsername'), password: password,
+      name: val('newDisplayName'), role: val('newRole'), active: document.getElementById('newUserActive').checked
     });
     if (currentUser && id === currentUser.id) {
       currentUser.name = val('newDisplayName');
-      currentUser.username = val('newUsername').trim().toLowerCase();
+      currentUser.username = ZoharData.normalizeUsername(val('newUsername'));
       currentUser.role = val('newRole');
       document.body.dataset.role = currentUser.role;
       document.getElementById('userInfo').textContent = 'שלום ' + currentUser.name + ' (' + roleLabel(currentUser.role) + ')';
     }
-    await reloadData(); closeModal('userModal'); renderUsers();
+    await reloadData(); closeModal('userModal'); renderMore();
   } catch (err) { alert(err.message || 'השמירה נכשלה'); }
 }
-function openOwnPassword() { document.getElementById('passwordModal').classList.add('active'); }
-function onOwnPassword(e) {
+async function onOwnPassword(e) {
   e.preventDefault();
   var a = val('ownPassword'), b = val('ownPassword2');
-  if (a !== b) { alert('הסיסמאות אינן תואמות'); return false; }
-  ZoharData.changeOwnPassword(a).then(function () { closeModal('passwordModal'); alert('הסיסמה עודכנה'); }).catch(function (err) { alert(err.message || 'השמירה נכשלה'); });
-  return false;
-}
-function onLogin(e) {
-  e.preventDefault();
-  doLogin();
-  return false;
+  if (a !== b) { alert('הסיסמאות אינן תואמות'); return; }
+  try { await ZoharData.changeOwnPassword(a); closeModal('passwordModal'); alert('הסיסמה עודכנה'); }
+  catch (err) { alert(err.message || 'השמירה נכשלה'); }
 }
 async function doLogin() {
-  await appReady;
-  if (initError) { alert(initError.message || 'שגיאה בטעינת הנתונים'); return; }
+  if (loginBusy) return;
+  loginBusy = true;
+  var btn = document.getElementById('loginBtn');
+  if (btn) btn.disabled = true;
   try {
+    await appReady;
+    if (initError) { alert(initError.message || 'שגיאה בטעינת הנתונים'); return; }
     var user = await ZoharData.login(val('loginUser'), document.getElementById('loginPass').value);
     await enterApp(user);
     await maybeOfferBiometric(user);
   } catch (err) { alert(err.message || 'שגיאה בכניסה'); }
+  finally { loginBusy = false; if (btn) btn.disabled = false; }
 }
 async function doLogout() {
   var id = currentUser && currentUser.id;
@@ -822,7 +1877,7 @@ async function doLogout() {
   if (id) ZoharBiometric.clear(id);
   currentUser = null;
   lockedUser = null;
-  leads = []; classes = []; events = []; users = []; rabbaniyot = [];
+  leads = []; classes = []; events = []; users = []; rabbaniyot = []; availability = []; dateAvailability = []; goals = []; serverDupes = null;
   document.body.dataset.role = '';
   closeModal('settingsModal');
   document.getElementById('app').classList.add('hidden');
@@ -830,59 +1885,210 @@ async function doLogout() {
   document.getElementById('loginScreen').classList.remove('hidden');
   document.getElementById('loginPass').value = '';
 }
+
+document.getElementById('loginForm').addEventListener('submit', function (e) { e.preventDefault(); doLogin(); });
+document.getElementById('openSettings').addEventListener('click', openSettings);
+document.getElementById('logoutBtn').addEventListener('click', function () { doLogout(); });
 document.getElementById('bottomNav').addEventListener('click', function (e) {
   var btn = e.target.closest('button');
   if (!btn) return;
   showTab(btn.getAttribute('data-tab'));
 });
+document.getElementById('leadChips').addEventListener('click', function (e) {
+  var btn = e.target.closest('[data-chip]');
+  if (!btn) return;
+  leadChip = btn.getAttribute('data-chip');
+  document.querySelectorAll('#leadChips .chip').forEach(function (chip) { chip.classList.toggle('active', chip === btn); });
+  renderLeads();
+});
+['leadSearch', 'filterLeadStatus', 'filterRabbanit', 'filterCloser', 'filterAgent'].forEach(function (id) {
+  document.getElementById(id).addEventListener('input', renderLeads);
+  document.getElementById(id).addEventListener('change', renderLeads);
+});
+document.getElementById('addLead').addEventListener('click', function () { openLeadModal(); });
+document.getElementById('myLeadsBtn').addEventListener('click', function () { if (!isAdmin()) return; document.getElementById('filterCloser').value = 'mine'; renderLeads(); });
+document.getElementById('groupCloserBtn').addEventListener('click', function () { groupLeads = !groupLeads; renderLeads(); });
+document.getElementById('autoAssignBtn').addEventListener('click', autoAssign);
 document.getElementById('leadCards').addEventListener('click', function (e) {
-  var edit = e.target.closest('[data-edit-lead]');
-  var del = e.target.closest('[data-del-lead]');
-  if (edit) openLeadModal(edit.getAttribute('data-edit-lead'));
-  if (del && confirm('למחוק את הליד?')) ZoharData.deleteLead(del.getAttribute('data-del-lead')).then(reloadData).then(renderLeads).catch(function (err) { alert(err.message); });
+  var open = e.target.closest('[data-open-lead]');
+  if (open) openLeadModal(open.getAttribute('data-open-lead'));
 });
+document.getElementById('leadForm').addEventListener('submit', saveLeadForm);
+document.getElementById('leadCancel').addEventListener('click', function () { closeModal('leadModal'); });
+document.getElementById('leadDelete').addEventListener('click', function () {
+  var id = val('leadId');
+  if (id && confirm('למחוק את הליד?')) ZoharData.deleteLead(id).then(reloadData).then(function () { closeModal('leadModal'); renderLeads(); }).catch(function (err) { alert(err.message); });
+});
+document.getElementById('leadClaim').addEventListener('click', function () {
+  ZoharData.claimLead(val('leadId')).then(reloadData).then(function () { closeModal('leadModal'); renderLeads(); }).catch(function (err) { alert(err.message); });
+});
+document.getElementById('leadConvert').addEventListener('click', function () {
+  var lead = leads.find(function (item) { return item.id === val('leadId'); });
+  if (!lead) return;
+  closeModal('leadModal');
+  openClosingModal(null, lead);
+});
+document.getElementById('leadTreatment').addEventListener('change', function () {
+  if (val('leadTreatment') === 'class_scheduled') setVal('leadStatus', 'closed');
+});
+async function saveWeekFor(id) {
+  var days = DAY_NAMES.map(function (name, index) {
+    var key = id + '-' + index;
+    return {
+      weekday: index,
+      enabled: !!document.querySelector('[data-week-on="' + key + '"]').checked,
+      start: document.querySelector('[data-week-start="' + key + '"]').value || '09:00',
+      end: document.querySelector('[data-week-end="' + key + '"]').value || '22:00'
+    };
+  });
+  if (days.some(function (day) { return day.enabled && day.start >= day.end; })) {
+    alert('שעת הסיום צריכה להיות אחרי שעת ההתחלה');
+    return;
+  }
+  try { await ZoharData.saveAvailability(id, days); await reloadData(); renderCalendar(); }
+  catch (err) { alert(err.message || 'השמירה נכשלה'); }
+}
+async function saveDateFor(id, key) {
+  var enabled = !!document.querySelector('[data-date-on="' + id + '"]').checked;
+  var start = document.querySelector('[data-date-start="' + id + '"]').value || '09:00';
+  var end = document.querySelector('[data-date-end="' + id + '"]').value || '22:00';
+  if (enabled && start >= end) { alert('שעת הסיום צריכה להיות אחרי שעת ההתחלה'); return; }
+  try {
+    await ZoharData.saveDateAvailability(id, key, { enabled: enabled, start: start, end: end });
+    await reloadData();
+    renderCalendar();
+    openCalDay(key);
+  } catch (err) { alert(err.message || 'השמירה נכשלה'); }
+}
+async function clearDateFor(id, key) {
+  try {
+    await ZoharData.clearDateAvailability(id, key);
+    await reloadData();
+    renderCalendar();
+    openCalDay(key);
+  } catch (err) { alert(err.message || 'השמירה נכשלה'); }
+}
+document.getElementById('calendarBody').addEventListener('click', function (e) {
+  var save = e.target.closest('[data-save-week]');
+  if (save) { saveWeekFor(save.getAttribute('data-save-week')); return; }
+  var shift = e.target.closest('[data-cal-shift]');
+  var mode = e.target.closest('[data-cal-mode]');
+  var day = e.target.closest('[data-cal-day]');
+  if (shift) { calOffset += Number(shift.getAttribute('data-cal-shift')); renderCalendar(); }
+  if (mode) { calMode = mode.getAttribute('data-cal-mode'); renderCalendar(); }
+  if (day) openCalDay(day.getAttribute('data-cal-day'));
+});
+document.getElementById('calDayBody').addEventListener('click', function (e) {
+  var save = e.target.closest('[data-save-date]');
+  var clear = e.target.closest('[data-clear-date]');
+  var book = e.target.closest('[data-cal-book]');
+  if (save) saveDateFor(save.getAttribute('data-save-date'), save.getAttribute('data-cal-date'));
+  else if (clear) clearDateFor(clear.getAttribute('data-clear-date'), clear.getAttribute('data-cal-date'));
+  else if (book) bookFromCalendar(book.getAttribute('data-cal-book'), book.getAttribute('data-cal-date'));
+});
+document.getElementById('calDayClose').addEventListener('click', function () { closeModal('calDayModal'); });
+document.getElementById('addClosing').addEventListener('click', function () { openClosingModal(); });
+document.getElementById('myClosingsBtn').addEventListener('click', function () {
+  if (isAdmin()) { var select = document.getElementById('filterClosingCloser'); select.value = select.value === 'mine' ? '' : 'mine'; }
+  else mineClosings = !mineClosings;
+  renderClosings();
+});
+document.getElementById('filterClosingCloser').addEventListener('change', renderClosings);
+document.getElementById('filterClosingRabbanit').addEventListener('change', renderClosings);
 document.getElementById('closingCards').addEventListener('click', function (e) {
-  var edit = e.target.closest('[data-edit-closing]');
-  var del = e.target.closest('[data-del-closing]');
-  if (edit) openClosingModal(edit.getAttribute('data-edit-closing'));
-  if (del && confirm('למחוק את הסגירה?')) ZoharData.deleteHomeClass(del.getAttribute('data-del-closing')).then(reloadData).then(renderClosings).catch(function (err) { alert(err.message); });
+  var open = e.target.closest('[data-open-closing]');
+  if (open) openClosingModal(open.getAttribute('data-open-closing'));
 });
+document.getElementById('closingForm').addEventListener('submit', saveClosingForm);
+document.getElementById('closingCancel').addEventListener('click', function () { closeModal('closingModal'); });
+document.getElementById('closingLead').addEventListener('change', function () {
+  var lead = leads.find(function (item) { return item.id === val('closingLead'); });
+  if (!lead) return;
+  if (!val('closingCity')) setVal('closingCity', lead.city);
+  if (!val('closingPhone')) setVal('closingPhone', lead.phone);
+  if (!isRabbanit() && lead.rabbanit) setVal('closingRabbanit', lead.rabbanit);
+});
+document.getElementById('closingPostpone').addEventListener('click', openPostpone);
+document.getElementById('closingDelete').addEventListener('click', function () {
+  var id = val('closingId');
+  if (id && confirm('למחוק את הסגירה?')) ZoharData.deleteHomeClass(id).then(reloadData).then(function () { closeModal('closingModal'); renderClosings(); }).catch(function (err) { alert(err.message); });
+});
+document.getElementById('postponeType').addEventListener('change', function () {
+  document.getElementById('postponeWhen').classList.toggle('hidden', val('postponeType') === 'cancel');
+});
+document.getElementById('postponeForm').addEventListener('submit', savePostpone);
+document.getElementById('postponeCancel').addEventListener('click', function () { closeModal('postponeModal'); });
+document.getElementById('addEvent').addEventListener('click', function () { openEventModal(); });
+document.getElementById('routeBtn').addEventListener('click', openRoute);
 document.getElementById('eventCards').addEventListener('click', function (e) {
-  var edit = e.target.closest('[data-edit-event]');
-  var del = e.target.closest('[data-del-event]');
-  if (edit) openEventModal(edit.getAttribute('data-edit-event'));
-  if (del && confirm('למחוק את האירוע?')) ZoharData.deleteEvent(del.getAttribute('data-del-event')).then(reloadData).then(renderEvents).catch(function (err) { alert(err.message); });
+  var open = e.target.closest('[data-open-event]');
+  if (open) openEventModal(open.getAttribute('data-open-event'));
 });
+document.getElementById('eventForm').addEventListener('submit', saveEventForm);
+document.getElementById('eventCancel').addEventListener('click', function () { closeModal('eventModal'); });
+document.getElementById('eventReport').addEventListener('click', openReport);
+document.getElementById('eventDelete').addEventListener('click', function () {
+  var id = val('eventId');
+  if (id && confirm('למחוק את האירוע?')) ZoharData.deleteEvent(id).then(reloadData).then(function () { closeModal('eventModal'); renderEvents(); }).catch(function (err) { alert(err.message); });
+});
+document.getElementById('reportHappened').addEventListener('change', syncReportFields);
+document.getElementById('reportForm').addEventListener('submit', saveReport);
+document.getElementById('reportCancel').addEventListener('click', function () { closeModal('reportModal'); });
+document.getElementById('addRabbaniya').addEventListener('click', function () { openRabbaniyaModal(); });
+document.getElementById('rabbaniyaForm').addEventListener('submit', saveRabbaniyaForm);
+document.getElementById('rabbaniyaCancel').addEventListener('click', function () { closeModal('rabbaniyaModal'); });
 document.getElementById('rabbaniyotList').addEventListener('click', function (e) {
   var edit = e.target.closest('[data-edit-rabbaniya]');
   var del = e.target.closest('[data-del-rabbaniya]');
   if (edit) openRabbaniyaModal(edit.getAttribute('data-edit-rabbaniya'));
   if (del && confirm('למחוק את הרבנית? לידים משויכים יהפכו ללידים כלליים.')) {
-    ZoharData.deleteRabbaniya(del.getAttribute('data-del-rabbaniya')).then(reloadData).then(renderRabbaniyot).catch(function (err) { alert(err.message); });
+    ZoharData.deleteRabbaniya(del.getAttribute('data-del-rabbaniya')).then(reloadData).then(renderMore).catch(function (err) { alert(err.message); });
   }
 });
+document.getElementById('addUser').addEventListener('click', openAddUser);
+document.getElementById('userForm').addEventListener('submit', saveUserForm);
+document.getElementById('userCancel').addEventListener('click', function () { closeModal('userModal'); });
+document.getElementById('newRole').addEventListener('change', toggleRabbanitHint);
 document.getElementById('usersList').addEventListener('click', function (e) {
   var edit = e.target.closest('[data-edit-user]');
   var del = e.target.closest('[data-del-user]');
   if (edit) openEditUser(edit.getAttribute('data-edit-user'));
   if (del) {
     if (currentUser && del.getAttribute('data-del-user') === currentUser.id) { alert('אי אפשר למחוק את המשתמש המחובר'); return; }
-    if (confirm('למחוק את המשתמש?')) ZoharData.deleteUser(del.getAttribute('data-del-user')).then(reloadData).then(renderUsers).catch(function (err) { alert(err.message); });
+    if (confirm('למחוק את המשתמש?')) ZoharData.deleteUser(del.getAttribute('data-del-user')).then(reloadData).then(renderMore).catch(function (err) { alert(err.message); });
   }
 });
-document.getElementById('newRole').addEventListener('change', toggleRabbanitHint);
-ZoharData.onChange(function () {
-  if (!currentUser || document.querySelector('.modal.active')) return;
-  reloadData().then(function () {
-    var active = document.querySelector('#bottomNav button.active');
-    showTab(active ? active.getAttribute('data-tab') : defaultTab());
-  }).catch(function () {});
+document.getElementById('newPassword').addEventListener('focus', function () { this.readOnly = false; });
+document.getElementById('newPassword').addEventListener('keydown', function () { userPasswordTouched = true; });
+document.getElementById('newPassword').addEventListener('paste', function () { userPasswordTouched = true; });
+document.getElementById('newPassword').addEventListener('beforeinput', function (e) {
+  if (!e.inputType || e.inputType.indexOf('insert') === 0) userPasswordTouched = true;
+});
+document.getElementById('saveGoals').addEventListener('click', saveGoals);
+document.getElementById('meBody').addEventListener('click', function (e) {
+  if (e.target.id === 'weekPrev') { weekOffset -= 1; renderMe(); }
+  if (e.target.id === 'weekNext') { weekOffset += 1; renderMe(); }
+  if (e.target.id === 'saveAvailability') saveAvailability();
+});
+document.getElementById('exportLeads').addEventListener('click', exportLeads);
+document.getElementById('exportClasses').addEventListener('click', exportClasses);
+document.getElementById('updateAppBtn').addEventListener('click', updateApp);
+document.getElementById('settingsMore').addEventListener('click', function () { closeModal('settingsModal'); showTab('more'); });
+document.getElementById('ownPasswordBtn').addEventListener('click', function () { closeModal('settingsModal'); openModal('passwordModal'); });
+document.getElementById('settingsClose').addEventListener('click', function () { closeModal('settingsModal'); });
+document.getElementById('ownPasswordForm').addEventListener('submit', onOwnPassword);
+document.getElementById('ownPasswordCancel').addEventListener('click', function () { closeModal('passwordModal'); });
+document.querySelectorAll('input[name="themeMode"]').forEach(function (input) {
+  input.addEventListener('change', function () {
+    localStorage.setItem(THEME_KEY, input.value);
+    applyTheme(input.value);
+  });
 });
 document.getElementById('lockBiometric').addEventListener('click', function () { unlockWithBiometric(true); });
 document.getElementById('lockPassword').addEventListener('click', function () { unlockWithPassword(); });
-document.getElementById('bioEnable').addEventListener('click', function () { enableBiometric(); });
+document.getElementById('bioEnable').addEventListener('click', enableBiometric);
 document.getElementById('bioLater').addEventListener('click', function () { closeModal('bioOffer'); });
-document.getElementById('bioToggle').addEventListener('change', function () { onBioToggle(); });
+document.getElementById('bioToggle').addEventListener('change', onBioToggle);
 document.querySelectorAll('[data-toggle-password]').forEach(function (btn) {
   btn.addEventListener('click', function () {
     var input = document.getElementById(btn.getAttribute('data-toggle-password'));
@@ -893,9 +2099,29 @@ document.querySelectorAll('[data-toggle-password]').forEach(function (btn) {
     btn.setAttribute('aria-label', show ? 'הסתר סיסמה' : 'הצג סיסמה');
   });
 });
-var appReady = ZoharData.init().then(function () {
-  return resumeSession();
-}).catch(function (err) { initError = err; });
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'hidden') {
+    if (currentUser) hiddenAt = Date.now();
+    return;
+  }
+  if (!currentUser || !hiddenAt) { hiddenAt = 0; return; }
+  var away = Date.now() - hiddenAt;
+  hiddenAt = 0;
+  if (away >= AUTO_LOCK_MS) showLock(currentUser, { autoPrompt: true });
+});
+window.addEventListener('pagehide', function () { if (currentUser) hiddenAt = Date.now(); });
+ZoharData.onChange(function () {
+  if (!currentUser || document.querySelector('.modal.active')) return;
+  reloadData().then(function () {
+    var active = document.querySelector('#bottomNav button.active');
+    showTab(active ? active.getAttribute('data-tab') : defaultTab());
+  }).catch(function () {});
+});
+applyTheme();
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
+  if ((localStorage.getItem(THEME_KEY) || 'system') === 'system') applyTheme('system');
+});
+var appReady = ZoharData.init().then(function () { return resumeSession(); }).catch(function (err) { initError = err; });
 (function setupInstall() {
   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
