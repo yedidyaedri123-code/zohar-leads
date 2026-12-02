@@ -80,7 +80,7 @@
       credential = await navigator.credentials.create({
         publicKey: {
           challenge: crypto.getRandomValues(new Uint8Array(32)),
-          rp: { name: 'לידים – זוהר' },
+          rp: { name: 'זוהר הרשב״י' },
           user: {
             id: userId,
             name: String(user.username || user.id),

@@ -1,5 +1,5 @@
 /* App-shell cache. CRM/API reads stay network-first and are not stored. */
-var CACHE = 'zohar-shell-v11';
+var CACHE = 'zohar-shell-v12';
 var SHELL = [
   '/',
   '/index.html',
