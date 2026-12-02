@@ -920,45 +920,18 @@
   }
 
   async function listAvailability() {
-    await init();
-    requireUser();
-    if (profile.role === 'activist') return [];
-    var res = await client.from('rabbanit_availability').select('rabbanit_id,weekday,enabled,start_time,end_time');
-    if (res.error && missingColumn(res.error)) {
-      schemaReady = false;
-      return [];
-    }
-    if (res.error) throw translate(res.error);
-    return (res.data || []).map(projectAvailability);
+    return [];
   }
 
-  function saveAvailability(rabbanitId, days) {
-    return enqueue(async function () {
-      await init();
-      requireUser();
-      if (profile.role !== 'admin' && profile.role !== 'rabbanit') throw new Error('אין הרשאה לבצע את הפעולה');
-      if (!UUID.test(String(rabbanitId || ''))) throw new Error('הרבנית לא נמצאה');
-      var rows = (days || []).map(function (day) {
-        return {
-          rabbanit_id: rabbanitId,
-          weekday: Number(day.weekday),
-          enabled: day.enabled !== false,
-          start_time: day.start || '09:00',
-          end_time: day.end || '22:00'
-        };
-      });
-      var res = await client.from('rabbanit_availability').upsert(rows, { onConflict: 'rabbanit_id,weekday' });
-      if (res.error) throw translate(res.error);
-    });
+  function saveAvailability() {
+    return Promise.reject(new Error('הזמינות היא לפי ימים, ורק המנהל מסמן אותה ביומן'));
   }
 
   function projectDateAvailability(row) {
+    if (row.enabled === false) return null;
     return {
       rabbanitId: row.rabbanit_id,
-      onDate: String(row.on_date || '').slice(0, 10),
-      enabled: row.enabled !== false,
-      start: String(row.start_time || '09:00').slice(0, 5),
-      end: String(row.end_time || '22:00').slice(0, 5)
+      onDate: String(row.on_date || '').slice(0, 10)
     };
   }
 
@@ -966,28 +939,23 @@
     await init();
     requireUser();
     if (profile.role === 'activist') return [];
-    var res = await client.from('rabbanit_date_availability').select('rabbanit_id,on_date,enabled,start_time,end_time');
+    var res = await client.from('rabbanit_date_availability').select('rabbanit_id,on_date,enabled');
+    if (res.error && missingColumn(res.error)) {
+      res = await client.from('rabbanit_date_availability').select('rabbanit_id,on_date');
+    }
     if (res.error && missingColumn(res.error)) return [];
     if (res.error) throw translate(res.error);
-    return (res.data || []).map(projectDateAvailability);
+    return (res.data || []).map(projectDateAvailability).filter(Boolean);
   }
 
-  function saveDateAvailability(rabbanitId, onDate, input) {
+  function saveDateAvailability(rabbanitId, onDate) {
     return enqueue(async function () {
       await init();
-      requireUser();
-      if (profile.role !== 'admin' && profile.role !== 'rabbanit') throw new Error('אין הרשאה לבצע את הפעולה');
+      await requireAdmin();
       if (!UUID.test(String(rabbanitId || '')) || !dateOrNull(onDate)) throw new Error('מלאו את התאריך');
-      var enabled = !(input && input.enabled === false);
-      var start = String(input && input.start || '09:00');
-      var end = String(input && input.end || '22:00');
-      if (enabled && start >= end) throw new Error('שעת הסיום צריכה להיות אחרי שעת ההתחלה');
       var res = await client.from('rabbanit_date_availability').upsert({
         rabbanit_id: rabbanitId,
-        on_date: dateOrNull(onDate),
-        enabled: enabled,
-        start_time: start,
-        end_time: end
+        on_date: dateOrNull(onDate)
       }, { onConflict: 'rabbanit_id,on_date' });
       if (res.error) throw translate(res.error);
     });
@@ -996,8 +964,7 @@
   function clearDateAvailability(rabbanitId, onDate) {
     return enqueue(async function () {
       await init();
-      requireUser();
-      if (profile.role !== 'admin' && profile.role !== 'rabbanit') throw new Error('אין הרשאה לבצע את הפעולה');
+      await requireAdmin();
       var res = await client.from('rabbanit_date_availability').delete().eq('rabbanit_id', rabbanitId).eq('on_date', dateOrNull(onDate));
       if (res.error) throw translate(res.error);
     });
