@@ -20,6 +20,9 @@
   var LEAD_BASE = 'id,name,city,phone,rabbanit_ref,closer_id,status,notes,created_at,rabbaniyot(name)';
   var CLASS_EXTENDED = 'id,lead_id,city,street,house_number,phone,rabbanit_ref,closer_id,closed_on,event_at,cancelled_at,cancel_reason,schedule_history,rabbaniyot(name)';
   var CLASS_BASE = 'id,lead_id,city,street,house_number,phone,rabbanit_ref,closer_id,closed_on,event_at,rabbaniyot(name)';
+  // events.rabbanit_ref and events.fundraiser_rabbanit_ref both reference rabbaniyot.
+  // The alias keeps the host embed on row.rabbaniyot for joinedName().
+  var EVENT_HOST = 'rabbaniyot:rabbaniyot!rabbanit_ref(name)';
 
   var client = null;
   var profile = null;
@@ -906,7 +909,7 @@
     if (opts.fundRef) cols.push('fundraiser_rabbanit_ref');
     cols.push('standing_orders');
     if (opts.custom) cols.push('custom_standing_orders');
-    cols.push('cash', 'status', 'activist_id', 'rabbaniyot(name)');
+    cols.push('cash', 'status', 'activist_id', EVENT_HOST);
     return cols.join(',');
   }
 
@@ -915,7 +918,7 @@
     requireUser();
     if (profile.role === 'call_center') {
       try {
-        var peek = await client.from('events').select('id,home_class_id,phone,city,street,house_number,event_at,rabbanit_ref,status,rabbaniyot(name)').order('event_at', { ascending: false });
+        var peek = await client.from('events').select('id,home_class_id,phone,city,street,house_number,event_at,rabbanit_ref,status,' + EVENT_HOST).order('event_at', { ascending: false });
         if (peek.error) return [];
         return (peek.data || []).map(function (row) { return projectEvent(row); });
       } catch (err) {
