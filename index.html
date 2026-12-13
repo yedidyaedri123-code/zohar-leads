@@ -207,6 +207,7 @@ input:disabled, select:disabled, textarea:disabled { color: var(--muted); opacit
   color: #FFFFFF; font-size: 1.7rem; cursor: pointer;
 }
 .container { max-width: 820px; margin: 0 auto; padding: 1rem 0.9rem calc(2.2rem + env(safe-area-inset-bottom)); }
+body:has(#installBar:not(.hidden)) .container { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
 .daily .btn { display: block; width: 100%; margin-top: 0.9rem; min-height: 64px; font-size: 1.3rem; }
 .btn-ghost { background: transparent; color: var(--ink); border-color: var(--gold-line); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
@@ -297,18 +298,93 @@ th { background: var(--field); color: #FFFFFF; font-weight: 700; }
 .tile span { color: #F8EFC8; font-size: 0.95rem; }
 .bar { height: 14px; background: var(--line); margin: 0.25rem 0 0.6rem; }
 .bar > i { display: block; height: 100%; background: var(--field); }
-.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.35rem; padding: 0.55rem; border: 3px solid var(--gold); background: var(--field); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.35rem; padding: 0.55rem; border: 3px solid var(--gold); border-radius: 16px; background: var(--field); }
 .cal-head { text-align: center; color: #F8EFC8; font-size: 0.95rem; font-weight: 700; }
 .cal-day {
-  min-height: 4.8rem; background: var(--paper); border: none; border-radius: 0;
-  padding: 0.3rem; text-align: center; font: inherit; color: var(--ink); cursor: pointer;
+  min-height: 5.1rem; background: var(--paper); border: none; border-radius: 10px;
+  padding: 0.28rem 0.15rem; text-align: center; font: inherit; color: var(--ink); cursor: pointer;
 }
 .cal-day.pad { background: transparent; min-height: 0; cursor: default; }
-.cal-day.today { outline: 3px solid var(--spark); outline-offset: -3px; }
+.cal-day.today { box-shadow: inset 0 0 0 3px var(--field); }
+.cal-day.selected { box-shadow: inset 0 0 0 3px var(--gold-line); }
+.cal-day.today.selected { box-shadow: inset 0 0 0 3px var(--field), inset 0 0 0 6px var(--gold); }
 .cal-day.open { background: var(--spark); color: var(--field-deep); }
 .cal-day .num { font-family: 'Frank Ruhl Libre', serif; font-weight: 700; font-size: 1.15rem; display: block; }
-.cal-day .meta, .cal-day .taken { display: block; font-size: 0.95rem; line-height: 1.2; }
-.cal-day.open, .cal-day.open .num, .cal-day.open .meta, .cal-day.open .taken { color: #12245F; }
+.cal-day .meta { display: block; font-size: 0.68rem; line-height: 1.15; overflow: hidden; white-space: normal; overflow-wrap: anywhere; }
+.cal-day .taken {
+  display: inline-block; margin-top: 0.12rem; padding: 0 0.38rem; border-radius: 999px;
+  background: var(--bad-bg); color: var(--bad-fg); border: 1px solid var(--bad-fg);
+  font-size: 0.68rem; font-weight: 700; line-height: 1.4;
+}
+.cal-day.open .num, .cal-day.open .meta { color: #12245F; }
+#panel-calendar .page-head h2 { font-size: 1.55rem; line-height: 1.3; }
+.cal-nav { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.4rem; min-height: 52px; margin: 0.15rem 0 0.65rem; }
+.cal-nav-cluster { display: flex; align-items: center; gap: 0.4rem; }
+.cal-title { text-align: center; font-family: 'Frank Ruhl Libre', serif; font-size: 1.35rem; font-weight: 700; }
+.cal-arrow {
+  width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--gold);
+  background: var(--field); color: #fff; font: inherit; font-size: 1.55rem; font-weight: 700;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1;
+}
+.cal-today {
+  min-height: 40px; padding: 0.2rem 0.95rem; border-radius: 999px; border: 2px solid var(--gold-line);
+  background: var(--paper); color: var(--field); font: inherit; font-weight: 700; cursor: pointer;
+}
+.month-strip { display: flex; gap: 0.45rem; overflow-x: auto; padding: 0.15rem 0.05rem 0.45rem; margin-bottom: 0.65rem; }
+.month-pill {
+  flex: 0 0 auto; min-width: 74px; border-radius: 16px; border: 2px solid var(--gold-line);
+  background: var(--paper); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer;
+  padding: 0.4rem 0.45rem 0.35rem; text-align: center; position: relative;
+}
+.month-pill .m { display: block; font-size: 1.05rem; }
+.month-pill .y, .month-pill .now { display: block; font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.month-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); display: inline-block; margin-top: 0.15rem; }
+.month-pill.active { background: var(--field); color: #fff; border-color: var(--gold); }
+.month-pill.active .y, .month-pill.active .now { color: #F8EFC8; }
+.cal-filters { display: flex; gap: 0.45rem; overflow-x: auto; padding-bottom: 0.25rem; margin-bottom: 0.65rem; }
+.pill {
+  flex: 0 0 auto; min-height: 44px; padding: 0.35rem 0.95rem; border-radius: 999px;
+  border: 2px solid var(--gold-line); background: var(--paper); color: var(--ink);
+  font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.pill.active { background: var(--field); color: #fff; border-color: var(--gold); }
+.cal-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; margin-bottom: 0.65rem; }
+.cal-modes .chip { border-radius: 14px; }
+.cal-legend { display: flex; flex-wrap: wrap; gap: 0.55rem 0.9rem; margin: 0.75rem 0 0.2rem; color: var(--muted); font-size: 0.92rem; }
+.cal-legend span { display: inline-flex; align-items: center; gap: 0.3rem; }
+.swatch { width: 16px; height: 16px; border: 2px solid var(--field); background: var(--paper); display: inline-block; }
+.swatch.taken { border-color: var(--bad-fg); background: var(--bad-bg); }
+.swatch.open { background: var(--spark); border-color: var(--gold-line); }
+.day-card { background: var(--paper); border: 2px solid var(--gold-line); border-radius: 18px; padding: 0.95rem 1rem 1rem; margin-top: 0.85rem; }
+.day-card h3 { margin: 0 0 0.55rem; text-align: center; font-size: 1.35rem; }
+.day-card .when { color: var(--muted); font-family: 'Assistant', sans-serif; font-size: 1rem; font-weight: 700; }
+.free-line { color: var(--ok-fg); font-weight: 700; margin: 0.25rem 0; }
+.busy-line { color: var(--bad-fg); font-weight: 700; margin: 0.25rem 0; }
+.day-card .cal-book { display: block; width: 100%; margin-top: 0.8rem; border-radius: 999px; }
+.day-card .admin-marks { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.7rem; }
+.slot-banner { border-radius: 16px; padding: 0.8rem 0.85rem; margin-top: 0.65rem; }
+.slot-banner.ok { background: var(--ok-bg); color: var(--ok-fg); border: 2px solid #1F8A4C; }
+.slot-banner.bad { background: var(--bad-bg); color: var(--bad-fg); border: 2px solid #C43B3B; }
+.slot-head { display: flex; align-items: center; justify-content: space-between; gap: 0.55rem; font-weight: 700; font-size: 1.05rem; margin: 0 0 0.45rem; }
+.slot-banner p { margin: 0.2rem 0; }
+.slot-mark {
+  width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: #146C43; color: #fff; flex: 0 0 auto; font-weight: 700;
+}
+.slot-mark.bad { background: #8E2424; }
+.slot-note { font-size: 0.92rem; }
+.slot-sub { font-weight: 700; margin-top: 0.55rem !important; }
+.conflict-line { background: var(--paper); border: 2px solid #E7A0A0; border-radius: 12px; padding: 0.45rem 0.65rem; margin: 0.4rem 0; font-weight: 700; }
+.slot-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; margin: 0.35rem 0; }
+.slot-chip {
+  min-height: 40px; padding: 0.25rem 0.8rem; border: none; border-radius: 999px; cursor: pointer;
+  background: var(--gold); color: var(--field-deep); font: inherit; font-weight: 700;
+}
+.slot-footnote { text-align: center; color: var(--muted); font-size: 0.92rem; margin: 0.35rem 0 0; }
+input.slot-ok, select.slot-ok { border: 2px solid #1F8A4C; border-radius: 12px; padding-inline: 0.55rem; }
+input.slot-bad, select.slot-bad { border: 2px solid #C43B3B; border-radius: 12px; padding-inline: 0.55rem; }
+.btn-go { background: #146C43; border-color: #146C43; color: #fff; }
+.btn.btn-blocked:disabled { background: #C8C2B4; border-color: #B7B1A4; color: #5E584E; cursor: not-allowed; }
 .section-title { margin: 1rem 0 0.4rem; font-size: 1.35rem; color: var(--ink); }
 .empty { color: var(--muted); }
 body[data-role="activist"] .nav-leads,
@@ -410,8 +486,8 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
     </section>
 
     <section id="panel-calendar" class="hidden">
-      <div class="page-head"><h2>יומן</h2></div>
-      <p class="hint" style="text-align:right;">יום פנוי הוא יום שהמנהל סימן. לחיצה על היום מציגה את הרבניות.</p>
+      <div class="page-head"><h2>יומן זמינות · תאריכים של הרבניות</h2></div>
+      <p class="hint" style="text-align:right;">בחרו חודש בלחיצה אחת, או דפדפו עם החיצים.</p>
       <div id="calendarBody"></div>
     </section>
 
@@ -529,14 +605,16 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
     <div class="form-group"><label for="closingPhone">טלפון</label><input id="closingPhone" required inputmode="tel"></div>
     <div class="form-group" id="closingRabbanitGroup"><label for="closingRabbanit">רבנית מארחת</label><select id="closingRabbanit"></select></div>
     <div class="form-group"><label for="closingClosedOn">תאריך סגירה</label><input id="closingClosedOn" type="date"></div>
-    <div class="form-group"><label for="closingEventAt">תאריך ושעת האירוע</label><input id="closingEventAt" type="datetime-local" required></div>
+    <div class="form-group"><label for="closingEventAt">תאריך ושעת האירוע</label><input id="closingEventAt" type="datetime-local" required><div id="closingSlotStatus"></div></div>
     <div class="form-group admin-only"><label for="closingCloser">סוגרת</label><select id="closingCloser"></select></div>
     <p id="closingCloserText"></p>
+    <p id="closingOverrideNote" class="slot-footnote hidden">למנהל בלבד: אפשר לאשר חריגה בשמירה.</p>
     <div class="actions">
       <button type="button" class="btn btn-outline cc-admin hidden" id="closingPostpone">דחייה / ביטול</button>
       <button type="button" class="btn btn-bad admin-only hidden" id="closingDelete">מחיקה</button>
       <button type="button" class="btn btn-outline" id="closingCancel">ביטול</button>
-      <button class="btn" type="submit">שמירה</button>
+      <button type="button" class="btn btn-outline hidden" id="closingPickDate" data-slot-focus="closingEventAt">בחירת תאריך אחר</button>
+      <button class="btn" type="submit" id="closingSave">שמירה</button>
     </div>
   </form>
 </div></div>
@@ -546,9 +624,10 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
   <form id="postponeForm">
     <input type="hidden" id="postponeId">
     <div class="form-group"><label for="postponeType">פעולה</label><select id="postponeType"><option value="postpone">דחיית החוג</option><option value="cancel">ביטול החוג</option></select></div>
-    <div class="form-group" id="postponeWhen"><label for="postponeAt">תאריך ושעה חדשים</label><input id="postponeAt" type="datetime-local"></div>
+    <div class="form-group" id="postponeWhen"><label for="postponeAt">תאריך ושעה חדשים</label><input id="postponeAt" type="datetime-local"><div id="postponeSlotStatus"></div></div>
     <div class="form-group"><label for="postponeReason">סיבה</label><textarea id="postponeReason" rows="2" required></textarea></div>
-    <div class="actions"><button type="button" class="btn btn-outline" id="postponeCancel">ביטול</button><button class="btn" type="submit">שמירה</button></div>
+    <p id="postponeOverrideNote" class="slot-footnote hidden">למנהל בלבד: אפשר לאשר חריגה בשמירה.</p>
+    <div class="actions"><button type="button" class="btn btn-outline" id="postponeCancel">ביטול</button><button type="button" class="btn btn-outline hidden" id="postponePickDate" data-slot-focus="postponeAt">בחירת תאריך אחר</button><button class="btn" type="submit" id="postponeSave">שמירה</button></div>
   </form>
 </div></div>
 
@@ -568,7 +647,7 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
       <div class="form-group"><label for="eventPhone">טלפון</label><input id="eventPhone" inputmode="tel"></div>
       <div class="form-group"><label for="eventAt">תאריך ושעה</label><input id="eventAt" type="datetime-local"></div>
     </div>
-    <div class="form-group"><label for="eventRabbanit">רבנית מארחת</label><select id="eventRabbanit"></select></div>
+    <div class="form-group"><label for="eventRabbanit">רבנית מארחת</label><select id="eventRabbanit"></select><div id="eventSlotStatus"></div></div>
     <div class="form-group"><label for="eventStatus">סטטוס</label><select id="eventStatus"><option value="pending">טרם דווח</option><option value="held">התקיים</option><option value="did_not_happen">לא התקיים</option><option value="cancelled">בוטל</option></select></div>
     <div class="form-group"><label for="eventFundraiser">מתרים</label><input id="eventFundraiser"></div>
     <div class="form-group"><label for="eventOrders">הוראות קבע (מספר)</label><input id="eventOrders" type="number" min="0" value="0"></div>
@@ -581,10 +660,12 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
       <div class="form-group"><label for="eventMonthly">סכום חודשי (₪)</label><input id="eventMonthly" type="number" min="0" value="0"></div>
       <div class="form-group"><label for="eventOrderStart">תאריך התחלת הוראת קבע</label><input id="eventOrderStart" type="date"></div>
     </div>
+    <p id="eventOverrideNote" class="slot-footnote hidden">למנהל בלבד: אפשר לאשר חריגה בשמירה.</p>
     <div class="actions">
       <button type="button" class="btn hidden" id="eventReport">דיווח על החוג</button>
       <button type="button" class="btn btn-bad admin-only hidden" id="eventDelete">מחיקה</button>
       <button type="button" class="btn btn-outline" id="eventCancel">ביטול</button>
+      <button type="button" class="btn btn-outline hidden" id="eventPickDate" data-slot-focus="eventAt">בחירת תאריך אחר</button>
       <button class="btn" type="submit" id="eventSave">שמירה</button>
     </div>
   </form>
@@ -679,10 +760,12 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
 var leads = [], classes = [], events = [], rabbaniyot = [], users = [], availability = [], dateAvailability = [], goals = [], serverDupes = null;
 var currentUser = null, groupLeads = false, mineClosings = false, initError = null, deferredInstall = null;
 var lockedUser = null, bioBusy = false, bioSupported = false, loginBusy = false, userPasswordTouched = false;
-var leadChip = '', hiddenAt = 0, weekOffset = 0, calOffset = 0, calMode = 'month', reloadPromise = null;
+var leadChip = '', hiddenAt = 0, weekOffset = 0, calOffset = 0, calMode = 'month', calFilter = '', calDay = '', reloadPromise = null;
 var AUTO_LOCK_MS = 5 * 60 * 1000;
 var THEME_KEY = 'zohar_theme';
 var DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+var DAY_SHORT = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
+var HE_MONTHS = ['ינו׳', 'פבר׳', 'מרץ', 'אפר׳', 'מאי', 'יוני', 'יולי', 'אוג׳', 'ספט׳', 'אוק׳', 'נוב׳', 'דצמ׳'];
 var TREATMENTS = [['new', 'חדש'], ['no_answer', 'לא ענתה'], ['call_back', 'לחזור אליה'], ['not_interested', 'לא מעוניינת'], ['class_scheduled', 'נקבע חוג']];
 
 function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -1235,14 +1318,165 @@ async function autoAssign() {
     await reloadData(); renderLeads();
   } catch (err) { alert(err.message || 'החלוקה נכשלה'); }
 }
-function confirmSlot(rabbanitId, eventAt) {
-  if (!rabbanitId || !eventAt) return true;
-  var parts = ZoharData.jerusalemParts(eventAt);
-  if (!parts) return true;
-  if (isFree(rabbanitId, parts.key)) return true;
-  var name = rabbanitName(rabbanitId) || 'הרבנית';
-  if (isCallCenter()) { alert(name + ' לא פנויה ביום שנבחר.'); return false; }
-  if (isAdmin()) return confirm(name + ' לא מסומנת כפנויה ביום שנבחר. להמשיך בכל זאת?');
+function sameAssignment(rabbanitId, eventAt, item) {
+  if (!item) return false;
+  var next = ZoharData.jerusalemParts(eventAt);
+  var prev = ZoharData.jerusalemParts(item.eventAt);
+  if (!next || !prev) return false;
+  return (rabbanitId || '') === (item.rabbanit || '') && next.key === prev.key;
+}
+function conflictLabel(hit) {
+  var bits = ['חוג קיים'];
+  if (hit.time) bits.push(hit.time);
+  if (hit.place) bits.push(hit.place);
+  return bits.join(' · ');
+}
+function slotMessage(report) {
+  var name = rabbanitName(report.rabbanitId) || 'הרבנית';
+  var dateLabel = report.key.split('-').reverse().join('.');
+  var lines = [name + ' לא פנויה בתאריך ' + dateLabel + '.'];
+  if (!report.marked) lines.push('היא לא מסומנת כפנויה ביומן הזמינות.');
+  if (report.conflicts.length) lines.push('כבר נקבע לה חוג באותו יום: ' + report.conflicts.map(conflictLabel).join(' | '));
+  return lines.join('\n');
+}
+function slotContext(kind) {
+  if (kind === 'closing') {
+    var closingId = val('closingId');
+    var closing = closingId ? classes.find(function (row) { return row.id === closingId; }) : null;
+    var closingEvent = closingId ? eventForClass(closingId) : null;
+    return {
+      kind: kind,
+      rabbanitId: val('closingRabbanit'),
+      eventAt: val('closingEventAt'),
+      inputId: 'closingEventAt',
+      exclude: { classId: closingId, eventId: closingEvent ? closingEvent.id : '' },
+      original: closing,
+      occupies: true,
+      statusId: 'closingSlotStatus',
+      saveId: 'closingSave',
+      noteId: 'closingOverrideNote',
+      pickId: 'closingPickDate'
+    };
+  }
+  if (kind === 'postpone') {
+    var postponeId = val('postponeId');
+    var postponed = postponeId ? classes.find(function (row) { return row.id === postponeId; }) : null;
+    var postponeEvent = postponeId ? eventForClass(postponeId) : null;
+    return {
+      kind: kind,
+      rabbanitId: postponed ? postponed.rabbanit : '',
+      eventAt: val('postponeAt'),
+      inputId: 'postponeAt',
+      exclude: { classId: postponeId, eventId: postponeEvent ? postponeEvent.id : '' },
+      original: postponed,
+      occupies: val('postponeType') !== 'cancel',
+      statusId: 'postponeSlotStatus',
+      saveId: 'postponeSave',
+      noteId: 'postponeOverrideNote',
+      pickId: 'postponePickDate'
+    };
+  }
+  var eventId = val('eventId');
+  var currentEvent = eventId ? events.find(function (row) { return row.id === eventId; }) : null;
+  var eventStatus = val('eventStatus');
+  return {
+    kind: kind,
+    rabbanitId: val('eventRabbanit'),
+    eventAt: val('eventAt'),
+    inputId: 'eventAt',
+    exclude: { classId: val('eventHomeClass'), eventId: eventId },
+    original: currentEvent,
+    occupies: eventStatus !== 'cancelled' && eventStatus !== 'did_not_happen',
+    statusId: 'eventSlotStatus',
+    saveId: 'eventSave',
+    noteId: 'eventOverrideNote',
+    pickId: 'eventPickDate'
+  };
+}
+function evaluateSlot(ctx) {
+  if (!ctx || !ctx.occupies) return { report: null, block: false, confirmOverride: false };
+  var report = ZoharData.availabilityDecision(dateAvailability, classes, events, ctx.rabbanitId, ctx.eventAt, ctx.exclude);
+  if (!report) return { report: null, block: false, confirmOverride: false };
+  var unchanged = sameAssignment(ctx.rabbanitId, ctx.eventAt, ctx.original);
+  var softened = unchanged && !report.conflicts.length;
+  var problem = !report.ok && !softened;
+  return { report: report, block: problem && !isAdmin(), confirmOverride: problem && isAdmin() };
+}
+function slotBannerHtml(report, inputId, exclude, allowChips) {
+  if (!report) return '';
+  var name = rabbanitName(report.rabbanitId) || 'הרבנית';
+  var dateLabel = report.key.split('-').reverse().join('.');
+  if (report.ok) {
+    return '<div class="slot-banner ok" role="status"><p class="slot-head"><span>' + esc(name) + ' פנויה בתאריך הזה</span><span class="slot-mark" aria-hidden="true">✓</span></p><p>✓ מסומנת כפנויה ביומן התאריכים של הרבניות</p><p>✓ אין לה חוג אחר ביום ' + esc(dateLabel) + '</p><p class="slot-note">מסונכרן עם יומן הזמינות</p></div>';
+  }
+  var reason = '';
+  if (!report.marked && report.conflicts.length) reason = 'היא לא מסומנת כפנויה ביומן ב-' + dateLabel + '. בנוסף, כבר נקבע לה חוג באותו יום:';
+  else if (!report.marked) reason = 'היא לא מסומנת כפנויה ביומן הזמינות בתאריך ' + dateLabel + '.';
+  else reason = 'כבר נקבע לה חוג באותו יום:';
+  var conflicts = report.conflicts.map(function (hit) {
+    return '<p class="conflict-line">' + esc(conflictLabel(hit)) + '</p>';
+  }).join('');
+  var upcoming = '<p class="slot-note">התאריך נקבע בסגירת החוג. דחייה משם מעדכנת גם את האירוע.</p>';
+  if (allowChips !== false) {
+    var chips = ZoharData.nearestOpenDates(dateAvailability, classes, events, report.rabbanitId, {
+      from: todayKey(), skip: report.key, limit: 4, exclude: exclude || {}
+    }).map(function (key) {
+      var parts = key.split('-');
+      var label = String(Number(parts[2])) + '.' + String(Number(parts[1]));
+      return '<button type="button" class="slot-chip" data-slot-date="' + esc(key) + '" data-slot-input="' + esc(inputId) + '">' + esc(label) + '</button>';
+    }).join('');
+    upcoming = chips
+      ? '<p class="slot-sub">התאריכים הפנויים הקרובים שלה:</p><div class="slot-chips">' + chips + '</div><p class="slot-note">לחיצה על תאריך מעבירה את האירוע אליו</p>'
+      : '<p class="slot-note">אין תאריכים פנויים קרובים ביומן.</p>';
+  }
+  return '<div class="slot-banner bad" role="alert"><p class="slot-head"><span>' + esc(name) + ' לא פנויה בתאריך הזה</span><span class="slot-mark bad" aria-hidden="true">✕</span></p><p>' + esc(reason) + '</p>' + conflicts + upcoming + '</div>';
+}
+function paintSlot(kind) {
+  var ctx = slotContext(kind);
+  var state = evaluateSlot(ctx);
+  var dateEditable = ctx.kind !== 'event' || !document.getElementById('eventManualFields').classList.contains('hidden');
+  var status = document.getElementById(ctx.statusId);
+  if (status) status.innerHTML = ctx.occupies ? slotBannerHtml(state.report, ctx.inputId, ctx.exclude, dateEditable) : '';
+  var input = document.getElementById(ctx.inputId);
+  if (input) {
+    input.classList.remove('slot-ok', 'slot-bad');
+    if (state.report) input.classList.add(state.report.ok ? 'slot-ok' : 'slot-bad');
+  }
+  var save = document.getElementById(ctx.saveId);
+  if (save) {
+    save.classList.remove('btn-go', 'btn-blocked');
+    save.disabled = false;
+    save.textContent = 'שמירה';
+    if (state.report && state.report.ok) save.classList.add('btn-go');
+    if (state.block) {
+      save.disabled = true;
+      save.classList.add('btn-blocked');
+      save.textContent = 'שמירה חסומה';
+    }
+  }
+  var pick = document.getElementById(ctx.pickId);
+  if (pick) pick.classList.toggle('hidden', !(state.report && !state.report.ok && dateEditable));
+  var note = document.getElementById(ctx.noteId);
+  if (note) note.classList.toggle('hidden', !state.confirmOverride);
+  if (kind === 'event') placeEventSlot();
+}
+function refreshSlots() {
+  paintSlot('closing');
+  paintSlot('postpone');
+  paintSlot('event');
+}
+function placeEventSlot() {
+  var slot = document.getElementById('eventSlotStatus');
+  var manual = document.getElementById('eventManualFields');
+  if (!slot || !manual) return;
+  if (manual.classList.contains('hidden')) document.getElementById('eventRabbanit').parentNode.appendChild(slot);
+  else document.getElementById('eventAt').parentNode.appendChild(slot);
+}
+function guardSlot(kind) {
+  var state = evaluateSlot(slotContext(kind));
+  if (!state.report || state.report.ok) return true;
+  if (state.block) { alert(slotMessage(state.report)); return false; }
+  if (state.confirmOverride) return confirm(slotMessage(state.report) + '\n\nלאשר שמירה בכל זאת?');
   return true;
 }
 function openClosingModal(id, fromLead) {
@@ -1272,10 +1506,11 @@ function openClosingModal(id, fromLead) {
   document.getElementById('closingPostpone').classList.toggle('hidden', !(item && !item.cancelledAt && (isAdmin() || isCallCenter())));
   document.getElementById('closingDelete').classList.toggle('hidden', !(isAdmin() && item));
   openModal('closingModal');
+  paintSlot('closing');
 }
 async function saveClosingForm(e) {
   e.preventDefault();
-  if (!confirmSlot(val('closingRabbanit'), val('closingEventAt'))) return;
+  if (!guardSlot('closing')) return;
   try {
     await ZoharData.saveHomeClass({
       id: val('closingId') || undefined, leadId: val('closingLead'),
@@ -1283,7 +1518,7 @@ async function saveClosingForm(e) {
       phone: val('closingPhone'), rabbanit: val('closingRabbanit'),
       closedOn: val('closingClosedOn'), eventAt: val('closingEventAt'), closerId: val('closingCloser')
     });
-    await reloadData(); closeModal('closingModal'); renderClosings(); if (!document.getElementById('panel-leads').classList.contains('hidden')) renderLeads();
+    await reloadData(); closeModal('closingModal'); renderSchedule();
   } catch (err) { alert(err.message || 'השמירה נכשלה'); }
 }
 function openPostpone() {
@@ -1294,6 +1529,7 @@ function openPostpone() {
   setVal('postponeAt', toLocalInput(item.eventAt));
   document.getElementById('postponeWhen').classList.remove('hidden');
   openModal('postponeModal');
+  paintSlot('postpone');
 }
 async function savePostpone(e) {
   e.preventDefault();
@@ -1311,7 +1547,7 @@ async function savePostpone(e) {
   };
   if (type === 'postpone') {
     if (!val('postponeAt')) { alert('מלאו תאריך ושעה'); return; }
-    if (!confirmSlot(item.rabbanit, val('postponeAt'))) return;
+    if (!guardSlot('postpone')) return;
     eventAt = val('postponeAt');
     entry.to = new Date(eventAt).toISOString();
   } else {
@@ -1323,7 +1559,7 @@ async function savePostpone(e) {
   payload.scheduleHistory = history;
   try {
     await ZoharData.saveHomeClass(payload);
-    await reloadData(); closeModal('postponeModal'); closeModal('closingModal'); renderClosings();
+    await reloadData(); closeModal('postponeModal'); closeModal('closingModal'); renderSchedule();
   } catch (err) { alert(err.message || 'השמירה נכשלה'); }
 }
 function openEventModal(id) {
@@ -1370,9 +1606,12 @@ function openEventModal(id) {
   document.getElementById('eventSave').classList.toggle('hidden', readOnly);
   document.querySelectorAll('#eventForm input, #eventForm select, #eventForm textarea').forEach(function (el) { el.disabled = readOnly; });
   openModal('eventModal');
+  placeEventSlot();
+  paintSlot('event');
 }
 async function saveEventForm(e) {
   e.preventDefault();
+  if (!guardSlot('event')) return;
   try {
     await ZoharData.saveEvent({
       id: val('eventId') || undefined, homeClassId: val('eventHomeClass'),
@@ -1383,7 +1622,7 @@ async function saveEventForm(e) {
       cost: val('eventCost'), eventCost: val('eventEventCost'), oneTime: val('eventOneTime'),
       monthlyAmount: val('eventMonthly'), orderStart: val('eventOrderStart')
     });
-    await reloadData(); closeModal('eventModal'); renderEvents();
+    await reloadData(); closeModal('eventModal'); renderSchedule();
   } catch (err) { alert(err.message || 'השמירה נכשלה'); }
 }
 function openReport() {
@@ -1418,7 +1657,7 @@ async function saveReport(e) {
       fundraiser: val('reportFundraiser'),
       activistId: isAdmin() ? val('reportActivist') : ''
     });
-    await reloadData(); closeModal('reportModal'); closeModal('eventModal'); renderEvents();
+    await reloadData(); closeModal('reportModal'); closeModal('eventModal'); renderSchedule();
   } catch (err) { alert(err.message || 'השמירה נכשלה'); }
 }
 function openRoute() {
@@ -1623,11 +1862,30 @@ function freeOn(key) {
   return calendarRabbaniyot().filter(function (person) { return isFree(person.id, key); });
 }
 function bookingsOn(rabbanitId, key) {
-  return classes.filter(function (item) {
-    if (item.cancelledAt || item.rabbanit !== rabbanitId) return false;
-    var parts = ZoharData.jerusalemParts(item.eventAt);
-    return !!(parts && parts.key === key);
+  return ZoharData.bookingConflicts(classes, events, rabbanitId, key, {});
+}
+function viewedCalPeople(all) {
+  if (!calFilter) return all;
+  var picked = all.filter(function (person) { return person.id === calFilter; });
+  return picked.length ? picked : all;
+}
+function setCalMonth(year, month) {
+  var now = ZoharData.jerusalemParts(new Date());
+  calOffset = (year * 12 + (month - 1)) - (Number(now.year) * 12 + (Number(now.month) - 1));
+}
+function monthHasMark(year, month, people) {
+  var prefix = year + '-' + String(month).padStart(2, '0');
+  var ids = {};
+  people.forEach(function (person) { ids[person.id] = true; });
+  return dateAvailability.some(function (row) {
+    return ids[row.rabbanitId] && String(row.onDate || '').slice(0, 7) === prefix;
   });
+}
+function renderSchedule() {
+  if (!document.getElementById('panel-closings').classList.contains('hidden')) renderClosings();
+  if (!document.getElementById('panel-events').classList.contains('hidden')) renderEvents();
+  if (!document.getElementById('panel-calendar').classList.contains('hidden')) renderCalendar();
+  if (!document.getElementById('panel-leads').classList.contains('hidden')) renderLeads();
 }
 function calMonth() {
   var now = ZoharData.jerusalemParts(new Date());
@@ -1660,21 +1918,87 @@ function shortDate(key) {
   var parts = String(key || '').split('-');
   return parts.length === 3 ? parts[2] + '.' + parts[1] : key;
 }
+function renderMonthStrip(month, people) {
+  var now = ZoharData.jerusalemParts(new Date());
+  var nowKey = now.year + '-' + now.month;
+  var html = '<div class="month-strip">';
+  for (var delta = -5; delta <= 8; delta++) {
+    var cursor = new Date(Date.UTC(month.year, month.month - 1 + delta, 1));
+    var y = cursor.getUTCFullYear();
+    var m = cursor.getUTCMonth() + 1;
+    var key = y + '-' + String(m).padStart(2, '0');
+    var active = delta === 0;
+    html += '<button type="button" class="month-pill' + (active ? ' active' : '') + '" data-cal-month="' + key + '" aria-pressed="' + (active ? 'true' : 'false') + '">';
+    html += '<span class="m">' + HE_MONTHS[m - 1] + '</span><span class="y">' + y + '</span>';
+    if (key === nowKey) html += '<span class="now">נוכחי</span>';
+    if (monthHasMark(y, m, people)) html += '<i class="dot"></i>';
+    html += '</button>';
+  }
+  return html + '</div>';
+}
+function renderCalFilters(all) {
+  var html = '<div class="cal-filters"><button type="button" class="pill' + (calFilter ? '' : ' active') + '" data-cal-filter="">כל הרבניות</button>';
+  all.forEach(function (person) {
+    html += '<button type="button" class="pill' + (calFilter === person.id ? ' active' : '') + '" data-cal-filter="' + esc(person.id) + '">' + esc(person.name) + '</button>';
+  });
+  return html + '</div>';
+}
+function renderCalLegend() {
+  return '<div class="cal-legend"><span><i class="swatch today"></i> היום</span><span><i class="swatch taken"></i> חוג שכבר נקבע</span><span><i class="swatch open"></i> יום עם רבנית פנויה</span></div>';
+}
+function renderDayDetail(key, people) {
+  if (!key) return '';
+  var month = calMonth();
+  var prefix = month.year + '-' + String(month.month).padStart(2, '0');
+  if (key.slice(0, 7) !== prefix) return '';
+  var weekday = new Date(Date.UTC(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1, Number(key.slice(8, 10)))).getUTCDay();
+  var shown = key.split('-').reverse().join('.');
+  var free = people.filter(function (person) { return isFree(person.id, key); });
+  var html = '<article class="day-card"><h3>יום ' + DAY_SHORT[weekday] + ' <span class="when">' + esc(shown) + '</span></h3>';
+  if (free.length === 1) html += '<p class="free-line">פנויה: ' + esc(free[0].name) + '</p>';
+  else if (free.length) html += '<p class="free-line">פנויות: ' + esc(free.map(function (person) { return person.name; }).join(', ')) + '</p>';
+  else html += '<p class="empty">אין רבנית פנויה ביום הזה</p>';
+  people.forEach(function (person) {
+    bookingsOn(person.id, key).forEach(function (hit) {
+      html += '<p class="busy-line">כבר נקבע: חוג עם ' + esc(person.name) + ' · ' + esc(hit.time || '') + (hit.place ? ' · ' + esc(hit.place) : '') + '</p>';
+    });
+  });
+  if (!(key < todayKey()) || isAdmin()) {
+    var target = calFilter || (free.length === 1 ? free[0].id : (isRabbanit() ? myRabbanitId() : ''));
+    html += '<button type="button" class="btn cal-book" data-cal-book="' + esc(target) + '" data-cal-date="' + esc(key) + '">סגירת חוג בתאריך זה</button>';
+  }
+  if (isAdmin()) {
+    html += '<div class="admin-marks">' + people.map(function (person) {
+      var on = isFree(person.id, key);
+      return '<button type="button" class="btn ' + (on ? '' : 'btn-outline') + '" data-toggle-free="' + esc(person.id) + '" data-cal-date="' + esc(key) + '">' + esc(person.name) + (on ? ' · פנויה' : ' · סמנו כפנויה') + '</button>';
+    }).join('') + '</div>';
+  }
+  return html + '</article>';
+}
 function renderCalendar() {
   var host = document.getElementById('calendarBody');
-  var people = calendarRabbaniyot();
+  var all = calendarRabbaniyot();
+  var people = viewedCalPeople(all);
   var month = calMonth();
   var html = '';
   if (!ZoharData.schemaReady()) html += '<p class="banner">הזמינות המלאה מחכה לעדכון המסד. בינתיים מוצגים החוגים שכבר נקבעו.</p>';
-  if (isRabbanit() && !people.length) {
+  if (isRabbanit() && !all.length) {
     host.innerHTML = html + '<p class="empty">הרבנית לא משויכת לרשימה.</p>';
     return;
   }
-  html += '<div class="actions"><button type="button" class="btn btn-outline" data-cal-shift="-1">חודש קודם</button><strong>' + esc(monthTitle(month.year, month.month)) + '</strong><button type="button" class="btn btn-outline" data-cal-shift="1">חודש הבא</button></div>';
-  html += '<div class="chips"><button type="button" class="chip' + (calMode === 'month' ? ' active' : '') + '" data-cal-mode="month">לפי חודש</button><button type="button" class="chip' + (calMode === 'rabbanit' ? ' active' : '') + '" data-cal-mode="rabbanit">לפי רבנית</button></div>';
+  html += '<div class="cal-nav"><div class="cal-nav-cluster"><button type="button" class="cal-arrow" data-cal-shift="-1" aria-label="חודש קודם">›</button><button type="button" class="cal-today" data-cal-today>היום</button></div><strong class="cal-title">' + esc(monthTitle(month.year, month.month)) + '</strong><button type="button" class="cal-arrow" data-cal-shift="1" aria-label="חודש הבא">‹</button></div>';
+  html += renderMonthStrip(month, people);
+  html += renderCalFilters(all);
+  html += '<div class="cal-modes"><button type="button" class="chip' + (calMode === 'month' ? ' active' : '') + '" data-cal-mode="month">לפי חודש</button><button type="button" class="chip' + (calMode === 'rabbanit' ? ' active' : '') + '" data-cal-mode="rabbanit">לפי רבנית</button></div>';
   if (calMode === 'rabbanit') html += renderCalendarByRabbanit(people, month);
-  else html += renderCalendarMonth(people, month);
+  else {
+    html += renderCalendarMonth(people, month);
+    html += renderCalLegend();
+    html += renderDayDetail(calDay, people);
+  }
   host.innerHTML = html;
+  var activePill = host.querySelector('.month-pill.active');
+  if (activePill && activePill.scrollIntoView) activePill.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
 function renderCalendarMonth(people, month) {
   var heads = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
@@ -1688,7 +2012,7 @@ function renderCalendarMonth(people, month) {
       taken += bookingsOn(person.id, cell.key).length;
       if (isFree(person.id, cell.key)) open.push(person);
     });
-    var cls = 'cal-day' + (open.length ? ' open' : '') + (cell.key === today ? ' today' : '');
+    var cls = 'cal-day' + (open.length ? ' open' : '') + (cell.key === today ? ' today' : '') + (cell.key === calDay ? ' selected' : '');
     html += '<button type="button" class="' + cls + '" data-cal-day="' + esc(cell.key) + '"><span class="num">' + cell.day + '</span>';
     if (open.length === 1) html += '<span class="meta">' + esc(open[0].name) + '</span>';
     else if (open.length) html += '<span class="meta">' + open.length + ' פנויות</span>';
@@ -1726,9 +2050,8 @@ function openCalDay(key) {
     : '<p class="empty">אין רבנית פנויה ביום הזה</p>';
   var booked = [];
   people.forEach(function (person) {
-    bookingsOn(person.id, key).forEach(function (item) {
-      var parts = ZoharData.jerusalemParts(item.eventAt);
-      booked.push('<p><span class="badge warn">תפוס</span> ' + esc(person.name) + ' · ' + esc((parts && parts.time) || '') + ' · ' + esc(addressOf(item) || item.city || '') + '</p>');
+    bookingsOn(person.id, key).forEach(function (hit) {
+      booked.push('<p><span class="badge warn">תפוס</span> ' + esc(person.name) + ' · ' + esc(hit.time || '') + (hit.place ? ' · ' + esc(hit.place) : '') + '</p>');
     });
   });
   if (booked.length) html += '<h3 class="section-title">חוגים שכבר נקבעו</h3>' + booked.join('');
@@ -1743,13 +2066,13 @@ function openCalDay(key) {
   openModal('calDayModal');
 }
 function bookFromCalendar(rabbanitId, key) {
-  if (!isFree(rabbanitId, key) && !isAdmin()) return;
   var time = '20:00';
   closeModal('calDayModal');
   openClosingModal();
-  setVal('closingRabbanit', rabbanitId);
+  if (rabbanitId) setVal('closingRabbanit', rabbanitId);
   setVal('closingEventAt', key + 'T' + time);
   setVal('closingClosedOn', today());
+  paintSlot('closing');
 }
 function renderMe() {
   var mine = myRabbanitId();
@@ -2035,12 +2358,24 @@ async function toggleFree(id, key) {
 document.getElementById('calendarBody').addEventListener('click', function (e) {
   var toggle = e.target.closest('[data-toggle-free]');
   if (toggle) { toggleFree(toggle.getAttribute('data-toggle-free'), toggle.getAttribute('data-cal-date')); return; }
+  var monthBtn = e.target.closest('[data-cal-month]');
+  if (monthBtn) {
+    var parts = monthBtn.getAttribute('data-cal-month').split('-');
+    setCalMonth(Number(parts[0]), Number(parts[1]));
+    renderCalendar();
+    return;
+  }
+  if (e.target.closest('[data-cal-today]')) { calOffset = 0; calDay = todayKey(); renderCalendar(); return; }
   var shift = e.target.closest('[data-cal-shift]');
+  if (shift) { calOffset += Number(shift.getAttribute('data-cal-shift')); renderCalendar(); return; }
   var mode = e.target.closest('[data-cal-mode]');
+  if (mode) { calMode = mode.getAttribute('data-cal-mode'); renderCalendar(); return; }
+  var filter = e.target.closest('[data-cal-filter]');
+  if (filter) { calFilter = filter.getAttribute('data-cal-filter') || ''; renderCalendar(); return; }
+  var book = e.target.closest('[data-cal-book]');
+  if (book) { bookFromCalendar(book.getAttribute('data-cal-book'), book.getAttribute('data-cal-date')); return; }
   var day = e.target.closest('[data-cal-day]');
-  if (shift) { calOffset += Number(shift.getAttribute('data-cal-shift')); renderCalendar(); }
-  if (mode) { calMode = mode.getAttribute('data-cal-mode'); renderCalendar(); }
-  if (day) openCalDay(day.getAttribute('data-cal-day'));
+  if (day) { calDay = day.getAttribute('data-cal-day'); renderCalendar(); }
 });
 document.getElementById('calDayBody').addEventListener('click', function (e) {
   var toggle = e.target.closest('[data-toggle-free]');
@@ -2069,14 +2404,39 @@ document.getElementById('closingLead').addEventListener('change', function () {
   if (!val('closingCity')) setVal('closingCity', lead.city);
   if (!val('closingPhone')) setVal('closingPhone', lead.phone);
   if (!isRabbanit() && lead.rabbanit) setVal('closingRabbanit', lead.rabbanit);
+  paintSlot('closing');
 });
 document.getElementById('closingPostpone').addEventListener('click', openPostpone);
 document.getElementById('closingDelete').addEventListener('click', function () {
   var id = val('closingId');
-  if (id && confirm('למחוק את הסגירה?')) ZoharData.deleteHomeClass(id).then(reloadData).then(function () { closeModal('closingModal'); renderClosings(); }).catch(function (err) { alert(err.message); });
+  if (id && confirm('למחוק את הסגירה?')) ZoharData.deleteHomeClass(id).then(reloadData).then(function () { closeModal('closingModal'); renderSchedule(); }).catch(function (err) { alert(err.message); });
 });
 document.getElementById('postponeType').addEventListener('change', function () {
   document.getElementById('postponeWhen').classList.toggle('hidden', val('postponeType') === 'cancel');
+  paintSlot('postpone');
+});
+['closingRabbanit', 'closingEventAt', 'postponeAt', 'eventRabbanit', 'eventAt', 'eventStatus'].forEach(function (id) {
+  var field = document.getElementById(id);
+  field.addEventListener('input', refreshSlots);
+  field.addEventListener('change', refreshSlots);
+});
+document.body.addEventListener('click', function (e) {
+  var chip = e.target.closest('[data-slot-date]');
+  if (chip) {
+    var inputId = chip.getAttribute('data-slot-input');
+    var picked = chip.getAttribute('data-slot-date');
+    var current = val(inputId);
+    var time = '20:00';
+    var found = String(current || '').match(/T(\d{2}:\d{2})/);
+    if (found) time = found[1];
+    setVal(inputId, picked + 'T' + time);
+    refreshSlots();
+    return;
+  }
+  var focusBtn = e.target.closest('[data-slot-focus]');
+  if (!focusBtn) return;
+  var input = document.getElementById(focusBtn.getAttribute('data-slot-focus'));
+  if (input) input.focus();
 });
 document.getElementById('postponeForm').addEventListener('submit', savePostpone);
 document.getElementById('postponeCancel').addEventListener('click', function () { closeModal('postponeModal'); });
@@ -2091,7 +2451,7 @@ document.getElementById('eventCancel').addEventListener('click', function () { c
 document.getElementById('eventReport').addEventListener('click', openReport);
 document.getElementById('eventDelete').addEventListener('click', function () {
   var id = val('eventId');
-  if (id && confirm('למחוק את האירוע?')) ZoharData.deleteEvent(id).then(reloadData).then(function () { closeModal('eventModal'); renderEvents(); }).catch(function (err) { alert(err.message); });
+  if (id && confirm('למחוק את האירוע?')) ZoharData.deleteEvent(id).then(reloadData).then(function () { closeModal('eventModal'); renderSchedule(); }).catch(function (err) { alert(err.message); });
 });
 document.getElementById('reportHappened').addEventListener('change', syncReportFields);
 document.getElementById('reportForm').addEventListener('submit', saveReport);

@@ -803,7 +803,15 @@
   async function listEvents() {
     await init();
     requireUser();
-    if (profile.role === 'call_center') return [];
+    if (profile.role === 'call_center') {
+      try {
+        var peek = await client.from('events').select('id,home_class_id,phone,city,street,house_number,event_at,rabbanit_ref,status,rabbaniyot(name)').order('event_at', { ascending: false });
+        if (peek.error) return [];
+        return (peek.data || []).map(function (row) { return projectEvent(row); });
+      } catch (err) {
+        return [];
+      }
+    }
     var columns = 'id,home_class_id,phone,city,street,house_number,event_at,rabbanit_ref,rabbanit_ref_manual,fundraiser,standing_orders,cash,status,activist_id,rabbaniyot(name)';
     var res = await client.from('events').select(columns).order('event_at', { ascending: false });
     if (res.error && /rabbanit_ref_manual/.test(res.error.message || '')) {
@@ -933,6 +941,96 @@
       rabbanitId: row.rabbanit_id,
       onDate: String(row.on_date || '').slice(0, 10)
     };
+  }
+
+  function bookingPlace(item) {
+    var street = [item.street, item.houseNumber].filter(Boolean).join(' ');
+    if (street && item.city) return street + ', ' + item.city;
+    return street || item.city || '';
+  }
+
+  function sameDay(value, key) {
+    var parts = jerusalemParts(value);
+    return !!(parts && parts.key === key);
+  }
+
+  // A booking occupies the day unless the class was cancelled or the event
+  // was cancelled / did not take place. A home class and the event synced
+  // from it count once. exclude drops the record currently being edited.
+  function bookingConflicts(classRows, eventRows, rabbanitId, key, exclude) {
+    exclude = exclude || {};
+    if (!rabbanitId || !key) return [];
+    var hits = [];
+    (classRows || []).forEach(function (item) {
+      if (!item || item.cancelledAt || item.rabbanit !== rabbanitId) return;
+      if (exclude.classId && item.id === exclude.classId) return;
+      if (!sameDay(item.eventAt, key)) return;
+      var parts = jerusalemParts(item.eventAt);
+      hits.push({
+        kind: 'class',
+        id: item.id,
+        time: parts ? parts.time : '',
+        place: bookingPlace(item),
+        homeClassId: item.id
+      });
+    });
+    var seenClass = {};
+    hits.forEach(function (hit) { if (hit.homeClassId) seenClass[hit.homeClassId] = true; });
+    (eventRows || []).forEach(function (item) {
+      if (!item || item.rabbanit !== rabbanitId) return;
+      if (item.status === 'cancelled' || item.status === 'did_not_happen') return;
+      if (exclude.eventId && item.id === exclude.eventId) return;
+      if (item.homeClassId && (seenClass[item.homeClassId] || item.homeClassId === exclude.classId)) return;
+      if (!sameDay(item.eventAt, key)) return;
+      var parts = jerusalemParts(item.eventAt);
+      hits.push({
+        kind: 'event',
+        id: item.id,
+        time: parts ? parts.time : '',
+        place: bookingPlace(item),
+        homeClassId: item.homeClassId || ''
+      });
+    });
+    return hits;
+  }
+
+  function availabilityDecision(dateRows, classRows, eventRows, rabbanitId, eventAt, exclude) {
+    if (!rabbanitId || !eventAt) return null;
+    var parts = jerusalemParts(eventAt);
+    if (!parts) return null;
+    var marked = (dateRows || []).some(function (row) {
+      return row && row.rabbanitId === rabbanitId && String(row.onDate || '').slice(0, 10) === parts.key;
+    });
+    var conflicts = bookingConflicts(classRows, eventRows, rabbanitId, parts.key, exclude || {});
+    return {
+      rabbanitId: rabbanitId,
+      key: parts.key,
+      time: parts.time,
+      marked: marked,
+      conflicts: conflicts,
+      ok: !!(marked && !conflicts.length)
+    };
+  }
+
+  function nearestOpenDates(dateRows, classRows, eventRows, rabbanitId, options) {
+    options = options || {};
+    var fromKey = options.from || '';
+    var skip = options.skip || '';
+    var limit = options.limit || 4;
+    var exclude = options.exclude || {};
+    var dates = [];
+    (dateRows || []).forEach(function (row) {
+      if (!row || row.rabbanitId !== rabbanitId) return;
+      var onDate = String(row.onDate || '').slice(0, 10);
+      if (!onDate || onDate < fromKey || onDate === skip) return;
+      if (dates.indexOf(onDate) < 0) dates.push(onDate);
+    });
+    dates.sort();
+    var open = [];
+    for (var i = 0; i < dates.length && open.length < limit; i++) {
+      if (!bookingConflicts(classRows, eventRows, rabbanitId, dates[i], exclude).length) open.push(dates[i]);
+    }
+    return open;
   }
 
   async function listDateAvailability() {
@@ -1082,6 +1180,9 @@
     formatArrival: formatArrival,
     jerusalemParts: jerusalemParts,
     slotOutside: slotOutside,
-    normalizeUsername: normalizeUsername
+    normalizeUsername: normalizeUsername,
+    bookingConflicts: bookingConflicts,
+    availabilityDecision: availabilityDecision,
+    nearestOpenDates: nearestOpenDates
   };
 })(typeof window !== 'undefined' ? window : global);
