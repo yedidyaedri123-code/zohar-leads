@@ -28,6 +28,7 @@
   var listeners = [];
   var refreshTimer = null;
   var schemaReady = true;
+  var customOrdersReady = true;
 
   function enqueue(task) {
     var run = chain.then(function () { return task(); });
@@ -54,6 +55,7 @@
     var message = String(error && (error.message || error.details || '') || '');
     var status = error && (error.status || error.code);
     if (missingColumn(error)) return new Error(SCHEMA_HINT);
+    if (/events_custom_standing_orders/i.test(message)) return new Error('הוראת הקבע בסכום חופשי אינה תקינה');
     if (status === 401 || status === 403 || status === '42501' || /row-level security|permission denied/i.test(message)) {
       return new Error('אין הרשאה לבצע את הפעולה');
     }
@@ -215,6 +217,40 @@
     return Number.isFinite(parsed) ? parsed : 0;
   }
 
+  function parseCustomOrders(value) {
+    var list = value;
+    if (typeof list === 'string') {
+      try { list = JSON.parse(list); } catch (err) { return []; }
+    }
+    if (!Array.isArray(list)) return [];
+    var out = [];
+    list.forEach(function (item) {
+      if (!item || typeof item !== 'object') return;
+      var monthly = num(item.monthly, 0);
+      var months = Math.round(num(item.months, 0));
+      if (monthly <= 0 || months < 1) return;
+      out.push({ monthly: monthly, months: months });
+    });
+    return out;
+  }
+
+  function standingOrderCount(item) {
+    item = item || {};
+    return Math.max(0, Math.round(num(item.standingOrders, 0))) + parseCustomOrders(item.customStandingOrders).length;
+  }
+
+  function standingOrderCommitment(item) {
+    return parseCustomOrders(item && item.customStandingOrders).reduce(function (total, row) {
+      return total + row.monthly * row.months;
+    }, 0);
+  }
+
+  function customColumnProblem(error) {
+    var message = String(error && (error.message || error.details || error.hint || '') || '');
+    if (!/custom_standing_orders/i.test(message)) return false;
+    return /does not exist|schema cache|could not find|permission denied/i.test(message);
+  }
+
   function dateOrNull(value) {
     var text = String(value || '').trim();
     return /^\d{4}-\d{2}-\d{2}/.test(text) ? text.slice(0, 10) : null;
@@ -334,6 +370,7 @@
       rabbanitName: joinedName(row),
       fundraiser: row.fundraiser || '',
       standingOrders: num(row.standing_orders, 0),
+      customStandingOrders: parseCustomOrders(row.custom_standing_orders),
       cash: num(row.cash, 0),
       status: known[row.status] ? row.status : 'held',
       activistId: row.activist_id || '',
@@ -812,8 +849,14 @@
         return [];
       }
     }
-    var columns = 'id,home_class_id,phone,city,street,house_number,event_at,rabbanit_ref,rabbanit_ref_manual,fundraiser,standing_orders,cash,status,activist_id,rabbaniyot(name)';
+    var columns = 'id,home_class_id,phone,city,street,house_number,event_at,rabbanit_ref,rabbanit_ref_manual,fundraiser,standing_orders,custom_standing_orders,cash,status,activist_id,rabbaniyot(name)';
     var res = await client.from('events').select(columns).order('event_at', { ascending: false });
+    if (res.error && customColumnProblem(res.error)) {
+      customOrdersReady = false;
+      res = await client.from('events').select('id,home_class_id,phone,city,street,house_number,event_at,rabbanit_ref,rabbanit_ref_manual,fundraiser,standing_orders,cash,status,activist_id,rabbaniyot(name)').order('event_at', { ascending: false });
+    } else if (!res.error) {
+      customOrdersReady = true;
+    }
     if (res.error && /rabbanit_ref_manual/.test(res.error.message || '')) {
       res = await client.from('events').select('id,home_class_id,phone,city,street,house_number,event_at,rabbanit_ref,fundraiser,standing_orders,cash,status,activist_id,rabbaniyot(name)').order('event_at', { ascending: false });
     }
@@ -852,8 +895,36 @@
       cash: cash,
       status: status
     };
-    if (!input.report) body.rabbanit_ref = UUID.test(ref) ? ref : null;
+    if (!input.report) {
+      body.rabbanit_ref = UUID.test(ref) ? ref : null;
+      body.custom_standing_orders = parseCustomOrders(input.customStandingOrders);
+    } else if (status === 'did_not_happen') {
+      body.custom_standing_orders = [];
+    }
     return body;
+  }
+
+  async function writeEvents(body, id) {
+    var sentCustom = Object.prototype.hasOwnProperty.call(body, 'custom_standing_orders');
+    var hasRows = sentCustom && body.custom_standing_orders.length > 0;
+    function exec(includeCustom) {
+      var next = {};
+      Object.keys(body).forEach(function (key) {
+        if (!includeCustom && key === 'custom_standing_orders') return;
+        next[key] = body[key];
+      });
+      if (id) return client.from('events').update(next).eq('id', id).select('id');
+      return client.from('events').insert(next).select('id').single();
+    }
+    var res = await exec(true);
+    if (res.error && customColumnProblem(res.error)) {
+      customOrdersReady = false;
+      if (hasRows) throw new Error(SCHEMA_HINT);
+      res = await exec(false);
+    } else if (!res.error && sentCustom) {
+      customOrdersReady = true;
+    }
+    return res;
   }
 
   function saveEvent(input) {
@@ -879,26 +950,27 @@
         }
       }
       if (input.id) {
-        var updated = await client.from('events').update(body).eq('id', input.id).select('id');
+        var updated = await writeEvents(body, input.id);
         if (updated.error) throw translate(updated.error);
         if (!updated.data || !updated.data.length) throw new Error('האירוע לא נמצא');
         if (profile.role === 'admin' && !input.report) await syncEventFinance(input.id, input);
         return;
       }
       if (profile.role !== 'admin') throw new Error('אין הרשאה לבצע את הפעולה');
-      var inserted = await client.from('events').insert(body).select('id').single();
+      var inserted = await writeEvents(body);
       if (inserted.error) throw translate(inserted.error);
       await syncEventFinance(inserted.data.id, input);
     });
   }
 
   async function syncEventFinance(eventId, input) {
+    // order_start is left untouched so an existing start date is not wiped
+    // after the field was removed from the event form.
     var finance = {
       cost: num(input.cost, 0),
       event_cost: num(input.eventCost, 0),
       one_time: num(input.oneTime, 0),
-      monthly_amount: num(input.monthlyAmount, 0),
-      order_start: dateOrNull(input.orderStart)
+      monthly_amount: num(input.monthlyAmount, 0)
     };
     var updated = await client.from('event_finance').update(finance).eq('event_id', eventId).select('event_id');
     if (updated.error) throw translate(updated.error);
@@ -1145,6 +1217,10 @@
     logout: logout,
     session: currentSession,
     schemaReady: function () { return schemaReady; },
+    customOrdersReady: function () { return customOrdersReady; },
+    parseCustomOrders: parseCustomOrders,
+    standingOrderCount: standingOrderCount,
+    standingOrderCommitment: standingOrderCommitment,
     onChange: function (fn) { if (typeof fn === 'function') listeners.push(fn); },
     listRabbaniyot: listRabbaniyot,
     saveRabbaniya: saveRabbaniya,
