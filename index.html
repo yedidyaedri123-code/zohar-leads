@@ -659,6 +659,242 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
   .modal { align-items: center; }
   .modal-content { border: 3px solid var(--gold); border-top: 8px solid var(--gold); margin: 1rem; }
 }
+/* Desktop-only nodes stay out of the phone layout. */
+.desktop-bar, .kpi-row, .desk-table, .desk-only, .cal-placeholder { display: none !important; }
+.util-grid, .side-links { display: contents; }
+.cal-split, .cal-main, .cal-side, .cal-people, .goal-grid, .rank-grid, .me-week, .summary-split, .desk-section, .more-block {
+  display: block; margin: 0; padding: 0; border: 0; min-width: 0; background: none;
+}
+@media (min-width: 1024px) {
+  :root { --desk-side: 240px; }
+  body {
+    background:
+      radial-gradient(circle at 0 0, rgba(224, 176, 40, .14), transparent 26%),
+      color-mix(in srgb, var(--field) 7%, var(--bg));
+  }
+  #app { min-height: 100vh; padding-right: var(--desk-side); }
+  #app > .header { display: none; }
+  .desktop-bar {
+    display: flex !important;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0 0 0.85rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .desktop-bar h2 { margin: 0; font-size: 1.85rem; line-height: 1.2; color: var(--ink); }
+  .desktop-bar p { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.98rem; }
+  .container {
+    width: min(1440px, calc(100% - 2rem));
+    max-width: 1440px;
+    margin: 0.9rem auto 1.3rem;
+    padding: 1.15rem 1.35rem 1.6rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 12px 32px rgba(18, 36, 95, 0.07);
+  }
+  .page-head { border-bottom: none; padding-bottom: 0; margin: 0 0 0.7rem; }
+  .page-head h2 {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+  #drawer.drawer {
+    display: block !important;
+    position: fixed; top: 0; bottom: 0; right: 0; left: auto;
+    width: var(--desk-side); height: 100vh; height: 100dvh;
+    z-index: 40; background: transparent; pointer-events: none;
+  }
+  #drawer .drawer-backdrop { display: none !important; }
+  #sideNav.drawer-panel {
+    pointer-events: auto;
+    position: absolute; inset: 0;
+    width: var(--desk-side); height: 100%;
+    display: flex; flex-direction: column;
+    padding: 0 0 0.4rem;
+    background: #1E3A8A;
+    color: #FBF6E8;
+    border-left: 3px solid var(--gold);
+    box-shadow: -10px 0 28px rgba(8, 14, 28, 0.18);
+    overflow: hidden;
+  }
+  .side-links {
+    display: flex !important; flex-direction: column; order: 2;
+    flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0.15rem 0;
+  }
+  .drawer-panel > h2, #userInfo { display: none !important; }
+  .desk-brand.desk-only { display: block !important; flex: 0 0 auto; order: 0; }
+  .desk-brand {
+    position: relative; height: 96px; overflow: hidden;
+    background: #08101c url("images/meron-courtyard.jpg") center 42% / cover no-repeat;
+  }
+  .desk-brand::before { content: ""; position: absolute; inset: 0; background: rgba(8, 14, 28, 0.58); }
+  .desk-brand-copy {
+    position: relative; z-index: 1; height: 100%;
+    display: flex; align-items: center; gap: 0.6rem; padding: 0.7rem 0.75rem;
+  }
+  .desk-brand-copy img {
+    width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
+    border: 3px solid var(--gold); background: #1E3A8A;
+  }
+  .desk-brand-copy strong {
+    font-family: 'Frank Ruhl Libre', serif; font-size: 1.2rem; line-height: 1.2; color: #fff;
+  }
+  .desk-quick.desk-only {
+    display: flex !important; flex-direction: column; gap: 0.4rem;
+    order: 1; padding: 0.65rem 0.7rem 0.3rem; flex: 0 0 auto;
+  }
+  .desk-quick button {
+    width: 100%; min-height: 40px; margin: 0; padding: 0.3rem 0.6rem;
+    border: 2px solid var(--gold); border-radius: 12px; box-shadow: none;
+    text-align: center; font-size: 1rem; font-weight: 700;
+  }
+  #deskAddLead { background: #E0B028; color: #12245F; }
+  #deskAddEvent { background: transparent; color: #FBF6E8; }
+  .side-links > button[data-tab] {
+    width: auto; margin: 0.1rem 0.55rem; min-height: 40px;
+    padding: 0.28rem 0.7rem; border: none; border-radius: 12px; box-shadow: none;
+    display: flex; align-items: center; gap: 0.5rem; text-align: right;
+    background: transparent; color: #FBF6E8; font-size: 1.02rem;
+  }
+  .side-links > button[data-tab]::before {
+    content: ""; width: 18px; height: 18px; flex: 0 0 18px;
+    background: currentColor;
+    -webkit-mask: var(--ico) center / contain no-repeat;
+    mask: var(--ico) center / contain no-repeat;
+  }
+  .nav-leads[data-tab]::before { --ico: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'><path d='M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'/></svg>"); }
+  .nav-closings::before { --ico: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M20 6 9 17l-5-5'/></svg>"); }
+  .nav-calendar::before { --ico: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'><rect x='3' y='4' width='18' height='18' rx='2'/><path d='M16 2v4M8 2v4M3 10h18'/></svg>"); }
+  .nav-events::before { --ico: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'><path d='m12 3 2.7 5.5L21 9.2l-4.5 4.4 1.1 6.4L12 17l-5.6 3 1.1-6.4L3 9.2l6.3-.7z'/></svg>"); }
+  .nav-summary::before { --ico: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'><path d='M4 20V10M10 20V4M16 20v-6M22 20H2'/></svg>"); }
+  .nav-goals::before { --ico: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'><circle cx='12' cy='12' r='8'/><circle cx='12' cy='12' r='4'/><circle cx='12' cy='12' r='1' fill='%23000'/></svg>"); }
+  .nav-more::before { --ico: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'><path d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/><circle cx='9' cy='7' r='3'/><path d='M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'/></svg>"); }
+  .nav-me::before { --ico: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'><path d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'/><circle cx='12' cy='7' r='4'/></svg>"); }
+  .side-links > button.nav-me[data-tab] { order: 1; }
+  .side-links > button[data-tab].active { background: #F8E848; color: #12245F; box-shadow: none; }
+  #openFilters { display: none !important; }
+  .desk-user.desk-only {
+    display: flex !important; order: 4; margin: 0.35rem 0.7rem 0.35rem;
+    align-items: center; gap: 0.55rem; padding: 0.5rem 0.6rem;
+    border-radius: 12px; background: rgba(7, 14, 36, 0.28);
+    border: 1px solid rgba(224, 176, 40, 0.45); color: #fff; flex: 0 0 auto;
+  }
+  .desk-avatar {
+    width: 36px; height: 36px; border-radius: 50%; background: #E0B028; color: #12245F;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; flex: 0 0 auto;
+  }
+  .desk-user-text { display: flex; flex-direction: column; min-width: 0; }
+  .desk-user-text strong { color: #fff; font-size: 0.98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #deskUserRole {
+    align-self: flex-start; margin-top: 0.12rem; background: #F8E848; color: #12245F;
+    border-radius: 999px; padding: 0 0.45rem; font-size: 0.78rem; font-weight: 700;
+  }
+  .util-grid {
+    display: grid !important; grid-template-columns: 1fr 1fr; gap: 0.4rem;
+    order: 5; margin: 0.35rem 0.7rem 0.75rem; flex: 0 0 auto;
+  }
+  .util-grid button {
+    width: 100%; min-height: 36px; margin: 0; padding: 0.15rem 0.3rem;
+    border: 1px solid rgba(224, 176, 40, 0.75); border-radius: 10px; box-shadow: none;
+    background: rgba(7, 14, 36, 0.35); color: #FBF6E8; text-align: center;
+    font-size: 0.86rem; font-weight: 700;
+  }
+  #deskTheme.desk-only { display: flex !important; align-items: center; justify-content: center; }
+  #deskTheme.is-on { background: #F8E848; color: #12245F; border-color: #F8E848; }
+  #drawerUpdate { grid-column: 1 / -1; order: 5; }
+  #deskTheme { order: 1; }
+  #drawerExport { order: 2; }
+  #openSettings { order: 3; }
+  #logoutBtn { order: 4; }
+  .kpi-row {
+    display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.7rem; margin: 0 0 0.9rem;
+  }
+  .kpi { border-radius: 14px; padding: 0.8rem 0.9rem 0.7rem; min-height: 92px; color: #fff; box-shadow: 0 8px 18px rgba(18, 36, 95, 0.12); }
+  .kpi b { display: block; font-family: 'Frank Ruhl Libre', serif; font-size: 2rem; line-height: 1.05; color: inherit; }
+  .kpi span { display: block; margin-top: 0.2rem; font-weight: 700; font-size: 0.95rem; }
+  .kpi.navy { background: #1E3A8A; }
+  .kpi.gold { background: #E0B028; color: #1A1408; }
+  .kpi.red { background: #8E2424; }
+  .kpi.green { background: #146C43; }
+  #leadFilters.hidden { display: block !important; }
+  #panel-leads .daily .btn { display: none; }
+  #panel-leads .daily .form-group { margin-bottom: 0.55rem; }
+  #leadSearch {
+    width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
+    min-height: 46px; padding: 0.45rem 0.85rem;
+  }
+  #leadFilters .toolbar select, #leadFilters .toolbar .btn,
+  #panel-closings .toolbar select, #panel-closings .toolbar .btn {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
+    min-height: 44px; padding: 0.4rem 0.75rem; width: auto;
+  }
+  #leadFilters .chips { margin-bottom: 0.45rem; }
+  #leadFilters .toolbar, #panel-closings .toolbar { align-items: center; }
+  #leadFilters .toolbar select, #leadFilters .toolbar .btn,
+  #panel-closings .toolbar select, #panel-closings .toolbar .btn { flex: 1 1 150px; }
+  .chip { min-height: 40px; border-radius: 999px; }
+  #leadCards, #closingCards, #eventCards { display: none !important; }
+  .desk-table { display: block !important; border-radius: 12px; }
+  .desk-table table { font-size: 0.95rem; }
+  .desk-table th, .desk-table td { padding: 0.5rem 0.6rem; vertical-align: middle; }
+  .desk-table td.clip { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .desk-table tbody tr:nth-child(even) td { background: rgba(224, 176, 40, 0.1); }
+  .desk-table tr.group-row td { background: var(--field); color: #fff; font-weight: 700; }
+  .row-actions { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0; }
+  .mini-act {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 32px; padding: 0.05rem 0.55rem; border-radius: 999px;
+    border: 1px solid var(--gold-line); background: var(--paper); color: var(--field);
+    font: inherit; font-size: 0.82rem; font-weight: 700; text-decoration: none;
+    cursor: pointer; white-space: nowrap;
+  }
+  .mini-act.mini-open, button.mini-act.mini-open { background: var(--field); color: #fff; border-color: var(--field); }
+  .mini-act:disabled { opacity: 0.45; cursor: default; }
+  .pager { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-top: 0.7rem; color: var(--muted); font-size: 0.95rem; }
+  #eventDesk.desk-table { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; border: none; background: none; overflow: visible; }
+  #eventDesk .event-desk-card h3 { font-size: 1.25rem; }
+  #eventDesk .card { height: 100%; }
+  .cal-split { display: flex; align-items: flex-start; gap: 1rem; }
+  .cal-main { flex: 1 1 65%; min-width: 0; }
+  .cal-side { flex: 0 0 34%; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
+  .cal-side .day-card, .cal-placeholder { margin-top: 0; }
+  .cal-placeholder { display: block !important; }
+  .cal-people { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+  .cal-day { min-height: 5.5rem; }
+  #summaryBody .tiles, #meBody .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .summary-split, .rank-grid, .goal-grid, .me-week { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem 1rem; align-items: start; }
+  .goal-grid { margin-bottom: 0.9rem; }
+  .desk-section {
+    background: color-mix(in srgb, var(--bg) 72%, var(--paper));
+    border: 1px solid var(--line); border-radius: 14px; padding: 0.75rem 0.85rem 0.9rem;
+  }
+  .desk-section .section-title { margin-top: 0; }
+  #panel-more { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem 1.1rem; align-items: start; }
+  #panel-more > .page-head, #panel-more > .actions, #panel-more > .more-block.wide { grid-column: 1 / -1; }
+  .more-block {
+    background: color-mix(in srgb, var(--bg) 72%, var(--paper));
+    border: 1px solid var(--line); border-radius: 14px; padding: 0.75rem 0.85rem 0.95rem;
+  }
+  .more-block .section-title { margin-top: 0; }
+  .modal-content { max-width: 780px; width: min(780px, calc(100% - 2rem)); border-radius: 18px; padding: 1.3rem 1.35rem 1.15rem; }
+  #leadForm, #closingForm, #eventForm, #userForm, #reportForm, #postponeForm, #rabbaniyaForm, #ownPasswordForm {
+    display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.9rem; align-items: start;
+  }
+  .modal form > .actions, .modal form > .order-box, .modal form > .links, .modal form > p,
+  .modal form > .form-group:has(textarea), .modal form > .slot-footnote,
+  .modal form > #eventOrdersBox { grid-column: 1 / -1; }
+  .modal form > p:empty { display: none; }
+  #eventManualFields:not(.hidden), #eventFinance:not(.hidden) {
+    display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.9rem; grid-column: 1 / -1;
+  }
+  .install-bar { right: calc(var(--desk-side) + 0.8rem); left: 0.8rem; width: auto; }
+}
+@media (min-width: 1680px) {
+  #eventDesk.desk-table { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 
 </style>
 </head>
@@ -705,8 +941,15 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
     <button type="button" class="menu-btn" id="openDrawer" aria-label="תפריט" aria-expanded="false" aria-controls="drawer">☰</button>
   </div>
   <div class="container">
+    <div class="desktop-bar" id="desktopBar">
+      <div>
+        <h2 id="desktopTitle">לידים</h2>
+        <p id="desktopMeta"></p>
+      </div>
+    </div>
     <section id="panel-leads">
       <div id="leadBanners"></div>
+      <div id="leadKpis" class="kpi-row"></div>
       <div class="daily">
         <div class="form-group"><label for="leadSearch" class="visually-hidden">חיפוש שם או טלפון</label><input id="leadSearch" type="search" placeholder="חיפוש שם או טלפון"></div>
         <button type="button" class="btn" id="addLead">ליד חדש</button>
@@ -730,16 +973,19 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
         </div>
       </div>
       <div id="leadCards" class="cards"></div>
+      <div id="leadTableWrap" class="desk-table table-wrap"></div>
     </section>
 
     <section id="panel-closings" class="hidden">
       <div class="page-head"><h2>סגירת חוגי בית</h2><button type="button" class="btn" id="addClosing">+ סגירה</button></div>
+      <div id="closingKpis" class="kpi-row"></div>
       <div class="toolbar">
         <button type="button" class="btn btn-outline" id="myClosingsBtn">הסגירות שלי</button>
         <select id="filterClosingCloser" class="admin-only"><option value="">כל הסוגרות</option></select>
         <select id="filterClosingRabbanit" class="cc-admin"><option value="">כל הרבניות</option></select>
       </div>
       <div id="closingCards" class="cards"></div>
+      <div id="closingTableWrap" class="desk-table table-wrap"></div>
     </section>
 
     <section id="panel-calendar" class="hidden">
@@ -751,8 +997,10 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
     <section id="panel-events" class="hidden">
       <div class="page-head"><h2>אירועים</h2><button type="button" class="btn admin-only" id="addEvent">+ אירוע</button></div>
       <div id="eventBanners"></div>
+      <div id="eventKpis" class="kpi-row"></div>
       <div class="toolbar"><button type="button" class="btn btn-outline" id="routeBtn">פתיחת כל החוגים הקרובים כמסלול במפות גוגל</button></div>
       <div id="eventCards" class="cards"></div>
+      <div id="eventDesk" class="desk-table"></div>
     </section>
 
     <section id="panel-summary" class="hidden">
@@ -776,23 +1024,46 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
         <button type="button" class="btn btn-outline" id="exportLeads">ייצוא לידים (CSV לאקסל)</button>
         <button type="button" class="btn btn-outline" id="exportClasses">ייצוא חוגים (CSV)</button>
       </div>
-      <h3 class="section-title">פילוח חוגים לפי עיר</h3>
-      <div id="cityBars"></div>
-      <h3 class="section-title">רשימת רבניות</h3>
-      <div class="page-head"><button type="button" class="btn" id="addRabbaniya">+ רבנית</button></div>
-      <div class="table-wrap"><table><thead><tr><th>שם</th><th>סטטוס</th><th>מתרימה</th><th>קישור</th><th></th></tr></thead><tbody id="rabbaniyotList"></tbody></table></div>
-      <h3 class="section-title">משתמשים</h3>
-      <div class="page-head"><button type="button" class="btn" id="addUser">+ משתמש</button></div>
-      <div class="table-wrap"><table><thead><tr><th>משתמש</th><th>שם</th><th>תפקיד</th><th>רבנית</th><th>סטטוס</th><th></th></tr></thead><tbody id="usersList"></tbody></table></div>
-      <h3 class="section-title">יומן שינויים</h3>
-      <div id="auditList"></div>
+      <div class="more-block">
+        <h3 class="section-title">פילוח חוגים לפי עיר</h3>
+        <div id="cityBars"></div>
+      </div>
+      <div class="more-block">
+        <h3 class="section-title">רשימת רבניות</h3>
+        <div class="page-head"><button type="button" class="btn" id="addRabbaniya">+ רבנית</button></div>
+        <div class="table-wrap"><table><thead><tr><th>שם</th><th>סטטוס</th><th>מתרימה</th><th>קישור</th><th></th></tr></thead><tbody id="rabbaniyotList"></tbody></table></div>
+      </div>
+      <div class="more-block wide">
+        <h3 class="section-title">משתמשים</h3>
+        <div class="page-head"><button type="button" class="btn" id="addUser">+ משתמש</button></div>
+        <div class="table-wrap"><table><thead><tr><th>משתמש</th><th>שם</th><th>תפקיד</th><th>רבנית</th><th>סטטוס</th><th></th></tr></thead><tbody id="usersList"></tbody></table></div>
+      </div>
+      <div class="more-block wide">
+        <h3 class="section-title">יומן שינויים</h3>
+        <div id="auditList"></div>
+      </div>
     </section>
   </div>
   <div id="drawer" class="drawer hidden">
     <button type="button" class="drawer-backdrop" id="closeDrawer" aria-label="סגירת התפריט"></button>
     <nav class="drawer-panel" id="sideNav" aria-label="תפריט">
+      <div class="desk-brand desk-only">
+        <div class="desk-brand-copy">
+          <img src="icons/icon-192.png" alt="">
+          <strong>זוהר הרשב״י</strong>
+        </div>
+      </div>
+      <div class="desk-quick desk-only">
+        <button type="button" class="nav-leads" id="deskAddLead">+ ליד חדש</button>
+        <button type="button" class="admin-only" id="deskAddEvent">+ אירוע חדש</button>
+      </div>
       <h2>עוד</h2>
       <p id="userInfo" class="hint"></p>
+      <div class="desk-user desk-only" id="deskUser">
+        <span class="desk-avatar" id="deskAvatar" aria-hidden="true"></span>
+        <span class="desk-user-text"><strong id="deskUserName"></strong><span id="deskUserRole"></span></span>
+      </div>
+      <div class="side-links">
       <button type="button" class="nav-leads active" data-tab="leads">לידים</button>
       <button type="button" class="nav-closings" data-tab="closings">סגירות</button>
       <button type="button" class="nav-calendar" data-tab="calendar">יומן</button>
@@ -802,10 +1073,14 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
       <button type="button" class="nav-me" data-tab="me">אני</button>
       <button type="button" class="nav-leads" id="openFilters">סינון</button>
       <button type="button" class="nav-more" data-tab="more">משתמשים</button>
-      <button type="button" class="admin-only" id="drawerExport">ייצוא</button>
-      <button type="button" id="openSettings">הגדרות</button>
-      <button type="button" id="drawerUpdate">עדכן אפליקציה</button>
-      <button type="button" id="logoutBtn">יציאה</button>
+      </div>
+      <div class="util-grid">
+        <button type="button" id="deskTheme" class="desk-only" aria-pressed="false">מצב כהה</button>
+        <button type="button" class="admin-only" id="drawerExport">ייצוא</button>
+        <button type="button" id="openSettings">הגדרות</button>
+        <button type="button" id="drawerUpdate">עדכן אפליקציה</button>
+        <button type="button" id="logoutBtn">יציאה</button>
+      </div>
     </nav>
   </div>
 </div>
@@ -1084,6 +1359,8 @@ var leads = [], classes = [], events = [], rabbaniyot = [], users = [], availabi
 var currentUser = null, groupLeads = false, mineClosings = false, initError = null, deferredInstall = null;
 var lockedUser = null, bioBusy = false, bioSupported = false, loginBusy = false, userPasswordTouched = false;
 var leadChip = '', hiddenAt = 0, weekOffset = 0, calOffset = 0, calMode = 'month', calFilter = '', calDay = '', reloadPromise = null;
+var leadPage = 0, closingPage = 0, leadFilterKey = '', closingFilterKey = '';
+var DESK_PAGE = 8;
 var eventCustomOrders = [], eventOrderMode = 'free';
 var AUTO_LOCK_MS = 5 * 60 * 1000;
 var THEME_KEY = 'zohar_theme';
@@ -1527,6 +1804,7 @@ function applyTheme(mode) {
   var dark = theme === 'dark' || (theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   var meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', dark ? '#161B24' : '#1E3A8A');
+  syncDeskTheme();
 }
 function chosenTheme() {
   var picked = document.querySelector('input[name="themeMode"]:checked');
@@ -1566,6 +1844,7 @@ async function enterApp(user) {
   }
   document.body.dataset.role = user.role;
   document.getElementById('userInfo').textContent = 'שלום ' + user.name + ' (' + roleLabel(user.role) + ')';
+  syncDeskUser(user);
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('lockScreen').classList.add('hidden');
   hideBoot();
@@ -1694,6 +1973,7 @@ function showTab(name) {
   if (name === 'goals') renderGoals();
   if (name === 'me') renderMe();
   if (name === 'more') renderMore();
+  syncDesktopChrome(name);
 }
 function fillRabbanitSelect(select, selected, emptyLabel) {
   var html = '<option value="">' + esc(emptyLabel || 'בחרו רבנית') + '</option>';
@@ -1768,6 +2048,85 @@ function visibleLead(lead) {
   if (isCallCenter() && lead.agentId && lead.agentId !== currentUser.id) return false;
   return true;
 }
+function isDesktop() { return window.matchMedia('(min-width: 1024px)').matches; }
+function themeIsDark() {
+  var theme = localStorage.getItem(THEME_KEY) || 'system';
+  if (theme === 'dark') return true;
+  if (theme === 'light') return false;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+function syncDeskTheme() {
+  var btn = document.getElementById('deskTheme');
+  if (!btn) return;
+  var dark = themeIsDark();
+  btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+  btn.classList.toggle('is-on', dark);
+}
+function syncDeskUser(user) {
+  if (!user) return;
+  var name = document.getElementById('deskUserName');
+  var role = document.getElementById('deskUserRole');
+  var avatar = document.getElementById('deskAvatar');
+  var label = user.name || user.username || '';
+  if (name) name.textContent = label;
+  if (role) role.textContent = roleLabel(user.role);
+  if (avatar) avatar.textContent = String(label).trim().charAt(0) || '•';
+}
+function clockNow() {
+  try {
+    return new Intl.DateTimeFormat('he-IL', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Jerusalem' }).format(new Date());
+  } catch (err) { return ''; }
+}
+function syncDesktopChrome(name) {
+  var titles = {
+    leads: 'לידים',
+    closings: 'סגירת חוגי בית',
+    calendar: 'יומן זמינות · תאריכים של הרבניות',
+    events: 'אירועים',
+    summary: 'סיכום',
+    goals: 'יעדים',
+    me: 'אני',
+    more: 'משתמשים'
+  };
+  var title = document.getElementById('desktopTitle');
+  var meta = document.getElementById('desktopMeta');
+  if (title) title.textContent = titles[name] || '';
+  if (!meta) return;
+  var bits = [];
+  if (name === 'leads') bits.push(leads.filter(visibleLead).length + ' לידים');
+  if (name === 'closings') bits.push(classes.length + ' סגירות');
+  if (name === 'events') bits.push(events.length + ' אירועים');
+  if (name === 'calendar') bits.push('צהוב = יום פנוי · אדום = תפוס');
+  var clock = clockNow();
+  if (clock) bits.push('עודכן היום ' + clock);
+  meta.textContent = bits.join(' · ');
+}
+function toggleDeskTheme() {
+  var next = themeIsDark() ? 'light' : 'dark';
+  localStorage.setItem(THEME_KEY, next);
+  document.querySelectorAll('input[name="themeMode"]').forEach(function (input) { input.checked = input.value === next; });
+  applyTheme(next);
+}
+function kpiCard(kind, value, label) {
+  return '<article class="kpi ' + kind + '"><b>' + esc(value) + '</b><span>' + esc(label) + '</span></article>';
+}
+function miniActions(phone, attr, id, mapQuery) {
+  var html = '<div class="row-actions">';
+  var digits = ZoharData.digitsPhone(phone);
+  if (digits) html += '<a class="mini-act" href="tel:' + esc(digits) + '">שיחה</a>';
+  var wa = ZoharData.whatsappUrl(phone);
+  if (wa) html += '<a class="mini-act" href="' + esc(wa) + '" target="_blank" rel="noopener">וואטסאפ</a>';
+  if (mapQuery) html += '<a class="mini-act" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mapQuery) + '" target="_blank" rel="noopener">מפה</a>';
+  html += '<button type="button" class="mini-act mini-open" ' + attr + '="' + esc(id) + '">פתיחה</button></div>';
+  return html;
+}
+function deskPager(page, total, attr, label) {
+  if (total <= DESK_PAGE) return '';
+  var pages = Math.ceil(total / DESK_PAGE);
+  var from = page * DESK_PAGE + 1;
+  var to = Math.min(total, (page + 1) * DESK_PAGE);
+  return '<nav class="pager" aria-label="' + esc(label) + '"><button type="button" class="mini-act" ' + attr + '="' + (page - 1) + '"' + (page <= 0 ? ' disabled' : '') + '>הקודם</button><span>מוצגים ' + from + '–' + to + ' מתוך ' + total + '</span><button type="button" class="mini-act" ' + attr + '="' + (page + 1) + '"' + (page >= pages - 1 ? ' disabled' : '') + '>הבא</button></nav>';
+}
 function renderLeads() {
   fillCloserFilters();
   var q = (document.getElementById('leadSearch').value || '').trim();
@@ -1800,20 +2159,60 @@ function renderLeads() {
     if (dupes) banners.push(dupes + ' לידים עם טלפון כפול');
   }
   document.getElementById('leadBanners').innerHTML = banners.map(function (text) { return '<p class="banner">' + esc(text) + '</p>'; }).join('');
+  var pool = leads.filter(visibleLead);
+  var kpis = document.getElementById('leadKpis');
+  if (kpis) {
+    kpis.innerHTML = kpiCard('navy', pool.length, 'סך הלידים')
+      + kpiCard('gold', pool.filter(function (lead) { return !lead.rabbanit; }).length, 'ללא שיוך')
+      + kpiCard('red', pool.filter(needsCare).length, 'דורשים טיפול')
+      + kpiCard('green', pool.filter(function (lead) { return lead.status === 'closed'; }).length, 'נסגרו לחוג');
+  }
+  var filterKey = [q, status, rabbanit, closer, agent, leadChip, groupLeads].join('|');
+  if (filterKey !== leadFilterKey) { leadFilterKey = filterKey; leadPage = 0; }
   var host = document.getElementById('leadCards');
+  var table = document.getElementById('leadTableWrap');
   function card(lead) {
     return '<button type="button" class="card-btn" data-open-lead="' + esc(lead.id) + '"><h3>' + esc(lead.name) + '</h3><p>' + esc(lead.phone || 'בלי טלפון') + '</p><p>' + esc(formatWhen(lead.arrivedAt || lead.createdAt)) + '</p></button>';
   }
-  if (!rows.length) { host.innerHTML = '<p class="empty">אין לידים</p>'; return; }
-  if (groupLeads && isAdmin()) {
-    var groups = {};
-    rows.forEach(function (lead) { var key = lead.closerId || 'none'; if (!groups[key]) groups[key] = []; groups[key].push(lead); });
-    host.innerHTML = Object.keys(groups).map(function (key) {
-      return '<h3 class="group-title">' + esc(key === 'none' ? 'בלי סוגרת' : (personName(key) || 'סוגרת')) + '</h3>' + groups[key].map(card).join('');
-    }).join('');
+  if (!isDesktop()) {
+    if (table) table.innerHTML = '';
+    if (!rows.length) { host.innerHTML = '<p class="empty">אין לידים</p>'; return; }
+    if (groupLeads && isAdmin()) {
+      var groups = {};
+      rows.forEach(function (lead) { var key = lead.closerId || 'none'; if (!groups[key]) groups[key] = []; groups[key].push(lead); });
+      host.innerHTML = Object.keys(groups).map(function (key) {
+        return '<h3 class="group-title">' + esc(key === 'none' ? 'בלי סוגרת' : (personName(key) || 'סוגרת')) + '</h3>' + groups[key].map(card).join('');
+      }).join('');
+      return;
+    }
+    host.innerHTML = rows.map(card).join('');
     return;
   }
-  host.innerHTML = rows.map(card).join('');
+  host.innerHTML = '';
+  if (!table) return;
+  if (!rows.length) { table.innerHTML = '<p class="empty">אין לידים</p>'; return; }
+  var list = rows;
+  if (groupLeads && isAdmin()) leadPage = 0;
+  else {
+    var pages = Math.max(1, Math.ceil(rows.length / DESK_PAGE));
+    if (leadPage >= pages) leadPage = pages - 1;
+    if (leadPage < 0) leadPage = 0;
+    list = rows.slice(leadPage * DESK_PAGE, (leadPage + 1) * DESK_PAGE);
+  }
+  var body = '';
+  var lastGroup = null;
+  list.forEach(function (lead) {
+    if (groupLeads && isAdmin()) {
+      var group = lead.closerId || 'none';
+      if (group !== lastGroup) {
+        lastGroup = group;
+        body += '<tr class="group-row"><td colspan="9">' + esc(group === 'none' ? 'בלי סוגרת' : (personName(group) || 'סוגרת')) + '</td></tr>';
+      }
+    }
+    var closed = lead.status === 'closed';
+    body += '<tr><td class="clip">' + esc(lead.name) + '</td><td>' + esc(lead.phone || '—') + '</td><td class="clip">' + esc(lead.city || '—') + '</td><td class="clip">' + esc(lead.rabbanit ? (rabbanitName(lead.rabbanit) || '—') : 'ללא שיוך') + '</td><td><span class="badge warn">' + esc(treatmentLabel(lead.treatment)) + '</span></td><td>' + (closed ? '<span class="badge ok">נסגר</span>' : '<span class="badge no">לא נסגר</span>') + '</td><td class="admin-only clip">' + esc(personName(lead.closerId) || '—') + '</td><td class="admin-only clip">' + esc(personName(lead.agentId) || 'לא משובץ') + '</td><td>' + miniActions(lead.phone, 'data-open-lead', lead.id) + '</td></tr>';
+  });
+  table.innerHTML = '<table><thead><tr><th>שם</th><th>טלפון</th><th>עיר</th><th>רבנית מארחת</th><th>סטטוס טיפול</th><th>נסגר</th><th class="admin-only">סוגרת</th><th class="admin-only">מוקדנית</th><th>פעולות</th></tr></thead><tbody>' + body + '</tbody></table>' + ((groupLeads && isAdmin()) ? '' : deskPager(leadPage, rows.length, 'data-lead-page', 'עמודי לידים'));
 }
 function renderClosings() {
   fillCloserFilters();
@@ -1827,11 +2226,41 @@ function renderClosings() {
     if (rabbanit && item.rabbanit !== rabbanit) return false;
     return true;
   });
-  document.getElementById('closingCards').innerHTML = rows.map(function (item) {
+  var closingKey = [closer, rabbanit, mineClosings].join('|');
+  if (closingKey !== closingFilterKey) { closingFilterKey = closingKey; closingPage = 0; }
+  var closingKpis = document.getElementById('closingKpis');
+  if (closingKpis) {
+    var nowMs = Date.now();
+    var month = monthKey(new Date());
+    closingKpis.innerHTML = kpiCard('navy', rows.length, 'סך הסגירות')
+      + kpiCard('gold', rows.filter(function (item) { return !item.cancelledAt && monthKey(item.eventAt) === month; }).length, 'החודש')
+      + kpiCard('green', rows.filter(function (item) { return !item.cancelledAt && item.eventAt && new Date(item.eventAt).getTime() >= nowMs; }).length, 'קרובים')
+      + kpiCard('red', rows.filter(function (item) { return !!item.cancelledAt; }).length, 'בוטלו');
+  }
+  var closingHost = document.getElementById('closingCards');
+  var closingTable = document.getElementById('closingTableWrap');
+  var closingHtml = rows.map(function (item) {
     var title = addressOf(item) || item.city || 'חוג בית';
     var state = item.cancelledAt ? 'בוטל' : '';
     return '<button type="button" class="card-btn" data-open-closing="' + esc(item.id) + '"><h3>' + esc(title) + '</h3><p>' + esc(formatWhen(item.eventAt) || 'בלי מועד') + (state ? ' · ' + state : '') + '</p></button>';
   }).join('') || '<p class="empty">אין סגירות</p>';
+  if (!isDesktop()) {
+    if (closingTable) closingTable.innerHTML = '';
+    closingHost.innerHTML = closingHtml;
+    return;
+  }
+  closingHost.innerHTML = '';
+  if (!closingTable) return;
+  if (!rows.length) { closingTable.innerHTML = '<p class="empty">אין סגירות</p>'; return; }
+  var closingPages = Math.max(1, Math.ceil(rows.length / DESK_PAGE));
+  if (closingPage >= closingPages) closingPage = closingPages - 1;
+  if (closingPage < 0) closingPage = 0;
+  var closingSlice = rows.slice(closingPage * DESK_PAGE, (closingPage + 1) * DESK_PAGE);
+  closingTable.innerHTML = '<table><thead><tr><th>כתובת</th><th>עיר</th><th>טלפון</th><th>רבנית</th><th>מועד</th><th>סטטוס</th><th class="admin-only">סוגרת</th><th>פעולות</th></tr></thead><tbody>' + closingSlice.map(function (item) {
+    var title = addressOf(item) || item.city || 'חוג בית';
+    var cancelled = !!item.cancelledAt;
+    return '<tr><td class="clip">' + esc(title) + '</td><td>' + esc(item.city || '—') + '</td><td>' + esc(item.phone || '—') + '</td><td class="clip">' + esc(item.rabbanit ? (rabbanitName(item.rabbanit) || '—') : 'ללא שיוך') + '</td><td>' + esc(formatWhen(item.eventAt) || 'בלי מועד') + '</td><td>' + (cancelled ? '<span class="badge no">בוטל</span>' : '<span class="badge ok">פעיל</span>') + '</td><td class="admin-only clip">' + esc(personName(item.closerId) || '—') + '</td><td>' + miniActions(item.phone, 'data-open-closing', item.id, addressQuery(item)) + '</td></tr>';
+  }).join('') + '</tbody></table>' + deskPager(closingPage, rows.length, 'data-closing-page', 'עמודי סגירות');
 }
 function renderEvents() {
   var visible = events.filter(function (item) {
@@ -1844,8 +2273,27 @@ function renderEvents() {
   if (overdue) banners.push(overdue + ' חוגים שעברו ללא דיווח');
   if (ZoharData.customOrdersReady && !ZoharData.customOrdersReady()) banners.push('הוראות קבע בסכום חופשי יישמרו אחרי עדכון המסד.');
   document.getElementById('eventBanners').innerHTML = banners.map(function (text) { return '<p class="banner">' + esc(text) + '</p>'; }).join('');
-  document.getElementById('eventCards').innerHTML = visible.map(function (item) {
+  var eventKpis = document.getElementById('eventKpis');
+  if (eventKpis) {
+    eventKpis.innerHTML = kpiCard('navy', visible.length, 'סך האירועים')
+      + kpiCard('gold', visible.filter(function (item) { return item.status === 'pending' || !item.status; }).length, 'טרם דווח')
+      + kpiCard('green', visible.filter(function (item) { return item.status === 'held'; }).length, 'התקיימו')
+      + kpiCard('red', visible.filter(function (item) { return item.status === 'pending' && item.eventAt && new Date(item.eventAt).getTime() < Date.now(); }).length, 'בלי דיווח');
+  }
+  var eventHtml = visible.map(function (item) {
     return '<button type="button" class="card-btn" data-open-event="' + esc(item.id) + '"><h3>' + esc(addressOf(item) || 'אירוע') + '</h3><p>' + esc(formatWhen(item.eventAt) || 'בלי מועד') + '</p><p>' + eventBadge(item.status) + '</p>' + eventOrderCard(item) + '</button>';
+  }).join('') || '<p class="empty">אין אירועים</p>';
+  var eventHost = document.getElementById('eventCards');
+  var eventDesk = document.getElementById('eventDesk');
+  if (!isDesktop()) {
+    if (eventDesk) eventDesk.innerHTML = '';
+    eventHost.innerHTML = eventHtml;
+    return;
+  }
+  eventHost.innerHTML = '';
+  if (!eventDesk) return;
+  eventDesk.innerHTML = visible.map(function (item) {
+    return '<article class="card event-desk-card"><h3>' + esc(addressOf(item) || 'אירוע') + '</h3><p>' + esc(formatWhen(item.eventAt) || 'בלי מועד') + '</p><p>' + eventBadge(item.status) + '</p>' + eventOrderCard(item) + miniActions(item.phone, 'data-open-event', item.id, addressQuery(item)) + '</article>';
   }).join('') || '<p class="empty">אין אירועים</p>';
 }
 
@@ -2428,7 +2876,7 @@ function renderSummary() {
   ];
   var html = '<div class="tiles">' + tiles.map(function (tile) { return '<div class="tile"><b>' + esc(tile[1]) + '</b><span>' + esc(tile[0]) + '</span></div>'; }).join('') + '</div>';
   var groups = [{ id: '', name: 'ללא שיוך' }].concat(rabbaniyot.map(function (row) { return { id: row.id, name: row.name }; }));
-  html += '<h3 class="section-title">לפי רבנית</h3><div class="table-wrap"><table><thead><tr><th>רבנית</th><th>לידים</th><th>הוצאה</th><th>עלות לליד</th><th>חוגים</th><th>עלות לחוג</th><th>הוראות קבע</th><th>מזומן</th></tr></thead><tbody>';
+  html += '<section class="desk-section"><h3 class="section-title">לפי רבנית</h3><div class="table-wrap"><table><thead><tr><th>רבנית</th><th>לידים</th><th>הוצאה</th><th>עלות לליד</th><th>חוגים</th><th>עלות לחוג</th><th>הוראות קבע</th><th>מזומן</th></tr></thead><tbody>';
   html += groups.map(function (group) {
     var groupLeads = leads.filter(function (lead) { return group.id ? lead.rabbanit === group.id : !lead.rabbanit; });
     var groupClasses = classesOf(group.id);
@@ -2438,19 +2886,19 @@ function renderSummary() {
     var groupCommit = sum(groupHeld, orderCommitment);
     if (!group.id && !groupLeads.length && !groupClasses.length) return '';
     return '<tr><td>' + esc(group.name) + '</td><td>' + groupLeads.length + '</td><td>' + esc(money(groupSpend)) + '</td><td>' + (groupLeads.length ? esc(money(groupSpend / groupLeads.length)) : '–') + '</td><td>' + groupClasses.length + '</td><td>' + (groupClasses.length ? esc(money(groupSpend / groupClasses.length)) : '–') + '</td><td>' + groupOrders + (groupCommit ? ' · ' + esc(money(groupCommit)) : '') + '</td><td>' + esc(money(sum(groupHeld, function (item) { return item.cash; }))) + '</td></tr>';
-  }).join('') + '</tbody></table></div>';
-  html += '<h3 class="section-title">לפי חוג בית</h3><div class="table-wrap"><table><thead><tr><th>תאריך</th><th>כתובת</th><th>רבנית</th><th>עלות</th><th>הוראות קבע</th><th>מזומן</th></tr></thead><tbody>';
+  }).join('') + '</tbody></table></div></section>';
+  html += '<section class="desk-section"><h3 class="section-title">לפי חוג בית</h3><div class="table-wrap"><table><thead><tr><th>תאריך</th><th>כתובת</th><th>רבנית</th><th>עלות</th><th>הוראות קבע</th><th>מזומן</th></tr></thead><tbody>';
   html += openClasses.concat(classes.filter(function (item) { return item.cancelledAt; })).map(function (item) {
     var ev = eventForClass(item.id);
     var pending = !ev || ev.status === 'pending' || ev.status === 'cancelled' || item.cancelledAt;
     return '<tr><td>' + esc(formatWhen(item.eventAt)) + '</td><td>' + esc(addressOf(item) || item.city) + '</td><td>' + esc(item.rabbanit ? (rabbanitName(item.rabbanit) || '') : 'ללא שיוך') + '</td><td>' + esc(money(ev ? ev.cost : 0)) + '</td><td>' + ordersTableCell(ev, pending) + '</td><td>' + (pending ? '–' : esc(money(ev.cash || 0))) + '</td></tr>';
-  }).join('') + '</tbody></table></div>';
-  html += '<h3 class="section-title">משפך המרה</h3><p class="hint" style="text-align:right;">האחוז הוא מהשלב הקודם</p><div class="table-wrap"><table><thead><tr><th>שלב</th><th>כמות</th><th>אחוז</th></tr></thead><tbody>';
+  }).join('') + '</tbody></table></div></section>';
+  html += '<div class="summary-split"><section class="desk-section"><h3 class="section-title">משפך המרה</h3><p class="hint" style="text-align:right;">האחוז הוא מהשלב הקודם</p><div class="table-wrap"><table><thead><tr><th>שלב</th><th>כמות</th><th>אחוז</th></tr></thead><tbody>';
   html += '<tr><td>לידים</td><td>' + leads.length + '</td><td>–</td></tr>';
   html += '<tr><td>חוג נקבע</td><td>' + openClasses.length + '</td><td>' + pct(openClasses.length, leads.length) + '</td></tr>';
   html += '<tr><td>חוג התקיים</td><td>' + held.length + '</td><td>' + pct(held.length, openClasses.length) + '</td></tr>';
   html += '<tr><td>חוג עם הוראות קבע</td><td>' + withOrders.length + '</td><td>' + pct(withOrders.length, held.length) + '</td></tr>';
-  html += '</tbody></table></div>';
+  html += '</tbody></table></div></section>';
   var sources = {};
   leads.forEach(function (lead) {
     var key = lead.source || 'ללא מקור';
@@ -2458,7 +2906,7 @@ function renderSummary() {
     sources[key].spend += Number(lead.cost) || 0;
     sources[key].ids[lead.id] = true;
   });
-  html += '<h3 class="section-title">עלות להוראת קבע לפי קמפיין</h3><div class="table-wrap"><table><thead><tr><th>מקור</th><th>הוצאה</th><th>הוראות קבע</th><th>עלות להוראה</th></tr></thead><tbody>';
+  html += '<section class="desk-section"><h3 class="section-title">עלות להוראת קבע לפי קמפיין</h3><div class="table-wrap"><table><thead><tr><th>מקור</th><th>הוצאה</th><th>הוראות קבע</th><th>עלות להוראה</th></tr></thead><tbody>';
   html += Object.keys(sources).map(function (key) {
     var orders = 0;
     held.forEach(function (ev) {
@@ -2466,7 +2914,7 @@ function renderSummary() {
       if (linked && sources[key].ids[linked.leadId]) orders += orderCount(ev);
     });
     return '<tr><td>' + esc(key) + '</td><td>' + esc(money(sources[key].spend)) + '</td><td>' + orders + '</td><td>' + (orders ? esc(money(sources[key].spend / orders)) : '–') + '</td></tr>';
-  }).join('') + '</tbody></table></div>';
+  }).join('') + '</tbody></table></div></section></div>';
   function monthStat(key) {
     var monthLeads = leads.filter(function (lead) { return monthKey(lead.arrivedAt || lead.createdAt) === key; });
     var monthClasses = classes.filter(function (item) { return !item.cancelledAt && monthKey(item.eventAt) === key; });
@@ -2492,10 +2940,10 @@ function renderSummary() {
     ['התחייבות הוראות קבע', nowStat.commit, prevStat.commit, true],
     ['מזומן', nowStat.cash, prevStat.cash, true]
   ];
-  html += '<h3 class="section-title">השוואה לחודש הקודם</h3><div class="table-wrap"><table><thead><tr><th></th><th>חודש זה</th><th>חודש קודם</th><th>שינוי %</th></tr></thead><tbody>';
+  html += '<section class="desk-section"><h3 class="section-title">השוואה לחודש הקודם</h3><div class="table-wrap"><table><thead><tr><th></th><th>חודש זה</th><th>חודש קודם</th><th>שינוי %</th></tr></thead><tbody>';
   html += compareRows.map(function (row) {
     return '<tr><td>' + esc(row[0]) + '</td><td>' + (row[3] ? esc(money(row[1])) : row[1]) + '</td><td>' + (row[3] ? esc(money(row[2])) : row[2]) + '</td><td>' + delta(row[1], row[2]) + '</td></tr>';
-  }).join('') + '</tbody></table></div>';
+  }).join('') + '</tbody></table></div></section>';
   document.getElementById('summaryBody').innerHTML = html;
 }
 function fundraiserSettingsCard() {
@@ -2568,7 +3016,7 @@ function renderGoals() {
   });
   var fundHtml = rank('דירוג מתרימים', Object.keys(fundMap).map(function (key) { return fundMap[key]; }), { cash: true });
   fundHtml += '<p class="hint" style="text-align:right;">ערב שבו הרבנית המארחת גם מרימה נספר לה בדירוג המתרימים, וגם בדירוג הרבניות כרגיל.</p>';
-  document.getElementById('goalsBody').innerHTML = rows + rank('דירוג רבניות', byRabbanit) + rank('דירוג פעילים', Object.keys(activistMap).map(function (key) { return activistMap[key]; })) + fundHtml + fundraiserSettingsCard();
+  document.getElementById('goalsBody').innerHTML = '<div class="goal-grid">' + rows + '</div><div class="rank-grid"><section class="desk-section">' + rank('דירוג רבניות', byRabbanit) + '</section><section class="desk-section">' + rank('דירוג פעילים', Object.keys(activistMap).map(function (key) { return activistMap[key]; })) + '</section><section class="desk-section">' + fundHtml + '</section></div><div class="goal-grid">' + fundraiserSettingsCard() + '</div>';
 }
 async function saveGoals() {
   var inputs = [].slice.call(document.querySelectorAll('[data-goal-classes]'));
@@ -2745,11 +3193,15 @@ function renderCalendar() {
   html += renderMonthStrip(month, people);
   html += renderCalFilters(all);
   html += '<div class="cal-modes"><button type="button" class="chip' + (calMode === 'month' ? ' active' : '') + '" data-cal-mode="month">לפי חודש</button><button type="button" class="chip' + (calMode === 'rabbanit' ? ' active' : '') + '" data-cal-mode="rabbanit">לפי רבנית</button></div>';
-  if (calMode === 'rabbanit') html += renderCalendarByRabbanit(people, month);
+  if (calMode === 'rabbanit') html += '<div class="cal-people">' + renderCalendarByRabbanit(people, month) + '</div>';
   else {
+    var detail = renderDayDetail(calDay, people);
+    html += '<div class="cal-split"><div class="cal-main">';
     html += renderCalendarMonth(people, month);
     html += renderCalLegend();
-    html += renderDayDetail(calDay, people);
+    html += '</div><aside class="cal-side">';
+    html += detail || '<article class="day-card cal-placeholder"><h3>בחרו יום</h3><p class="empty">הפרטים של היום נשארים כאן, ליד היומן.</p></article>';
+    html += '</aside></div>';
   }
   host.innerHTML = html;
   var activePill = host.querySelector('.month-pill.active');
@@ -2818,7 +3270,7 @@ function renderMe() {
   var html = '<div class="tiles"><div class="tile"><b>' + myLeads.length + '</b><span>לידים</span></div><div class="tile"><b>' + myClasses.length + '</b><span>חוגים</span></div><div class="tile"><b>' + myHeld.length + '</b><span>חוגים שהתקיימו</span></div><div class="tile"><b>' + sum(myHeld, orderCount) + '</b><span>הוראות קבע</span></div></div>';
   var days = weekKeys();
   html += '<div class="actions"><button type="button" class="btn btn-outline" id="weekPrev">שבוע קודם</button><button type="button" class="btn btn-outline" id="weekNext">שבוע הבא</button></div>';
-  html += '<h3 class="section-title">יומן שבועי</h3>';
+  html += '<h3 class="section-title">יומן שבועי</h3><div class="me-week">';
   html += days.map(function (key, index) {
     var items = myClasses.filter(function (item) { var parts = ZoharData.jerusalemParts(item.eventAt); return parts && parts.key === key; });
     var heb = typeof ZoharHebrew !== 'undefined' ? ZoharHebrew.fromKey(key) : null;
@@ -2826,11 +3278,11 @@ function renderMe() {
     var head = '<h3 class="group-title">' + DAY_NAMES[index] + ' ' + esc(key.split('-').reverse().join('.')) + '</h3>';
     if (heb) head += '<p class="hebrew-hint">' + esc(ZoharHebrew.fullLine(heb)) + '</p>';
     if (hols.length) head += '<div class="holy-pills">' + hols.map(function (item) { return '<span class="holy-pill">' + esc(item.detail) + '</span>'; }).join('') + '</div>';
-    return head + (items.map(function (item) {
+    return '<section class="desk-section">' + head + (items.map(function (item) {
       var parts = ZoharData.jerusalemParts(item.eventAt);
       return '<p>' + esc((parts && parts.time) || '') + ' · ' + esc(addressOf(item) || item.city || '') + '</p>';
-    }).join('') || '<p class="empty">אין חוג</p>');
-  }).join('');
+    }).join('') || '<p class="empty">אין חוג</p>') + '</section>';
+  }).join('') + '</div>';
   var mineFree = dateAvailability.filter(function (row) { return row.rabbanitId === mine; }).map(function (row) { return shortDate(row.onDate); });
   html += '<h3 class="section-title">ימים פנויים</h3><p class="hint" style="text-align:right;">המנהל מסמן את הימים הפנויים.</p><p>' + (mineFree.length ? esc(mineFree.join(', ')) : 'אין ימים מסומנים') + '</p>';
   var goal = goalFor(mine, monthKey(new Date()));
@@ -2995,6 +3447,7 @@ async function saveUserForm(e) {
       currentUser.role = val('newRole');
       document.body.dataset.role = currentUser.role;
       document.getElementById('userInfo').textContent = 'שלום ' + currentUser.name + ' (' + roleLabel(currentUser.role) + ')';
+      syncDeskUser(currentUser);
     }
     await reloadData(); closeModal('userModal'); renderMore();
   } catch (err) { alert(err.message || 'השמירה נכשלה'); }
@@ -3068,10 +3521,24 @@ document.getElementById('leadChips').addEventListener('click', function (e) {
   document.getElementById(id).addEventListener('change', renderLeads);
 });
 document.getElementById('addLead').addEventListener('click', function () { openLeadModal(); });
+document.getElementById('deskAddLead').addEventListener('click', function () { openLeadModal(); });
+document.getElementById('deskAddEvent').addEventListener('click', function () { openEventModal(); });
+document.getElementById('deskTheme').addEventListener('click', toggleDeskTheme);
 document.getElementById('myLeadsBtn').addEventListener('click', function () { if (!isAdmin()) return; document.getElementById('filterCloser').value = 'mine'; renderLeads(); });
 document.getElementById('groupCloserBtn').addEventListener('click', function () { groupLeads = !groupLeads; renderLeads(); });
 document.getElementById('autoAssignBtn').addEventListener('click', autoAssign);
 document.getElementById('leadCards').addEventListener('click', function (e) {
+  var open = e.target.closest('[data-open-lead]');
+  if (open) openLeadModal(open.getAttribute('data-open-lead'));
+});
+document.getElementById('leadTableWrap').addEventListener('click', function (e) {
+  var pageBtn = e.target.closest('[data-lead-page]');
+  if (pageBtn) {
+    if (pageBtn.disabled) return;
+    leadPage = Number(pageBtn.getAttribute('data-lead-page'));
+    renderLeads();
+    return;
+  }
   var open = e.target.closest('[data-open-lead]');
   if (open) openLeadModal(open.getAttribute('data-open-lead'));
 });
@@ -3145,6 +3612,17 @@ document.getElementById('closingCards').addEventListener('click', function (e) {
   var open = e.target.closest('[data-open-closing]');
   if (open) openClosingModal(open.getAttribute('data-open-closing'));
 });
+document.getElementById('closingTableWrap').addEventListener('click', function (e) {
+  var pageBtn = e.target.closest('[data-closing-page]');
+  if (pageBtn) {
+    if (pageBtn.disabled) return;
+    closingPage = Number(pageBtn.getAttribute('data-closing-page'));
+    renderClosings();
+    return;
+  }
+  var open = e.target.closest('[data-open-closing]');
+  if (open) openClosingModal(open.getAttribute('data-open-closing'));
+});
 document.getElementById('closingForm').addEventListener('submit', saveClosingForm);
 document.getElementById('closingCancel').addEventListener('click', function () { closeModal('closingModal'); });
 document.getElementById('closingLead').addEventListener('change', function () {
@@ -3192,6 +3670,10 @@ document.getElementById('postponeCancel').addEventListener('click', function () 
 document.getElementById('addEvent').addEventListener('click', function () { openEventModal(); });
 document.getElementById('routeBtn').addEventListener('click', openRoute);
 document.getElementById('eventCards').addEventListener('click', function (e) {
+  var open = e.target.closest('[data-open-event]');
+  if (open) openEventModal(open.getAttribute('data-open-event'));
+});
+document.getElementById('eventDesk').addEventListener('click', function (e) {
   var open = e.target.closest('[data-open-event]');
   if (open) openEventModal(open.getAttribute('data-open-event'));
 });
@@ -3357,6 +3839,11 @@ ZoharData.onChange(function () {
 applyTheme();
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
   if ((localStorage.getItem(THEME_KEY) || 'system') === 'system') applyTheme('system');
+});
+window.matchMedia('(min-width: 1024px)').addEventListener('change', function () {
+  if (!currentUser) return;
+  var active = document.querySelector('#sideNav button.active[data-tab]');
+  showTab(active ? active.getAttribute('data-tab') : defaultTab());
 });
 var appReady = ZoharData.init().then(function () { return resumeSession(); }).catch(function (err) {
   initError = err;
