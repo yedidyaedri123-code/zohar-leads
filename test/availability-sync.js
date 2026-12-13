@@ -106,7 +106,7 @@ var skippedBusy = Z.nearestOpenDates(dates, classes, events, ayla, { from: '2026
 check('a booked marked day is not offered', skippedBusy.join(',') === '2026-12-17');
 
 var html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-['היום', 'data-cal-month', 'closingSlotStatus', 'postponeSlotStatus', 'eventSlotStatus', 'guardSlot', 'שמירה חסומה', 'כל הרבניות', 'סגירת חוג בתאריך זה'].forEach(function (needle) {
+['היום', 'data-cal-month', 'closingSlotStatus', 'postponeSlotStatus', 'eventSlotStatus', 'guardSlot', 'שמירה חסומה', 'כל הרבניות', 'סגירת חוג בתאריך זה', 'id="bootScreen"', 'טוען...', 'id="loginScreen" class="login-screen hidden"'].forEach(function (needle) {
   check('page contains ' + needle, html.indexOf(needle) >= 0);
 });
 

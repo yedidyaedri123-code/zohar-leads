@@ -143,6 +143,35 @@ a { color: var(--ink); font-weight: 700; text-decoration: underline; text-decora
 .login-hero { text-align: center; }
 .login-hero img { width: 104px; height: 104px; object-fit: cover; border-radius: 50%; border: 4px solid var(--gold); background: var(--field); }
 .login-hero h1 { color: #FFFFFF; margin: 0.7rem 0 0.2rem; font-size: 2.15rem; text-align: center; }
+.boot-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 0, rgba(224, 176, 40, .35), transparent 46%),
+    var(--field);
+  padding: calc(1.2rem + env(safe-area-inset-top)) 1rem calc(1.2rem + env(safe-area-inset-bottom));
+}
+.boot-card {
+  width: min(92vw, 360px);
+  text-align: center;
+  background: var(--parchment);
+  color: var(--ink);
+  border: 3px solid var(--gold);
+  border-radius: 28px;
+  padding: 1.7rem 1.35rem 1.45rem;
+}
+.boot-card img { width: 104px; height: 104px; object-fit: cover; border-radius: 50%; border: 4px solid var(--gold); background: var(--field); }
+.boot-card h1 { font-family: 'Frank Ruhl Libre', serif; color: var(--field); margin: 0.7rem 0 0.15rem; font-size: 2.05rem; }
+.boot-card p { margin: 0.15rem 0 0; color: var(--muted); font-weight: 700; }
+.boot-spinner {
+  width: 34px; height: 34px; margin: 0.95rem auto 0; border-radius: 50%;
+  border: 3px solid rgba(224, 176, 40, .35); border-top-color: var(--gold);
+  animation: boot-spin 0.9s linear infinite;
+}
+@keyframes boot-spin { to { transform: rotate(360deg); } }
 .login-box {
   background: var(--paper);
   color: var(--ink);
@@ -416,12 +445,22 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
 </style>
 </head>
 <body>
-<div id="loginScreen" class="login-screen">
+<div id="bootScreen" class="boot-screen" role="status" aria-live="polite" aria-busy="true">
+  <div class="boot-card">
+    <img src="icons/icon-192.png" alt="">
+    <h1>זוהר הרשב״י</h1>
+    <p>טוען...</p>
+    <div class="boot-spinner" aria-hidden="true"></div>
+  </div>
+</div>
+
+<div id="loginScreen" class="login-screen hidden">
   <div class="login-hero">
     <img src="icons/icon-192.png" alt="">
     <h1>זוהר הרשב״י</h1>
   </div>
   <div class="login-box">
+    <p id="loginBootNote" class="lock-error hidden"></p>
     <form id="loginForm">
       <div class="form-group"><label for="loginUser">שם משתמש</label><input id="loginUser" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="השם שלכם"></div>
       <div class="form-group"><label for="loginPass">סיסמה</label><div class="password-field"><input id="loginPass" type="password" autocomplete="current-password" placeholder="סיסמה"><button type="button" class="eye" data-toggle-password="loginPass" aria-label="הצג סיסמה" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
@@ -959,15 +998,42 @@ function chosenTheme() {
   return picked ? picked.value : (localStorage.getItem(THEME_KEY) || 'system');
 }
 
+function hideBoot() {
+  var boot = document.getElementById('bootScreen');
+  if (!boot) return;
+  boot.classList.add('hidden');
+  boot.setAttribute('aria-busy', 'false');
+}
+function showLogin(message) {
+  hideBoot();
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('lockScreen').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+  var note = document.getElementById('loginBootNote');
+  if (!note) return;
+  if (message) {
+    note.textContent = message;
+    note.classList.remove('hidden');
+  } else {
+    note.textContent = '';
+    note.classList.add('hidden');
+  }
+}
 async function enterApp(user) {
-  currentUser = user;
   lockedUser = null;
   hiddenAt = 0;
-  await reloadData();
+  currentUser = user;
+  try {
+    await reloadData();
+  } catch (err) {
+    currentUser = null;
+    throw err;
+  }
   document.body.dataset.role = user.role;
   document.getElementById('userInfo').textContent = 'שלום ' + user.name + ' (' + roleLabel(user.role) + ')';
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('lockScreen').classList.add('hidden');
+  hideBoot();
   document.getElementById('app').classList.remove('hidden');
   await refreshBioUi();
   showTab(defaultTab());
@@ -987,6 +1053,7 @@ function showLock(user, opts) {
   lockedUser = user;
   currentUser = null;
   document.querySelectorAll('.modal.active').forEach(function (el) { el.classList.remove('active'); });
+  hideBoot();
   document.getElementById('app').classList.add('hidden');
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('lockUser').textContent = 'שלום ' + (user.name || user.username || '');
@@ -1019,8 +1086,7 @@ async function unlockWithBiometric(fromUser) {
 async function unlockWithPassword() {
   lockedUser = null;
   await ZoharData.logout();
-  document.getElementById('lockScreen').classList.add('hidden');
-  document.getElementById('loginScreen').classList.remove('hidden');
+  showLogin();
   document.getElementById('loginPass').value = '';
 }
 async function enableBiometric() {
@@ -1050,10 +1116,8 @@ async function maybeOfferBiometric(user) {
 }
 async function resumeSession() {
   var existing = ZoharData.session();
-  if (!existing) return;
+  if (!existing) { showLogin(); return; }
   if (ZoharBiometric.enabled(existing.id)) {
-    document.getElementById('loginScreen').classList.add('hidden');
-    document.getElementById('app').classList.add('hidden');
     bioSupported = await ZoharBiometric.available();
     if (bioSupported) { showLock(existing); return; }
   }
@@ -2279,9 +2343,7 @@ async function doLogout() {
   leads = []; classes = []; events = []; users = []; rabbaniyot = []; availability = []; dateAvailability = []; goals = []; serverDupes = null;
   document.body.dataset.role = '';
   closeModal('settingsModal');
-  document.getElementById('app').classList.add('hidden');
-  document.getElementById('lockScreen').classList.add('hidden');
-  document.getElementById('loginScreen').classList.remove('hidden');
+  showLogin();
   document.getElementById('loginPass').value = '';
 }
 
@@ -2542,7 +2604,15 @@ applyTheme();
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
   if ((localStorage.getItem(THEME_KEY) || 'system') === 'system') applyTheme('system');
 });
-var appReady = ZoharData.init().then(function () { return resumeSession(); }).catch(function (err) { initError = err; });
+var appReady = ZoharData.init().then(function () { return resumeSession(); }).catch(function (err) {
+  initError = err;
+  showLogin((err && err.message) || 'לא הצלחנו לטעון את החשבון. נסו שוב.');
+});
+setTimeout(function () {
+  var boot = document.getElementById('bootScreen');
+  if (!boot || boot.classList.contains('hidden')) return;
+  showLogin('הטעינה נמשכת יותר מדי. בדקו את החיבור ונסו שוב.');
+}, 20000);
 (function setupInstall() {
   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
