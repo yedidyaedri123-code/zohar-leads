@@ -28,6 +28,7 @@
   var listeners = [];
   var refreshTimer = null;
   var schemaReady = true;
+  var fundraiserCols = { events: true, rabbaniyot: true };
   var customOrdersReady = true;
 
   function enqueue(task) {
@@ -369,6 +370,7 @@
       rabbanit: row.rabbanit_ref || '',
       rabbanitName: joinedName(row),
       fundraiser: row.fundraiser || '',
+      fundraiserRabbanitRef: row.fundraiser_rabbanit_ref || '',
       standingOrders: num(row.standing_orders, 0),
       customStandingOrders: parseCustomOrders(row.custom_standing_orders),
       cash: num(row.cash, 0),
@@ -534,11 +536,38 @@
   async function listRabbaniyot() {
     await init();
     requireUser();
-    var res = await client.from('rabbaniyot').select('id,name,active,profile_id,created_at').order('name');
+    var res = await client.from('rabbaniyot').select('id,name,active,profile_id,created_at,can_fundraise').order('name');
+    if (res.error && missingColumn(res.error) && /can_fundraise/.test(res.error.message || '')) {
+      fundraiserCols.rabbaniyot = false;
+      res = await client.from('rabbaniyot').select('id,name,active,profile_id,created_at').order('name');
+    } else if (!res.error) {
+      fundraiserCols.rabbaniyot = true;
+    }
     if (res.error) throw translate(res.error);
     return (res.data || []).map(function (row) {
-      return { id: row.id, name: row.name || '', active: row.active !== false, profileId: row.profile_id || '', createdAt: row.created_at || '' };
+      return {
+        id: row.id,
+        name: row.name || '',
+        active: row.active !== false,
+        profileId: row.profile_id || '',
+        createdAt: row.created_at || '',
+        canFundraise: row.can_fundraise === true
+      };
     });
+  }
+
+  function rabbaniyaWriteBody(name, active, canFundraise) {
+    var body = { name: name, active: active };
+    if (fundraiserCols.rabbaniyot) body.can_fundraise = !!canFundraise;
+    return body;
+  }
+
+  function dropCanFundraise(error, body) {
+    if (!body || body.can_fundraise === undefined || !error) return false;
+    if (!missingColumn(error) || !/can_fundraise/.test(String(error.message || ''))) return false;
+    fundraiserCols.rabbaniyot = false;
+    delete body.can_fundraise;
+    return true;
   }
 
   function saveRabbaniya(input) {
@@ -548,19 +577,46 @@
       var name = String(input && input.name || '').trim();
       if (!name) throw new Error('מלאו את שם הרבנית');
       var active = !(input && input.active === false);
+      var wantFund = !!(input && input.canFundraise);
+      if (wantFund && !fundraiserCols.rabbaniyot) throw new Error(SCHEMA_HINT);
+      var body = rabbaniyaWriteBody(name, active, wantFund);
       if (input && input.create) {
-        var inserted = await client.from('rabbaniyot').insert({ name: name, active: active }).select('id').single();
+        var inserted = await client.from('rabbaniyot').insert(body).select('id').single();
+        if (dropCanFundraise(inserted.error, body)) {
+          inserted = await client.from('rabbaniyot').insert(body).select('id').single();
+          if (!inserted.error && wantFund) throw new Error(SCHEMA_HINT);
+        }
         if (inserted.error) {
           if (inserted.error.code === '23505' || /duplicate|unique/i.test(inserted.error.message || '')) throw new Error('שם הרבנית כבר קיים');
           throw translate(inserted.error);
         }
         return;
       }
-      var updated = await client.from('rabbaniyot').update({ name: name, active: active }).eq('id', input.id).select('id');
+      var updated = await client.from('rabbaniyot').update(body).eq('id', input.id).select('id');
+      if (dropCanFundraise(updated.error, body)) {
+        updated = await client.from('rabbaniyot').update(body).eq('id', input.id).select('id');
+        if (!updated.error && wantFund) throw new Error(SCHEMA_HINT);
+      }
       if (updated.error) {
         if (updated.error.code === '23505' || /duplicate|unique/i.test(updated.error.message || '')) throw new Error('שם הרבנית כבר קיים');
         throw translate(updated.error);
       }
+      if (!updated.data || !updated.data.length) throw new Error('הרבנית לא נמצאה');
+    });
+  }
+
+  function setRabbanitFundraiser(id, canFundraise) {
+    return enqueue(async function () {
+      await init();
+      await requireAdmin();
+      if (!UUID.test(String(id || ''))) throw new Error('הרבנית לא נמצאה');
+      if (!fundraiserCols.rabbaniyot) throw new Error(SCHEMA_HINT);
+      var updated = await client.from('rabbaniyot').update({ can_fundraise: !!canFundraise }).eq('id', id).select('id');
+      if (updated.error && missingColumn(updated.error) && /can_fundraise/.test(updated.error.message || '')) {
+        fundraiserCols.rabbaniyot = false;
+        throw new Error(SCHEMA_HINT);
+      }
+      if (updated.error) throw translate(updated.error);
       if (!updated.data || !updated.data.length) throw new Error('הרבנית לא נמצאה');
     });
   }
@@ -837,6 +893,23 @@
     });
   }
 
+  function columnBlocked(error, name) {
+    var message = String(error && (error.message || error.details || error.hint || '') || '');
+    if (message.indexOf(name) < 0) return false;
+    return /does not exist|schema cache|could not find|permission denied/i.test(message);
+  }
+
+  function eventColumns(opts) {
+    var cols = ['id', 'home_class_id', 'phone', 'city', 'street', 'house_number', 'event_at', 'rabbanit_ref'];
+    if (opts.manual) cols.push('rabbanit_ref_manual');
+    cols.push('fundraiser');
+    if (opts.fundRef) cols.push('fundraiser_rabbanit_ref');
+    cols.push('standing_orders');
+    if (opts.custom) cols.push('custom_standing_orders');
+    cols.push('cash', 'status', 'activist_id', 'rabbaniyot(name)');
+    return cols.join(',');
+  }
+
   async function listEvents() {
     await init();
     requireUser();
@@ -849,18 +922,23 @@
         return [];
       }
     }
-    var columns = 'id,home_class_id,phone,city,street,house_number,event_at,rabbanit_ref,rabbanit_ref_manual,fundraiser,standing_orders,custom_standing_orders,cash,status,activist_id,rabbaniyot(name)';
-    var res = await client.from('events').select(columns).order('event_at', { ascending: false });
-    if (res.error && customColumnProblem(res.error)) {
-      customOrdersReady = false;
-      res = await client.from('events').select('id,home_class_id,phone,city,street,house_number,event_at,rabbanit_ref,rabbanit_ref_manual,fundraiser,standing_orders,cash,status,activist_id,rabbaniyot(name)').order('event_at', { ascending: false });
-    } else if (!res.error) {
-      customOrdersReady = true;
-    }
-    if (res.error && /rabbanit_ref_manual/.test(res.error.message || '')) {
-      res = await client.from('events').select('id,home_class_id,phone,city,street,house_number,event_at,rabbanit_ref,fundraiser,standing_orders,cash,status,activist_id,rabbaniyot(name)').order('event_at', { ascending: false });
+    var opts = { manual: true, fundRef: true, custom: true };
+    var res = null;
+    var guard = 0;
+    while (guard < 6) {
+      guard += 1;
+      res = await client.from('events').select(eventColumns(opts)).order('event_at', { ascending: false });
+      if (!res.error) break;
+      if (!missingColumn(res.error) && !customColumnProblem(res.error) && !columnBlocked(res.error, 'fundraiser_rabbanit_ref')) break;
+      var dropped = false;
+      if (opts.fundRef && columnBlocked(res.error, 'fundraiser_rabbanit_ref')) { opts.fundRef = false; dropped = true; }
+      if (opts.custom && (customColumnProblem(res.error) || columnBlocked(res.error, 'custom_standing_orders'))) { opts.custom = false; dropped = true; }
+      if (opts.manual && columnBlocked(res.error, 'rabbanit_ref_manual')) { opts.manual = false; dropped = true; }
+      if (!dropped) break;
     }
     if (res.error) throw translate(res.error);
+    fundraiserCols.events = !!opts.fundRef;
+    customOrdersReady = !!opts.custom;
     var rows = res.data || [];
     if (profile.role === 'activist') {
       rows = rows.filter(function (row) { return row.activist_id === profile.id; });
@@ -895,6 +973,10 @@
       cash: cash,
       status: status
     };
+    if (fundraiserCols.events) {
+      var fundRef = String(input.fundraiserRabbanitRef || '').trim();
+      body.fundraiser_rabbanit_ref = UUID.test(fundRef) ? fundRef : null;
+    }
     if (!input.report) {
       body.rabbanit_ref = UUID.test(ref) ? ref : null;
       body.custom_standing_orders = parseCustomOrders(input.customStandingOrders);
@@ -907,23 +989,40 @@
   async function writeEvents(body, id) {
     var sentCustom = Object.prototype.hasOwnProperty.call(body, 'custom_standing_orders');
     var hasRows = sentCustom && body.custom_standing_orders.length > 0;
-    function exec(includeCustom) {
+    var sentFund = Object.prototype.hasOwnProperty.call(body, 'fundraiser_rabbanit_ref');
+    var includeCustom = true;
+    var includeFund = true;
+    function exec() {
       var next = {};
       Object.keys(body).forEach(function (key) {
         if (!includeCustom && key === 'custom_standing_orders') return;
+        if (!includeFund && key === 'fundraiser_rabbanit_ref') return;
         next[key] = body[key];
       });
       if (id) return client.from('events').update(next).eq('id', id).select('id');
       return client.from('events').insert(next).select('id').single();
     }
-    var res = await exec(true);
-    if (res.error && customColumnProblem(res.error)) {
-      customOrdersReady = false;
-      if (hasRows) throw new Error(SCHEMA_HINT);
-      res = await exec(false);
-    } else if (!res.error && sentCustom) {
-      customOrdersReady = true;
+    var res = await exec();
+    var guard = 0;
+    while (res.error && guard < 3) {
+      guard += 1;
+      var dropped = false;
+      if (includeCustom && customColumnProblem(res.error)) {
+        customOrdersReady = false;
+        if (hasRows) throw new Error(SCHEMA_HINT);
+        includeCustom = false;
+        dropped = true;
+      }
+      if (includeFund && columnBlocked(res.error, 'fundraiser_rabbanit_ref')) {
+        fundraiserCols.events = false;
+        includeFund = false;
+        dropped = true;
+      }
+      if (!dropped) break;
+      res = await exec();
     }
+    if (!res.error && sentCustom && includeCustom) customOrdersReady = true;
+    if (!res.error && sentFund && includeFund) fundraiserCols.events = true;
     return res;
   }
 
@@ -1217,6 +1316,7 @@
     logout: logout,
     session: currentSession,
     schemaReady: function () { return schemaReady; },
+    fundraiserReady: function () { return { events: fundraiserCols.events, rabbaniyot: fundraiserCols.rabbaniyot }; },
     customOrdersReady: function () { return customOrdersReady; },
     parseCustomOrders: parseCustomOrders,
     standingOrderCount: standingOrderCount,
@@ -1224,6 +1324,7 @@
     onChange: function (fn) { if (typeof fn === 'function') listeners.push(fn); },
     listRabbaniyot: listRabbaniyot,
     saveRabbaniya: saveRabbaniya,
+    setRabbanitFundraiser: setRabbanitFundraiser,
     deleteRabbaniya: deleteRabbaniya,
     listUsers: listUsers,
     saveUser: saveUser,

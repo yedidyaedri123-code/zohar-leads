@@ -184,7 +184,7 @@ a { color: var(--ink); font-weight: 700; text-decoration: underline; text-decora
 .form-group { margin-bottom: 0.95rem; }
 .form-group label { display: block; margin-bottom: 0.25rem; font-weight: 700; color: var(--ink); font-size: 1rem; }
 .form-group input, .form-group select, .form-group textarea,
-.toolbar input, .toolbar select {
+.toolbar input, .toolbar select, .fund-combo input {
   width: 100%;
   min-height: 48px;
   padding: 0.65rem 0.2rem;
@@ -205,6 +205,93 @@ a { color: var(--ink); font-weight: 700; text-decoration: underline; text-decora
   display: flex; align-items: center; justify-content: center;
 }
 .form-group input[type="checkbox"] { width: 1.4rem; height: 1.4rem; min-height: 0; border: none; }
+.fund-box {
+  border: 2px solid var(--gold-line);
+  border-radius: 14px;
+  padding: 0.75rem 0.8rem 0.85rem;
+  margin-bottom: 0.95rem;
+  background: var(--paper);
+}
+.fund-heading { margin: 0; font-family: 'Frank Ruhl Libre', serif; font-size: 1.25rem; font-weight: 700; }
+.fund-ask { margin: 0.1rem 0 0.65rem; color: var(--muted); font-size: 0.98rem; }
+.fund-option {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 0.7rem;
+  border: 2px solid var(--line); border-radius: 12px; padding: 0.7rem 0.85rem; margin: 0 0 0.5rem;
+  cursor: pointer; background: var(--paper); min-height: 48px;
+}
+.fund-option.selected {
+  border-color: var(--field);
+  background: color-mix(in srgb, var(--field) 9%, var(--paper));
+  box-shadow: inset 0 0 0 1px var(--field);
+}
+.fund-option input[type="radio"] {
+  width: 1.3rem; height: 1.3rem; min-height: 0; margin: 0.2rem 0 0; padding: 0;
+  accent-color: var(--field); flex: 0 0 auto; border: none;
+}
+.fund-copy { display: block; min-width: 0; }
+.fund-copy strong { display: block; font-size: 1.05rem; }
+.fund-copy small { display: block; color: var(--muted); font-weight: 600; margin-top: 0.15rem; }
+.fund-other { margin-top: 0.15rem; }
+.fund-combo { position: relative; }
+.fund-combo input { padding-left: 2.8rem; }
+.fund-chevron {
+  position: absolute; left: 0; top: 0; width: 48px; height: 48px; border: none;
+  background: transparent; color: var(--gold-line); font-size: 1.25rem; cursor: pointer;
+}
+.fund-menu {
+  border: 2px solid var(--gold-line); border-radius: 12px; max-height: 240px; overflow: auto;
+  background: var(--paper); margin-top: 0.35rem;
+}
+.fund-group {
+  background: color-mix(in srgb, var(--gold) 24%, var(--paper));
+  color: var(--brown); font-weight: 700; padding: 0.45rem 0.75rem; font-size: 0.95rem;
+}
+.fund-item {
+  display: flex; align-items: center; justify-content: flex-start; gap: 0.55rem;
+  width: 100%; text-align: right; background: transparent; border: none;
+  border-bottom: 1px solid var(--line); min-height: 48px; padding: 0.35rem 0.75rem;
+  font: inherit; font-weight: 600; color: var(--ink); cursor: pointer;
+}
+.fund-item:hover, .fund-item:focus, .fund-item[aria-selected="true"] {
+  background: color-mix(in srgb, var(--gold) 14%, var(--paper));
+}
+.fund-empty { padding: 0.65rem 0.75rem; color: var(--muted); }
+.fund-note {
+  background: var(--ok-bg); color: var(--ok-fg); border-radius: 10px;
+  padding: 0.55rem 0.75rem; margin: 0.7rem 0 0; font-size: 0.95rem; text-align: right;
+}
+.badge.rebbetzin {
+  display: inline-block; background: var(--gold); color: #12245F; border-radius: 999px;
+  font-size: 0.78rem; font-weight: 700; padding: 0.05rem 0.55rem; line-height: 1.45;
+}
+.fund-person { display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem; }
+.fund-person > span:first-child { white-space: nowrap; }
+tr.fund-rebbetzin td { background: color-mix(in srgb, var(--gold) 24%, var(--paper)); }
+.fund-card .fund-switch {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.8rem;
+  min-height: 52px; border-bottom: 1px solid var(--line); cursor: pointer;
+}
+.fund-card .fund-switch:last-child { border-bottom: none; }
+.pill { display: inline-flex; align-items: center; gap: 0.45rem; position: relative; }
+.pill-text { font-weight: 700; color: var(--muted); }
+.pill:has(input:checked) .pill-text { color: var(--field); }
+.pill input {
+  position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none;
+}
+.pill .track {
+  width: 52px; height: 30px; border-radius: 999px; background: #C5C5C5; position: relative; flex: 0 0 auto;
+}
+.pill .track::after {
+  content: ""; position: absolute; top: 3px; inset-inline-start: 3px;
+  width: 24px; height: 24px; border-radius: 50%; background: #fff;
+  transition: inset-inline-start .15s ease;
+}
+.pill input:checked + .track { background: var(--field); }
+.pill input:checked + .track::after { inset-inline-start: calc(100% - 27px); }
+.pill input:focus-visible + .track { outline: 3px solid var(--spark); outline-offset: 3px; }
+.pill input:disabled + .track { opacity: 0.55; }
+.legend ul { margin: 0.35rem 0 0; padding: 0 1.15rem 0 0; }
+.legend li { margin: 0.3rem 0; }
 input:disabled, select:disabled, textarea:disabled { color: var(--muted); opacity: 1; }
 .btn {
   background: var(--btn);
@@ -693,7 +780,7 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
       <div id="cityBars"></div>
       <h3 class="section-title">רשימת רבניות</h3>
       <div class="page-head"><button type="button" class="btn" id="addRabbaniya">+ רבנית</button></div>
-      <div class="table-wrap"><table><thead><tr><th>שם</th><th>סטטוס</th><th>קישור</th><th></th></tr></thead><tbody id="rabbaniyotList"></tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>שם</th><th>סטטוס</th><th>מתרימה</th><th>קישור</th><th></th></tr></thead><tbody id="rabbaniyotList"></tbody></table></div>
       <h3 class="section-title">משתמשים</h3>
       <div class="page-head"><button type="button" class="btn" id="addUser">+ משתמש</button></div>
       <div class="table-wrap"><table><thead><tr><th>משתמש</th><th>שם</th><th>תפקיד</th><th>רבנית</th><th>סטטוס</th><th></th></tr></thead><tbody id="usersList"></tbody></table></div>
@@ -819,7 +906,27 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
     </div>
     <div class="form-group"><label for="eventRabbanit">רבנית מארחת</label><select id="eventRabbanit"></select><div id="eventSlotStatus"></div></div>
     <div class="form-group"><label for="eventStatus">סטטוס</label><select id="eventStatus"><option value="pending">טרם דווח</option><option value="held">התקיים</option><option value="did_not_happen">לא התקיים</option><option value="cancelled">בוטל</option></select></div>
-    <div class="form-group"><label for="eventFundraiser">מתרים</label><input id="eventFundraiser"></div>
+    <div class="fund-box" id="eventFundBox">
+      <p class="fund-heading">מתרים</p>
+      <p class="fund-ask">מי מתרים בערב הזה?</p>
+      <label class="fund-option" id="eventFundHostOption">
+        <span class="fund-copy"><strong>הרבנית שמקיימת את הערב</strong><small id="eventFundHostLine"></small></span>
+        <input type="radio" name="eventFundMode" value="host" checked>
+      </label>
+      <label class="fund-option" id="eventFundOtherOption">
+        <span class="fund-copy"><strong>מתרים אחר</strong></span>
+        <input type="radio" name="eventFundMode" value="other">
+      </label>
+      <div class="fund-other hidden" id="eventFundOther">
+        <div class="fund-combo">
+          <input id="eventFundraiser" placeholder="בחרו או הקלידו שם מתרים" autocomplete="off" aria-autocomplete="list" aria-controls="eventFundMenu">
+          <button type="button" class="fund-chevron" id="eventFundToggle" aria-label="פתיחת רשימת מתרימים" aria-expanded="false" aria-controls="eventFundMenu">▾</button>
+        </div>
+        <div class="fund-menu hidden" id="eventFundMenu" role="listbox"></div>
+      </div>
+      <p class="fund-note">אם מסמנים את «הרבנית שמקיימת את הערב», השם מתעדכן אוטומטית לפי «רבנית מארחת».</p>
+      <input type="hidden" id="eventFundRef">
+    </div>
     <div class="form-group"><label for="eventCash">מזומן (₪)</label><input id="eventCash" type="number" min="0" value="0"></div>
     <div class="form-group admin-only"><label for="eventActivist">פעיל</label><select id="eventActivist"></select></div>
     <section class="order-box" id="eventOrdersBox">
@@ -872,7 +979,27 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
     <div class="form-group"><label for="reportOrders">כמה הוראות קבע</label><input id="reportOrders" type="number" min="0" value="0"></div>
     <p id="reportCustomNote" class="hint hidden"></p>
     <div class="form-group"><label for="reportCash">סכום מזומן</label><input id="reportCash" type="number" min="0" value="0"></div>
-    <div class="form-group"><label for="reportFundraiser">שם המתרים</label><input id="reportFundraiser"></div>
+    <div class="fund-box" id="reportFundBox">
+      <p class="fund-heading">מתרים</p>
+      <p class="fund-ask">מי מתרים בערב הזה?</p>
+      <label class="fund-option" id="reportFundHostOption">
+        <span class="fund-copy"><strong>הרבנית שמקיימת את הערב</strong><small id="reportFundHostLine"></small></span>
+        <input type="radio" name="reportFundMode" value="host" checked>
+      </label>
+      <label class="fund-option" id="reportFundOtherOption">
+        <span class="fund-copy"><strong>מתרים אחר</strong></span>
+        <input type="radio" name="reportFundMode" value="other">
+      </label>
+      <div class="fund-other hidden" id="reportFundOther">
+        <div class="fund-combo">
+          <input id="reportFundraiser" placeholder="בחרו או הקלידו שם מתרים" autocomplete="off" aria-autocomplete="list" aria-controls="reportFundMenu">
+          <button type="button" class="fund-chevron" id="reportFundToggle" aria-label="פתיחת רשימת מתרימים" aria-expanded="false" aria-controls="reportFundMenu">▾</button>
+        </div>
+        <div class="fund-menu hidden" id="reportFundMenu" role="listbox"></div>
+      </div>
+      <p class="fund-note">אם מסמנים את «הרבנית שמקיימת את הערב», השם מתעדכן אוטומטית לפי «רבנית מארחת».</p>
+      <input type="hidden" id="reportFundRef">
+    </div>
     <div class="form-group admin-only"><label for="reportActivist">פעיל</label><select id="reportActivist"></select></div>
     <div class="actions"><button type="button" class="btn btn-outline" id="reportCancel">ביטול</button><button class="btn" type="submit">שמירה</button></div>
   </form>
@@ -884,6 +1011,7 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
     <input type="hidden" id="rabbaniyaId">
     <div class="form-group"><label for="rabbaniyaName">שם</label><input id="rabbaniyaName" required></div>
     <div class="form-group"><label><input type="checkbox" id="rabbaniyaActive" checked> פעילה</label></div>
+    <div class="form-group"><label><input type="checkbox" id="rabbaniyaFundraise"> מתרימה</label><p class="hint" style="text-align:right;">רבנית מתרימה מופיעה ב«מתרים אחר» גם בערב של רבנית אחרת. «הרבנית שמקיימת את הערב» עובדת לכל מארחת, גם בלי הסימון.</p></div>
     <div class="actions"><button type="button" class="btn btn-outline" id="rabbaniyaCancel">ביטול</button><button class="btn" type="submit">שמירה</button></div>
   </form>
 </div></div>
@@ -1035,6 +1163,202 @@ function rabbanitName(id) {
   if (row) return row.name + (row.active === false ? ' (לא פעילה)' : '');
   var found = leads.concat(classes).concat(events).find(function (item) { return item.rabbanit === id && item.rabbanitName; });
   return found ? found.rabbanitName : '';
+}
+function normalizeFundName(value) {
+  return String(value || '').replace(/\s+/g, ' ').trim().replace(/^הרבנית\s+/, '').trim();
+}
+function rabbanitFundName(row) {
+  var name = String(row && row.name || '').replace(/\s*\(לא פעילה\)\s*$/, '').trim();
+  if (!name) return '';
+  if (/^הרבנית(\s|$)/.test(name)) return name;
+  return 'הרבנית ' + name;
+}
+function rabbanitByFundName(value) {
+  var key = normalizeFundName(value);
+  if (!key) return null;
+  var found = rabbaniyot.filter(function (row) {
+    return normalizeFundName(row.name) === key;
+  });
+  return found.length === 1 ? found[0] : null;
+}
+function hostIdFor(prefix) {
+  if (prefix === 'report') {
+    var item = events.find(function (row) { return row.id === val('reportId'); });
+    return item && item.rabbanit ? item.rabbanit : '';
+  }
+  return val('eventRabbanit');
+}
+function fundMode(prefix) {
+  var picked = document.querySelector('input[name="' + prefix + 'FundMode"]:checked');
+  return picked && picked.value === 'other' ? 'other' : 'host';
+}
+function fundraiserChoices(hostId, currentRef) {
+  var rebbetzins = rabbaniyot.filter(function (row) {
+    if (!row.id || row.id === hostId) return false;
+    if (row.id === currentRef) return true;
+    return row.canFundraise === true && row.active !== false;
+  });
+  rebbetzins.sort(function (a, b) { return rabbanitFundName(a).localeCompare(rabbanitFundName(b), 'he'); });
+  var seen = {};
+  rebbetzins.forEach(function (row) { seen[normalizeFundName(rabbanitFundName(row))] = true; });
+  var names = [];
+  events.forEach(function (item) {
+    var name = String(item.fundraiser || '').trim();
+    if (!name || item.fundraiserRabbanitRef) return;
+    var key = normalizeFundName(name);
+    if (!key || seen[key] || rabbanitByFundName(name)) return;
+    seen[key] = true;
+    names.push(name);
+  });
+  names.sort(function (a, b) { return a.localeCompare(b, 'he'); });
+  return { rebbetzins: rebbetzins, names: names };
+}
+function fundraiserExportName(ev) {
+  if (!ev) return '';
+  if (ev.fundraiserRabbanitRef) {
+    var row = rabbaniyot.find(function (item) { return item.id === ev.fundraiserRabbanitRef; });
+    if (row) return rabbanitFundName(row);
+  }
+  return ev.fundraiser || '';
+}
+function fundraiserKey(item) {
+  if (!item) return '';
+  if (item.fundraiserRabbanitRef) return 'r:' + item.fundraiserRabbanitRef;
+  var name = String(item.fundraiser || '').trim();
+  if (!name) return '';
+  var match = rabbanitByFundName(name);
+  if (match) return 'r:' + match.id;
+  return 't:' + name;
+}
+function fundraiserLabel(item, key) {
+  if (String(key || '').indexOf('r:') === 0) {
+    var row = rabbaniyot.find(function (person) { return person.id === key.slice(2); });
+    if (row) return rabbanitFundName(row);
+  }
+  return String(item && item.fundraiser || '').trim();
+}
+function setFundMenu(prefix, open, filterText) {
+  var menu = document.getElementById(prefix + 'FundMenu');
+  var btn = document.getElementById(prefix + 'FundToggle');
+  if (!menu) return;
+  if (open) renderFundMenu(prefix, filterText);
+  menu.classList.toggle('hidden', !open);
+  if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function renderFundMenu(prefix, filterText) {
+  var menu = document.getElementById(prefix + 'FundMenu');
+  if (!menu) return;
+  var typed = filterText == null ? val(prefix + 'Fundraiser').trim() : String(filterText).trim();
+  var query = normalizeFundName(typed);
+  var currentText = val(prefix + 'Fundraiser').trim();
+  var currentRef = val(prefix + 'FundRef');
+  var choices = fundraiserChoices(hostIdFor(prefix), currentRef);
+  var rebbetzins = choices.rebbetzins.filter(function (row) {
+    if (!query) return true;
+    return normalizeFundName(rabbanitFundName(row)).indexOf(query) >= 0 || row.name.indexOf(typed) >= 0;
+  });
+  var names = choices.names.filter(function (name) {
+    if (!query) return true;
+    return normalizeFundName(name).indexOf(query) >= 0 || name.indexOf(typed) >= 0;
+  });
+  var html = '';
+  var ready = ZoharData.fundraiserReady ? ZoharData.fundraiserReady() : { rabbaniyot: true };
+  if (ready.rabbaniyot === false) {
+    html += '<div class="fund-empty">רשימת «רבניות מתרימות» תופיע אחרי עדכון המסד. אפשר להקליד שם בינתיים.</div>';
+  }
+  if (rebbetzins.length) {
+    html += '<div class="fund-group">רבניות מתרימות</div>';
+    rebbetzins.forEach(function (row) {
+      var label = rabbanitFundName(row);
+      var selected = currentRef === row.id ? ' aria-selected="true"' : '';
+      html += '<button type="button" class="fund-item" role="option"' + selected + ' data-fund-pick="' + esc(prefix) + '" data-fund-ref="' + esc(row.id) + '" data-fund-label="' + esc(label) + '"><span>' + esc(label) + '</span><span class="badge rebbetzin">רבנית</span></button>';
+    });
+  }
+  if (names.length) {
+    html += '<div class="fund-group">מתרימים</div>';
+    names.forEach(function (name) {
+      var selected = !currentRef && currentText === name ? ' aria-selected="true"' : '';
+      html += '<button type="button" class="fund-item" role="option"' + selected + ' data-fund-pick="' + esc(prefix) + '" data-fund-ref="" data-fund-label="' + esc(name) + '"><span>' + esc(name) + '</span></button>';
+    });
+  }
+  if (!rebbetzins.length && !names.length) {
+    html += '<div class="fund-empty">אין התאמה ברשימה. השם שהקלדתם יישמר כמו שהוא.</div>';
+  }
+  menu.innerHTML = html;
+}
+function paintFundraiser(prefix) {
+  var mode = fundMode(prefix);
+  var hostOption = document.getElementById(prefix + 'FundHostOption');
+  var otherOption = document.getElementById(prefix + 'FundOtherOption');
+  var other = document.getElementById(prefix + 'FundOther');
+  var line = document.getElementById(prefix + 'FundHostLine');
+  if (hostOption) hostOption.classList.toggle('selected', mode === 'host');
+  if (otherOption) otherOption.classList.toggle('selected', mode === 'other');
+  if (other) other.classList.toggle('hidden', mode !== 'other');
+  if (line) {
+    var host = rabbaniyot.find(function (row) { return row.id === hostIdFor(prefix); });
+    line.textContent = host ? (rabbanitFundName(host) + ' · לפי «רבנית מארחת»') : 'בחרו רבנית מארחת';
+  }
+  if (mode !== 'other') setFundMenu(prefix, false);
+}
+function mountFundraiser(prefix, item) {
+  var hostId = prefix === 'event' ? val('eventRabbanit') : (item && item.rabbanit || '');
+  var ref = item && item.fundraiserRabbanitRef || '';
+  var text = item && String(item.fundraiser || '').trim() || '';
+  var mode = 'host';
+  if (item && (text || ref)) {
+    if (ref) mode = ref === hostId ? 'host' : 'other';
+    else {
+      var matched = rabbanitByFundName(text);
+      if (matched && matched.id === hostId) mode = 'host';
+      else {
+        mode = 'other';
+        if (matched) ref = matched.id;
+      }
+    }
+  }
+  var radio = document.querySelector('input[name="' + prefix + 'FundMode"][value="' + mode + '"]');
+  if (radio) radio.checked = true;
+  var shown = '';
+  if (mode === 'other') {
+    var linked = ref ? rabbaniyot.find(function (row) { return row.id === ref; }) : null;
+    shown = linked ? rabbanitFundName(linked) : text;
+  }
+  setVal(prefix + 'Fundraiser', shown);
+  setVal(prefix + 'FundRef', mode === 'other' ? ref : '');
+  paintFundraiser(prefix);
+  setFundMenu(prefix, false);
+}
+function readFundraiser(prefix) {
+  if (fundMode(prefix) === 'host') {
+    var host = rabbaniyot.find(function (row) { return row.id === hostIdFor(prefix); });
+    return { fundraiser: host ? rabbanitFundName(host) : '', fundraiserRabbanitRef: host ? host.id : '' };
+  }
+  var text = val(prefix + 'Fundraiser').trim();
+  var ref = val(prefix + 'FundRef');
+  var linked = ref ? rabbaniyot.find(function (row) { return row.id === ref; }) : null;
+  if (!linked || normalizeFundName(rabbanitFundName(linked)) !== normalizeFundName(text)) {
+    linked = rabbanitByFundName(text);
+    ref = linked ? linked.id : '';
+  }
+  return { fundraiser: text, fundraiserRabbanitRef: ref };
+}
+function onFundTyping(prefix) {
+  var field = document.getElementById(prefix + 'Fundraiser');
+  if (!field || field.disabled) return;
+  var text = val(prefix + 'Fundraiser').trim();
+  var ref = val(prefix + 'FundRef');
+  var linked = ref ? rabbaniyot.find(function (row) { return row.id === ref; }) : null;
+  if (linked && normalizeFundName(rabbanitFundName(linked)) !== normalizeFundName(text)) setVal(prefix + 'FundRef', '');
+  setFundMenu(prefix, true, text);
+}
+function pickFundraiser(prefix, ref, label) {
+  setVal(prefix + 'Fundraiser', label || '');
+  setVal(prefix + 'FundRef', ref || '');
+  var other = document.querySelector('input[name="' + prefix + 'FundMode"][value="other"]');
+  if (other) other.checked = true;
+  paintFundraiser(prefix);
+  setFundMenu(prefix, false);
 }
 function personName(id) {
   if (!id) return '';
@@ -1935,7 +2259,7 @@ function openEventModal(id) {
   setVal('eventAt', item ? toLocalInput(item.eventAt) : '');
   fillRabbanitSelect(document.getElementById('eventRabbanit'), item ? item.rabbanit : '', 'ללא רבנית');
   setVal('eventStatus', item ? item.status : 'pending');
-  setVal('eventFundraiser', item ? item.fundraiser : '');
+  mountFundraiser('event', item);
   eventCustomOrders = customOrdersOf(item);
   setVal('eventOrders', item ? item.standingOrders : 0);
   setVal('orderMonthly', '');
@@ -1971,7 +2295,7 @@ function openEventModal(id) {
   var orderHint = document.getElementById('orderSchemaHint');
   if (orderHint) orderHint.classList.toggle('hidden', readOnly || !ZoharData.customOrdersReady || ZoharData.customOrdersReady());
   renderEventOrderList(readOnly);
-  document.querySelectorAll('#eventForm input, #eventForm select, #eventForm textarea').forEach(function (el) { el.disabled = readOnly; });
+  document.querySelectorAll('#eventForm input, #eventForm select, #eventForm textarea, #eventForm .fund-chevron').forEach(function (el) { el.disabled = readOnly; });
   openModal('eventModal');
   placeEventSlot();
   paintSlot('event');
@@ -1981,11 +2305,13 @@ async function saveEventForm(e) {
   if (!guardSlot('event')) return;
   if (!takeOrderDraft()) return;
   try {
+    var fund = readFundraiser('event');
     await ZoharData.saveEvent({
       id: val('eventId') || undefined, homeClassId: val('eventHomeClass'),
       city: val('eventCity'), street: val('eventStreet'), houseNumber: val('eventHouse'),
       phone: val('eventPhone'), eventAt: val('eventAt'), rabbanit: val('eventRabbanit'),
-      fundraiser: val('eventFundraiser'), standingOrders: val('eventOrders'), cash: val('eventCash'),
+      fundraiser: fund.fundraiser, fundraiserRabbanitRef: fund.fundraiserRabbanitRef,
+      standingOrders: val('eventOrders'), cash: val('eventCash'),
       status: val('eventStatus'), activistId: val('eventActivist'),
       cost: val('eventCost'), eventCost: val('eventEventCost'), oneTime: val('eventOneTime'),
       monthlyAmount: val('eventMonthly'),
@@ -2002,7 +2328,7 @@ function openReport() {
   setVal('reportHappened', item.status === 'did_not_happen' ? 'no' : 'yes');
   setVal('reportOrders', item.standingOrders || 0);
   setVal('reportCash', item.cash || 0);
-  setVal('reportFundraiser', item.fundraiser || '');
+  mountFundraiser('report', item);
   setVal('reportActivist', item.activistId || (isActivist() ? currentUser.id : ''));
   document.getElementById('reportTitle').textContent = item.status === 'pending' ? 'דיווח על החוג' : 'עריכת דיווח';
   syncReportFields();
@@ -2029,13 +2355,15 @@ function syncReportFields() {
 async function saveReport(e) {
   e.preventDefault();
   var happened = val('reportHappened') !== 'no';
+  var fund = readFundraiser('report');
   try {
     await ZoharData.saveEvent({
       id: val('reportId'), report: true, homeClassId: 'linked',
       status: happened ? 'held' : 'did_not_happen',
       standingOrders: happened ? val('reportOrders') : 0,
       cash: happened ? val('reportCash') : 0,
-      fundraiser: val('reportFundraiser'),
+      fundraiser: fund.fundraiser,
+      fundraiserRabbanitRef: fund.fundraiserRabbanitRef,
       activistId: isAdmin() ? val('reportActivist') : ''
     });
     await reloadData(); closeModal('reportModal'); closeModal('eventModal'); renderSchedule();
@@ -2170,6 +2498,27 @@ function renderSummary() {
   }).join('') + '</tbody></table></div>';
   document.getElementById('summaryBody').innerHTML = html;
 }
+function fundraiserSettingsCard() {
+  var ready = ZoharData.fundraiserReady ? ZoharData.fundraiserReady() : { rabbaniyot: true };
+  var people = activeRabbaniyot();
+  var html = '<article class="card fund-card"><h3>רבניות מתרימות</h3>';
+  html += '<p>רבנית שמסומנת «מתרימה» מופיעה ב«מתרים אחר», גם בערב של רבנית אחרת. בחירה ב«הרבנית שמקיימת את הערב» עובדת לכל מארחת, גם בלי הסימון.</p>';
+  if (ready.rabbaniyot === false) html += '<p class="banner">סימון המתרימות יישמר אחרי עדכון המסד.</p>';
+  if (!people.length) html += '<p class="empty">אין רבניות פעילות</p>';
+  people.forEach(function (row) {
+    var on = row.canFundraise === true;
+    html += '<label class="fund-switch"><span>' + esc(row.name) + '</span><span class="pill"><span class="pill-text">' + (on ? 'מתרימה' : 'לא מתרימה') + '</span><input type="checkbox" data-fund-toggle="' + esc(row.id) + '"' + (on ? ' checked' : '') + (ready.rabbaniyot === false ? ' disabled' : '') + '><span class="track" aria-hidden="true"></span></span></label>';
+  });
+  html += '</article>';
+  html += '<article class="card legend"><h3>מה משתנה</h3><ul>';
+  html += '<li>בשדה «מתרים» בטופס האירוע וב«דיווח על החוג» נוספה האפשרות «הרבנית שמקיימת את הערב».</li>';
+  html += '<li>השם נלקח אוטומטית מרבנית המארחת, ומתעדכן אם משנים אותה.</li>';
+  html += '<li>אפשר גם לבחור רבנית מתרימה אחרת, שם שכבר נשמר, או להקליד שם חופשי.</li>';
+  html += '<li>בדירוג המתרימים רבנית מסומנת בתג «רבנית», לצד עמודת המזומן.</li>';
+  html += '<li>שמות מתרימים שכבר נשמרו נשארים כמו שהם.</li>';
+  html += '</ul></article>';
+  return html;
+}
 function goalFor(id, month) {
   return goals.find(function (goal) { return goal.rabbanitId === id && String(goal.month).slice(0, 7) === month; }) || { classesTarget: 10, ordersTarget: 40 };
 }
@@ -2184,10 +2533,17 @@ function renderGoals() {
     var orderPct = goal.ordersTarget ? Math.min(100, Math.round(orders / goal.ordersTarget * 100)) : 0;
     return '<article class="card"><h3>' + esc(row.name) + '</h3><p>חוגים ' + count + ' / ' + esc(goal.classesTarget) + '</p><div class="bar"><i style="width:' + classPct + '%"></i></div><p>הוראות קבע ' + orders + ' / ' + esc(goal.ordersTarget) + '</p><div class="bar"><i style="width:' + orderPct + '%"></i></div><div class="form-group"><label>יעד חוגים</label><input data-goal-classes="' + esc(row.id) + '" data-month="' + esc(monthDate) + '" type="number" min="0" value="' + esc(goal.classesTarget) + '"></div><div class="form-group"><label>יעד הוראות קבע</label><input data-goal-orders="' + esc(row.id) + '" type="number" min="0" value="' + esc(goal.ordersTarget) + '"></div></article>';
   }).join('');
-  function rank(title, pairs) {
-    var html = '<h3 class="section-title">' + esc(title) + '</h3><div class="table-wrap"><table><thead><tr><th>שם</th><th>חוגים שהתקיימו</th><th>הוראות קבע</th></tr></thead><tbody>';
-    html += pairs.sort(function (a, b) { return b.classes - a.classes || b.orders - a.orders; }).map(function (row) {
-      return '<tr><td>' + esc(row.name) + '</td><td>' + row.classes + '</td><td>' + row.orders + '</td></tr>';
+  function rank(title, pairs, opts) {
+    opts = opts || {};
+    var head = '<th>שם</th><th>חוגים שהתקיימו</th><th>הוראות קבע</th>' + (opts.cash ? '<th>מזומן</th>' : '');
+    var html = '<h3 class="section-title">' + esc(title) + '</h3><div class="table-wrap"><table><thead><tr>' + head + '</tr></thead><tbody>';
+    html += pairs.sort(function (a, b) {
+      return b.classes - a.classes || b.orders - a.orders || (b.cash || 0) - (a.cash || 0);
+    }).map(function (row) {
+      var person = '<span class="fund-person"><span>' + esc(row.name) + '</span>' + (row.rebbetzin ? '<span class="badge rebbetzin">רבנית</span>' : '') + '</span>';
+      var cells = '<td>' + person + '</td><td>' + row.classes + '</td><td>' + row.orders + '</td>';
+      if (opts.cash) cells += '<td>' + esc(money(row.cash || 0)) + '</td>';
+      return '<tr' + (row.rebbetzin ? ' class="fund-rebbetzin"' : '') + '>' + cells + '</tr>';
     }).join('') + '</tbody></table></div>';
     return html;
   }
@@ -2203,13 +2559,16 @@ function renderGoals() {
     if (!activistMap[activist]) activistMap[activist] = { name: activist, classes: 0, orders: 0 };
     activistMap[activist].classes += 1;
     activistMap[activist].orders += orderCount(item);
-    var fund = item.fundraiser || '';
-    if (!fund) return;
-    if (!fundMap[fund]) fundMap[fund] = { name: fund, classes: 0, orders: 0 };
-    fundMap[fund].classes += 1;
-    fundMap[fund].orders += orderCount(item);
+    var key = fundraiserKey(item);
+    if (!key) return;
+    if (!fundMap[key]) fundMap[key] = { name: fundraiserLabel(item, key), classes: 0, orders: 0, cash: 0, rebbetzin: key.indexOf('r:') === 0 };
+    fundMap[key].classes += 1;
+    fundMap[key].orders += orderCount(item);
+    fundMap[key].cash += Number(item.cash) || 0;
   });
-  document.getElementById('goalsBody').innerHTML = rows + rank('דירוג רבניות', byRabbanit) + rank('דירוג פעילים', Object.keys(activistMap).map(function (key) { return activistMap[key]; })) + rank('דירוג מתרימים', Object.keys(fundMap).map(function (key) { return fundMap[key]; }));
+  var fundHtml = rank('דירוג מתרימים', Object.keys(fundMap).map(function (key) { return fundMap[key]; }), { cash: true });
+  fundHtml += '<p class="hint" style="text-align:right;">ערב שבו הרבנית המארחת גם מרימה נספר לה בדירוג המתרימים, וגם בדירוג הרבניות כרגיל.</p>';
+  document.getElementById('goalsBody').innerHTML = rows + rank('דירוג רבניות', byRabbanit) + rank('דירוג פעילים', Object.keys(activistMap).map(function (key) { return activistMap[key]; })) + fundHtml + fundraiserSettingsCard();
 }
 async function saveGoals() {
   var inputs = [].slice.call(document.querySelectorAll('[data-goal-classes]'));
@@ -2527,7 +2886,7 @@ function exportClasses() {
       addressOf(item), item.phone, item.city, item.street, item.houseNumber,
       item.rabbanit ? rabbanitName(item.rabbanit) : '',
       ev ? (personName(ev.activistId) || '') : '',
-      ev ? ev.fundraiser : '',
+      ev ? fundraiserExportName(ev) : '',
       item.cancelledAt ? 'בוטל' : (ev ? eventStatusLabel(ev.status) : ''),
       ev ? orderCount(ev) : '',
       ev ? ev.cash : '',
@@ -2540,8 +2899,9 @@ function exportClasses() {
 }
 function renderRabbaniyot() {
   document.getElementById('rabbaniyotList').innerHTML = rabbaniyot.map(function (row) {
-    return '<tr><td>' + esc(row.name) + '</td><td>' + (row.active === false ? 'מושבת' : 'פעילה') + '</td><td>' + (row.profileId ? 'משויכת' : 'לא') + '</td><td><button type="button" class="btn" data-edit-rabbaniya="' + esc(row.id) + '">עריכה</button> <button type="button" class="btn btn-bad" data-del-rabbaniya="' + esc(row.id) + '">מחק</button></td></tr>';
-  }).join('') || '<tr><td colspan="4">אין רבניות</td></tr>';
+    var fund = row.canFundraise ? '<span class="badge rebbetzin">מתרימה</span>' : 'לא';
+    return '<tr><td>' + esc(row.name) + '</td><td>' + (row.active === false ? 'מושבת' : 'פעילה') + '</td><td>' + fund + '</td><td>' + (row.profileId ? 'משויכת' : 'לא') + '</td><td><button type="button" class="btn" data-edit-rabbaniya="' + esc(row.id) + '">עריכה</button> <button type="button" class="btn btn-bad" data-del-rabbaniya="' + esc(row.id) + '">מחק</button></td></tr>';
+  }).join('') || '<tr><td colspan="5">אין רבניות</td></tr>';
 }
 function renderUsers() {
   document.getElementById('usersList').innerHTML = users.map(function (user) {
@@ -2568,6 +2928,7 @@ function openRabbaniyaModal(id) {
   setVal('rabbaniyaId', row ? row.id : '');
   setVal('rabbaniyaName', row ? row.name : '');
   document.getElementById('rabbaniyaActive').checked = row ? row.active !== false : true;
+  document.getElementById('rabbaniyaFundraise').checked = !!(row && row.canFundraise);
   document.getElementById('rabbaniyaModalTitle').textContent = row ? 'עריכת רבנית' : 'רבנית חדשה';
   openModal('rabbaniyaModal');
 }
@@ -2575,7 +2936,12 @@ async function saveRabbaniyaForm(e) {
   e.preventDefault();
   var id = val('rabbaniyaId');
   try {
-    await ZoharData.saveRabbaniya({ id: id || undefined, name: val('rabbaniyaName'), active: document.getElementById('rabbaniyaActive').checked, create: !id });
+    await ZoharData.saveRabbaniya({
+      id: id || undefined, name: val('rabbaniyaName'),
+      active: document.getElementById('rabbaniyaActive').checked,
+      canFundraise: document.getElementById('rabbaniyaFundraise').checked,
+      create: !id
+    });
     await reloadData(); closeModal('rabbaniyaModal'); renderMore();
   } catch (err) { alert(err.message || 'השמירה נכשלה'); }
 }
@@ -2855,6 +3221,57 @@ document.getElementById('eventDelete').addEventListener('click', function () {
 document.getElementById('reportHappened').addEventListener('change', syncReportFields);
 document.getElementById('reportForm').addEventListener('submit', saveReport);
 document.getElementById('reportCancel').addEventListener('click', function () { closeModal('reportModal'); });
+document.getElementById('eventRabbanit').addEventListener('change', function () { paintFundraiser('event'); });
+['event', 'report'].forEach(function (prefix) {
+  document.querySelectorAll('input[name="' + prefix + 'FundMode"]').forEach(function (input) {
+    input.addEventListener('change', function () {
+      if (input.value === 'host') setVal(prefix + 'FundRef', '');
+      paintFundraiser(prefix);
+      if (input.value === 'other') {
+        var field = document.getElementById(prefix + 'Fundraiser');
+        if (field && !field.disabled) field.focus();
+      }
+    });
+  });
+  document.getElementById(prefix + 'Fundraiser').addEventListener('input', function () { onFundTyping(prefix); });
+  document.getElementById(prefix + 'Fundraiser').addEventListener('focus', function () {
+    if (fundMode(prefix) === 'other' && !this.disabled) setFundMenu(prefix, true, '');
+  });
+  document.getElementById(prefix + 'FundToggle').addEventListener('click', function () {
+    var field = document.getElementById(prefix + 'Fundraiser');
+    if (field && field.disabled) return;
+    var menu = document.getElementById(prefix + 'FundMenu');
+    var open = !menu || menu.classList.contains('hidden');
+    setFundMenu(prefix, open, '');
+  });
+});
+document.addEventListener('click', function (e) {
+  var pick = e.target.closest('[data-fund-pick]');
+  if (pick) {
+    pickFundraiser(pick.getAttribute('data-fund-pick'), pick.getAttribute('data-fund-ref') || '', pick.getAttribute('data-fund-label') || '');
+    return;
+  }
+  ['event', 'report'].forEach(function (prefix) {
+    var box = document.getElementById(prefix + 'FundBox');
+    if (box && !box.contains(e.target)) setFundMenu(prefix, false);
+  });
+});
+document.getElementById('goalsBody').addEventListener('change', function (e) {
+  var toggle = e.target.closest('[data-fund-toggle]');
+  if (!toggle || toggle.disabled) return;
+  var id = toggle.getAttribute('data-fund-toggle');
+  var on = toggle.checked;
+  var text = toggle.parentNode.querySelector('.pill-text');
+  if (text) text.textContent = on ? 'מתרימה' : 'לא מתרימה';
+  ZoharData.setRabbanitFundraiser(id, on).then(function () {
+    var row = rabbaniyot.find(function (item) { return item.id === id; });
+    if (row) row.canFundraise = on;
+  }).catch(function (err) {
+    toggle.checked = !on;
+    if (text) text.textContent = toggle.checked ? 'מתרימה' : 'לא מתרימה';
+    alert(err.message || 'השמירה נכשלה');
+  });
+});
 document.getElementById('addRabbaniya').addEventListener('click', function () { openRabbaniyaModal(); });
 document.getElementById('rabbaniyaForm').addEventListener('submit', saveRabbaniyaForm);
 document.getElementById('rabbaniyaCancel').addEventListener('click', function () { closeModal('rabbaniyaModal'); });
