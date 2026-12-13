@@ -1,8 +1,12 @@
 -- Rebbetzin as fundraiser.
 -- Apply on the live project before merging the app change.
+-- Builds on 20261213100000_event_custom_standing_orders.sql.
 -- Safe to re-run: new columns use IF NOT EXISTS, and the backfill only fills empty links.
 -- The app keeps saving events.fundraiser (display name) so CSV export and older
 -- rows keep working even if this migration has not been applied yet.
+--
+-- events and rabbaniyot privileges are granted per column, so the new columns
+-- need their own grants or PostgREST will reject reads and writes.
 
 alter table public.rabbaniyot
   add column if not exists can_fundraise boolean not null default false;
@@ -23,14 +27,26 @@ create index if not exists events_fundraiser_rabbanit_ref_idx
   on public.events (fundraiser_rabbanit_ref)
   where fundraiser_rabbanit_ref is not null;
 
--- Activists and rabbaniyot may update a report. The previous guard rejected any
--- column outside an allow-list, so fundraiser_rabbanit_ref has to be on that list
--- or «דיווח על החוג» cannot store the link.
+grant select (fundraiser_rabbanit_ref), insert (fundraiser_rabbanit_ref), update (fundraiser_rabbanit_ref)
+  on public.events to authenticated;
+
+grant select (fundraiser_rabbanit_ref), insert (fundraiser_rabbanit_ref), update (fundraiser_rabbanit_ref), references (fundraiser_rabbanit_ref)
+  on public.events to service_role;
+
+grant select (can_fundraise), insert (can_fundraise), update (can_fundraise)
+  on public.rabbaniyot to authenticated;
+
+grant select (can_fundraise), insert (can_fundraise), update (can_fundraise), references (can_fundraise)
+  on public.rabbaniyot to service_role;
+
+-- Activists and rabbaniyot may update a report. The allow-list already includes
+-- custom_standing_orders. fundraiser_rabbanit_ref joins it; dropping
+-- custom_standing_orders would block free-amount standing orders.
 create or replace function private.events_guard()
 returns trigger
 language plpgsql
-set search_path to ''
-as $function$
+set search_path = ''
+as $events_guard$
 declare
   v_uid uuid := (select auth.uid());
   v_role text;
@@ -63,14 +79,14 @@ begin
       if new.rabbanit_ref is distinct from old.rabbanit_ref then
         new.rabbanit_ref_manual := true;
       end if;
-      if (to_jsonb(new) - array['fundraiser','fundraiser_rabbanit_ref','standing_orders','cash','status','rabbanit_ref','rabbanit_ref_manual','updated_at'])
+      if (to_jsonb(new) - array['fundraiser','fundraiser_rabbanit_ref','standing_orders','custom_standing_orders','cash','status','rabbanit_ref','rabbanit_ref_manual','updated_at'])
          is distinct from
-         (to_jsonb(old) - array['fundraiser','fundraiser_rabbanit_ref','standing_orders','cash','status','rabbanit_ref','rabbanit_ref_manual','updated_at']) then
-        raise exception 'may only update fundraiser, standing_orders, cash, status and rabbanit_ref' using errcode = '42501';
+         (to_jsonb(old) - array['fundraiser','fundraiser_rabbanit_ref','standing_orders','custom_standing_orders','cash','status','rabbanit_ref','rabbanit_ref_manual','updated_at']) then
+        raise exception 'may only update fundraiser, fundraiser_rabbanit_ref, standing_orders, custom_standing_orders, cash, status and rabbanit_ref' using errcode = '42501';
       end if;
       if new.rabbanit_ref_manual is distinct from old.rabbanit_ref_manual
          and new.rabbanit_ref is not distinct from old.rabbanit_ref then
-        raise exception 'may only update fundraiser, standing_orders, cash, status and rabbanit_ref' using errcode = '42501';
+        raise exception 'may only update fundraiser, fundraiser_rabbanit_ref, standing_orders, custom_standing_orders, cash, status and rabbanit_ref' using errcode = '42501';
       end if;
     elsif v_role = 'admin' then
       if new.rabbanit_ref is distinct from old.rabbanit_ref then
@@ -102,7 +118,7 @@ begin
 
   return new;
 end;
-$function$;
+$events_guard$;
 
 -- Link an existing plain-text fundraiser when the name is exactly one rabbanit,
 -- preferring the hosting rabbanit when several names normalize the same way.
@@ -139,3 +155,5 @@ update public.events e
 
 alter table public.events enable trigger events_guard_biu;
 alter table public.events enable trigger events_audit_aiud;
+
+notify pgrst, 'reload schema';

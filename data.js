@@ -29,6 +29,7 @@
   var refreshTimer = null;
   var schemaReady = true;
   var fundraiserCols = { events: true, rabbaniyot: true };
+  var customOrdersReady = true;
 
   function enqueue(task) {
     var run = chain.then(function () { return task(); });
@@ -55,6 +56,7 @@
     var message = String(error && (error.message || error.details || '') || '');
     var status = error && (error.status || error.code);
     if (missingColumn(error)) return new Error(SCHEMA_HINT);
+    if (/events_custom_standing_orders/i.test(message)) return new Error('הוראת הקבע בסכום חופשי אינה תקינה');
     if (status === 401 || status === 403 || status === '42501' || /row-level security|permission denied/i.test(message)) {
       return new Error('אין הרשאה לבצע את הפעולה');
     }
@@ -216,6 +218,40 @@
     return Number.isFinite(parsed) ? parsed : 0;
   }
 
+  function parseCustomOrders(value) {
+    var list = value;
+    if (typeof list === 'string') {
+      try { list = JSON.parse(list); } catch (err) { return []; }
+    }
+    if (!Array.isArray(list)) return [];
+    var out = [];
+    list.forEach(function (item) {
+      if (!item || typeof item !== 'object') return;
+      var monthly = num(item.monthly, 0);
+      var months = Math.round(num(item.months, 0));
+      if (monthly <= 0 || months < 1) return;
+      out.push({ monthly: monthly, months: months });
+    });
+    return out;
+  }
+
+  function standingOrderCount(item) {
+    item = item || {};
+    return Math.max(0, Math.round(num(item.standingOrders, 0))) + parseCustomOrders(item.customStandingOrders).length;
+  }
+
+  function standingOrderCommitment(item) {
+    return parseCustomOrders(item && item.customStandingOrders).reduce(function (total, row) {
+      return total + row.monthly * row.months;
+    }, 0);
+  }
+
+  function customColumnProblem(error) {
+    var message = String(error && (error.message || error.details || error.hint || '') || '');
+    if (!/custom_standing_orders/i.test(message)) return false;
+    return /does not exist|schema cache|could not find|permission denied/i.test(message);
+  }
+
   function dateOrNull(value) {
     var text = String(value || '').trim();
     return /^\d{4}-\d{2}-\d{2}/.test(text) ? text.slice(0, 10) : null;
@@ -336,6 +372,7 @@
       fundraiser: row.fundraiser || '',
       fundraiserRabbanitRef: row.fundraiser_rabbanit_ref || '',
       standingOrders: num(row.standing_orders, 0),
+      customStandingOrders: parseCustomOrders(row.custom_standing_orders),
       cash: num(row.cash, 0),
       status: known[row.status] ? row.status : 'held',
       activistId: row.activist_id || '',
@@ -856,35 +893,52 @@
     });
   }
 
+  function columnBlocked(error, name) {
+    var message = String(error && (error.message || error.details || error.hint || '') || '');
+    if (message.indexOf(name) < 0) return false;
+    return /does not exist|schema cache|could not find|permission denied/i.test(message);
+  }
+
   function eventColumns(opts) {
     var cols = ['id', 'home_class_id', 'phone', 'city', 'street', 'house_number', 'event_at', 'rabbanit_ref'];
     if (opts.manual) cols.push('rabbanit_ref_manual');
     cols.push('fundraiser');
     if (opts.fundRef) cols.push('fundraiser_rabbanit_ref');
-    cols.push('standing_orders', 'cash', 'status', 'activist_id', 'rabbaniyot(name)');
+    cols.push('standing_orders');
+    if (opts.custom) cols.push('custom_standing_orders');
+    cols.push('cash', 'status', 'activist_id', 'rabbaniyot(name)');
     return cols.join(',');
   }
 
   async function listEvents() {
     await init();
     requireUser();
-    if (profile.role === 'call_center') return [];
-    var attempts = [
-      { manual: true, fundRef: true },
-      { manual: true, fundRef: false },
-      { manual: false, fundRef: true },
-      { manual: false, fundRef: false }
-    ];
+    if (profile.role === 'call_center') {
+      try {
+        var peek = await client.from('events').select('id,home_class_id,phone,city,street,house_number,event_at,rabbanit_ref,status,rabbaniyot(name)').order('event_at', { ascending: false });
+        if (peek.error) return [];
+        return (peek.data || []).map(function (row) { return projectEvent(row); });
+      } catch (err) {
+        return [];
+      }
+    }
+    var opts = { manual: true, fundRef: true, custom: true };
     var res = null;
-    var used = attempts[0];
-    for (var i = 0; i < attempts.length; i++) {
-      used = attempts[i];
-      res = await client.from('events').select(eventColumns(used)).order('event_at', { ascending: false });
+    var guard = 0;
+    while (guard < 6) {
+      guard += 1;
+      res = await client.from('events').select(eventColumns(opts)).order('event_at', { ascending: false });
       if (!res.error) break;
-      if (!missingColumn(res.error)) break;
+      if (!missingColumn(res.error) && !customColumnProblem(res.error) && !columnBlocked(res.error, 'fundraiser_rabbanit_ref')) break;
+      var dropped = false;
+      if (opts.fundRef && columnBlocked(res.error, 'fundraiser_rabbanit_ref')) { opts.fundRef = false; dropped = true; }
+      if (opts.custom && (customColumnProblem(res.error) || columnBlocked(res.error, 'custom_standing_orders'))) { opts.custom = false; dropped = true; }
+      if (opts.manual && columnBlocked(res.error, 'rabbanit_ref_manual')) { opts.manual = false; dropped = true; }
+      if (!dropped) break;
     }
     if (res.error) throw translate(res.error);
-    fundraiserCols.events = !!used.fundRef;
+    fundraiserCols.events = !!opts.fundRef;
+    customOrdersReady = !!opts.custom;
     var rows = res.data || [];
     if (profile.role === 'activist') {
       rows = rows.filter(function (row) { return row.activist_id === profile.id; });
@@ -923,16 +977,53 @@
       var fundRef = String(input.fundraiserRabbanitRef || '').trim();
       body.fundraiser_rabbanit_ref = UUID.test(fundRef) ? fundRef : null;
     }
-    if (!input.report) body.rabbanit_ref = UUID.test(ref) ? ref : null;
+    if (!input.report) {
+      body.rabbanit_ref = UUID.test(ref) ? ref : null;
+      body.custom_standing_orders = parseCustomOrders(input.customStandingOrders);
+    } else if (status === 'did_not_happen') {
+      body.custom_standing_orders = [];
+    }
     return body;
   }
 
-  function dropFundraiserRef(error, body) {
-    if (!body || body.fundraiser_rabbanit_ref === undefined || !error) return false;
-    if (!missingColumn(error) || !/fundraiser_rabbanit_ref/.test(String(error.message || ''))) return false;
-    fundraiserCols.events = false;
-    delete body.fundraiser_rabbanit_ref;
-    return true;
+  async function writeEvents(body, id) {
+    var sentCustom = Object.prototype.hasOwnProperty.call(body, 'custom_standing_orders');
+    var hasRows = sentCustom && body.custom_standing_orders.length > 0;
+    var sentFund = Object.prototype.hasOwnProperty.call(body, 'fundraiser_rabbanit_ref');
+    var includeCustom = true;
+    var includeFund = true;
+    function exec() {
+      var next = {};
+      Object.keys(body).forEach(function (key) {
+        if (!includeCustom && key === 'custom_standing_orders') return;
+        if (!includeFund && key === 'fundraiser_rabbanit_ref') return;
+        next[key] = body[key];
+      });
+      if (id) return client.from('events').update(next).eq('id', id).select('id');
+      return client.from('events').insert(next).select('id').single();
+    }
+    var res = await exec();
+    var guard = 0;
+    while (res.error && guard < 3) {
+      guard += 1;
+      var dropped = false;
+      if (includeCustom && customColumnProblem(res.error)) {
+        customOrdersReady = false;
+        if (hasRows) throw new Error(SCHEMA_HINT);
+        includeCustom = false;
+        dropped = true;
+      }
+      if (includeFund && columnBlocked(res.error, 'fundraiser_rabbanit_ref')) {
+        fundraiserCols.events = false;
+        includeFund = false;
+        dropped = true;
+      }
+      if (!dropped) break;
+      res = await exec();
+    }
+    if (!res.error && sentCustom && includeCustom) customOrdersReady = true;
+    if (!res.error && sentFund && includeFund) fundraiserCols.events = true;
+    return res;
   }
 
   function saveEvent(input) {
@@ -958,32 +1049,27 @@
         }
       }
       if (input.id) {
-        var updated = await client.from('events').update(body).eq('id', input.id).select('id');
-        if (dropFundraiserRef(updated.error, body)) {
-          updated = await client.from('events').update(body).eq('id', input.id).select('id');
-        }
+        var updated = await writeEvents(body, input.id);
         if (updated.error) throw translate(updated.error);
         if (!updated.data || !updated.data.length) throw new Error('האירוע לא נמצא');
         if (profile.role === 'admin' && !input.report) await syncEventFinance(input.id, input);
         return;
       }
       if (profile.role !== 'admin') throw new Error('אין הרשאה לבצע את הפעולה');
-      var inserted = await client.from('events').insert(body).select('id').single();
-      if (dropFundraiserRef(inserted.error, body)) {
-        inserted = await client.from('events').insert(body).select('id').single();
-      }
+      var inserted = await writeEvents(body);
       if (inserted.error) throw translate(inserted.error);
       await syncEventFinance(inserted.data.id, input);
     });
   }
 
   async function syncEventFinance(eventId, input) {
+    // order_start is left untouched so an existing start date is not wiped
+    // after the field was removed from the event form.
     var finance = {
       cost: num(input.cost, 0),
       event_cost: num(input.eventCost, 0),
       one_time: num(input.oneTime, 0),
-      monthly_amount: num(input.monthlyAmount, 0),
-      order_start: dateOrNull(input.orderStart)
+      monthly_amount: num(input.monthlyAmount, 0)
     };
     var updated = await client.from('event_finance').update(finance).eq('event_id', eventId).select('event_id');
     if (updated.error) throw translate(updated.error);
@@ -1026,6 +1112,96 @@
       rabbanitId: row.rabbanit_id,
       onDate: String(row.on_date || '').slice(0, 10)
     };
+  }
+
+  function bookingPlace(item) {
+    var street = [item.street, item.houseNumber].filter(Boolean).join(' ');
+    if (street && item.city) return street + ', ' + item.city;
+    return street || item.city || '';
+  }
+
+  function sameDay(value, key) {
+    var parts = jerusalemParts(value);
+    return !!(parts && parts.key === key);
+  }
+
+  // A booking occupies the day unless the class was cancelled or the event
+  // was cancelled / did not take place. A home class and the event synced
+  // from it count once. exclude drops the record currently being edited.
+  function bookingConflicts(classRows, eventRows, rabbanitId, key, exclude) {
+    exclude = exclude || {};
+    if (!rabbanitId || !key) return [];
+    var hits = [];
+    (classRows || []).forEach(function (item) {
+      if (!item || item.cancelledAt || item.rabbanit !== rabbanitId) return;
+      if (exclude.classId && item.id === exclude.classId) return;
+      if (!sameDay(item.eventAt, key)) return;
+      var parts = jerusalemParts(item.eventAt);
+      hits.push({
+        kind: 'class',
+        id: item.id,
+        time: parts ? parts.time : '',
+        place: bookingPlace(item),
+        homeClassId: item.id
+      });
+    });
+    var seenClass = {};
+    hits.forEach(function (hit) { if (hit.homeClassId) seenClass[hit.homeClassId] = true; });
+    (eventRows || []).forEach(function (item) {
+      if (!item || item.rabbanit !== rabbanitId) return;
+      if (item.status === 'cancelled' || item.status === 'did_not_happen') return;
+      if (exclude.eventId && item.id === exclude.eventId) return;
+      if (item.homeClassId && (seenClass[item.homeClassId] || item.homeClassId === exclude.classId)) return;
+      if (!sameDay(item.eventAt, key)) return;
+      var parts = jerusalemParts(item.eventAt);
+      hits.push({
+        kind: 'event',
+        id: item.id,
+        time: parts ? parts.time : '',
+        place: bookingPlace(item),
+        homeClassId: item.homeClassId || ''
+      });
+    });
+    return hits;
+  }
+
+  function availabilityDecision(dateRows, classRows, eventRows, rabbanitId, eventAt, exclude) {
+    if (!rabbanitId || !eventAt) return null;
+    var parts = jerusalemParts(eventAt);
+    if (!parts) return null;
+    var marked = (dateRows || []).some(function (row) {
+      return row && row.rabbanitId === rabbanitId && String(row.onDate || '').slice(0, 10) === parts.key;
+    });
+    var conflicts = bookingConflicts(classRows, eventRows, rabbanitId, parts.key, exclude || {});
+    return {
+      rabbanitId: rabbanitId,
+      key: parts.key,
+      time: parts.time,
+      marked: marked,
+      conflicts: conflicts,
+      ok: !!(marked && !conflicts.length)
+    };
+  }
+
+  function nearestOpenDates(dateRows, classRows, eventRows, rabbanitId, options) {
+    options = options || {};
+    var fromKey = options.from || '';
+    var skip = options.skip || '';
+    var limit = options.limit || 4;
+    var exclude = options.exclude || {};
+    var dates = [];
+    (dateRows || []).forEach(function (row) {
+      if (!row || row.rabbanitId !== rabbanitId) return;
+      var onDate = String(row.onDate || '').slice(0, 10);
+      if (!onDate || onDate < fromKey || onDate === skip) return;
+      if (dates.indexOf(onDate) < 0) dates.push(onDate);
+    });
+    dates.sort();
+    var open = [];
+    for (var i = 0; i < dates.length && open.length < limit; i++) {
+      if (!bookingConflicts(classRows, eventRows, rabbanitId, dates[i], exclude).length) open.push(dates[i]);
+    }
+    return open;
   }
 
   async function listDateAvailability() {
@@ -1141,6 +1317,10 @@
     session: currentSession,
     schemaReady: function () { return schemaReady; },
     fundraiserReady: function () { return { events: fundraiserCols.events, rabbaniyot: fundraiserCols.rabbaniyot }; },
+    customOrdersReady: function () { return customOrdersReady; },
+    parseCustomOrders: parseCustomOrders,
+    standingOrderCount: standingOrderCount,
+    standingOrderCommitment: standingOrderCommitment,
     onChange: function (fn) { if (typeof fn === 'function') listeners.push(fn); },
     listRabbaniyot: listRabbaniyot,
     saveRabbaniya: saveRabbaniya,
@@ -1177,6 +1357,9 @@
     formatArrival: formatArrival,
     jerusalemParts: jerusalemParts,
     slotOutside: slotOutside,
-    normalizeUsername: normalizeUsername
+    normalizeUsername: normalizeUsername,
+    bookingConflicts: bookingConflicts,
+    availabilityDecision: availabilityDecision,
+    nearestOpenDates: nearestOpenDates
   };
 })(typeof window !== 'undefined' ? window : global);

@@ -143,6 +143,35 @@ a { color: var(--ink); font-weight: 700; text-decoration: underline; text-decora
 .login-hero { text-align: center; }
 .login-hero img { width: 104px; height: 104px; object-fit: cover; border-radius: 50%; border: 4px solid var(--gold); background: var(--field); }
 .login-hero h1 { color: #FFFFFF; margin: 0.7rem 0 0.2rem; font-size: 2.15rem; text-align: center; }
+.boot-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 0, rgba(224, 176, 40, .35), transparent 46%),
+    var(--field);
+  padding: calc(1.2rem + env(safe-area-inset-top)) 1rem calc(1.2rem + env(safe-area-inset-bottom));
+}
+.boot-card {
+  width: min(92vw, 360px);
+  text-align: center;
+  background: var(--parchment);
+  color: var(--ink);
+  border: 3px solid var(--gold);
+  border-radius: 28px;
+  padding: 1.7rem 1.35rem 1.45rem;
+}
+.boot-card img { width: 104px; height: 104px; object-fit: cover; border-radius: 50%; border: 4px solid var(--gold); background: var(--field); }
+.boot-card h1 { font-family: 'Frank Ruhl Libre', serif; color: var(--field); margin: 0.7rem 0 0.15rem; font-size: 2.05rem; }
+.boot-card p { margin: 0.15rem 0 0; color: var(--muted); font-weight: 700; }
+.boot-spinner {
+  width: 34px; height: 34px; margin: 0.95rem auto 0; border-radius: 50%;
+  border: 3px solid rgba(224, 176, 40, .35); border-top-color: var(--gold);
+  animation: boot-spin 0.9s linear infinite;
+}
+@keyframes boot-spin { to { transform: rotate(360deg); } }
 .login-box {
   background: var(--paper);
   color: var(--ink);
@@ -294,6 +323,7 @@ input:disabled, select:disabled, textarea:disabled { color: var(--muted); opacit
   color: #FFFFFF; font-size: 1.7rem; cursor: pointer;
 }
 .container { max-width: 820px; margin: 0 auto; padding: 1rem 0.9rem calc(2.2rem + env(safe-area-inset-bottom)); }
+body:has(#installBar:not(.hidden)) .container { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
 .daily .btn { display: block; width: 100%; margin-top: 0.9rem; min-height: 64px; font-size: 1.3rem; }
 .btn-ghost { background: transparent; color: var(--ink); border-color: var(--gold-line); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
@@ -384,18 +414,130 @@ th { background: var(--field); color: #FFFFFF; font-weight: 700; }
 .tile span { color: #F8EFC8; font-size: 0.95rem; }
 .bar { height: 14px; background: var(--line); margin: 0.25rem 0 0.6rem; }
 .bar > i { display: block; height: 100%; background: var(--field); }
-.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.35rem; padding: 0.55rem; border: 3px solid var(--gold); background: var(--field); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.35rem; padding: 0.55rem; border: 3px solid var(--gold); border-radius: 16px; background: var(--field); }
 .cal-head { text-align: center; color: #F8EFC8; font-size: 0.95rem; font-weight: 700; }
 .cal-day {
-  min-height: 4.8rem; background: var(--paper); border: none; border-radius: 0;
-  padding: 0.3rem; text-align: center; font: inherit; color: var(--ink); cursor: pointer;
+  min-height: 5.1rem; background: var(--paper); border: none; border-radius: 10px;
+  padding: 0.28rem 0.15rem; text-align: center; font: inherit; color: var(--ink); cursor: pointer;
 }
 .cal-day.pad { background: transparent; min-height: 0; cursor: default; }
-.cal-day.today { outline: 3px solid var(--spark); outline-offset: -3px; }
+.cal-day.today { box-shadow: inset 0 0 0 3px var(--field); }
+.cal-day.selected { box-shadow: inset 0 0 0 3px var(--gold-line); }
+.cal-day.today.selected { box-shadow: inset 0 0 0 3px var(--field), inset 0 0 0 6px var(--gold); }
 .cal-day.open { background: var(--spark); color: var(--field-deep); }
 .cal-day .num { font-family: 'Frank Ruhl Libre', serif; font-weight: 700; font-size: 1.15rem; display: block; }
-.cal-day .meta, .cal-day .taken { display: block; font-size: 0.95rem; line-height: 1.2; }
-.cal-day.open, .cal-day.open .num, .cal-day.open .meta, .cal-day.open .taken { color: #12245F; }
+.cal-day .meta { display: block; font-size: 0.68rem; line-height: 1.15; overflow: hidden; white-space: normal; overflow-wrap: anywhere; }
+.cal-day .taken {
+  display: inline-block; margin-top: 0.12rem; padding: 0 0.38rem; border-radius: 999px;
+  background: var(--bad-bg); color: var(--bad-fg); border: 1px solid var(--bad-fg);
+  font-size: 0.68rem; font-weight: 700; line-height: 1.4;
+}
+.cal-day.open .num, .cal-day.open .meta { color: #12245F; }
+#panel-calendar .page-head h2 { font-size: 1.55rem; line-height: 1.3; }
+.cal-nav { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.4rem; min-height: 52px; margin: 0.15rem 0 0.65rem; }
+.cal-nav-cluster { display: flex; align-items: center; gap: 0.4rem; }
+.cal-title { text-align: center; font-family: 'Frank Ruhl Libre', serif; font-size: 1.35rem; font-weight: 700; }
+.cal-arrow {
+  width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--gold);
+  background: var(--field); color: #fff; font: inherit; font-size: 1.55rem; font-weight: 700;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1;
+}
+.cal-today {
+  min-height: 40px; padding: 0.2rem 0.95rem; border-radius: 999px; border: 2px solid var(--gold-line);
+  background: var(--paper); color: var(--field); font: inherit; font-weight: 700; cursor: pointer;
+}
+.month-strip { display: flex; gap: 0.45rem; overflow-x: auto; padding: 0.15rem 0.05rem 0.45rem; margin-bottom: 0.65rem; }
+.month-pill {
+  flex: 0 0 auto; min-width: 74px; border-radius: 16px; border: 2px solid var(--gold-line);
+  background: var(--paper); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer;
+  padding: 0.4rem 0.45rem 0.35rem; text-align: center; position: relative;
+}
+.month-pill .m { display: block; font-size: 1.05rem; }
+.month-pill .y, .month-pill .now { display: block; font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.month-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); display: inline-block; margin-top: 0.15rem; }
+.month-pill.active { background: var(--field); color: #fff; border-color: var(--gold); }
+.month-pill.active .y, .month-pill.active .now { color: #F8EFC8; }
+.cal-filters { display: flex; gap: 0.45rem; overflow-x: auto; padding-bottom: 0.25rem; margin-bottom: 0.65rem; }
+.pill {
+  flex: 0 0 auto; min-height: 44px; padding: 0.35rem 0.95rem; border-radius: 999px;
+  border: 2px solid var(--gold-line); background: var(--paper); color: var(--ink);
+  font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.pill.active { background: var(--field); color: #fff; border-color: var(--gold); }
+.cal-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; margin-bottom: 0.65rem; }
+.cal-modes .chip { border-radius: 14px; }
+.cal-legend { display: flex; flex-wrap: wrap; gap: 0.55rem 0.9rem; margin: 0.75rem 0 0.2rem; color: var(--muted); font-size: 0.92rem; }
+.cal-legend span { display: inline-flex; align-items: center; gap: 0.3rem; }
+.swatch { width: 16px; height: 16px; border: 2px solid var(--field); background: var(--paper); display: inline-block; }
+.swatch.taken { border-color: var(--bad-fg); background: var(--bad-bg); }
+.swatch.open { background: var(--spark); border-color: var(--gold-line); }
+.day-card { background: var(--paper); border: 2px solid var(--gold-line); border-radius: 18px; padding: 0.95rem 1rem 1rem; margin-top: 0.85rem; }
+.day-card h3 { margin: 0 0 0.55rem; text-align: center; font-size: 1.35rem; }
+.day-card .when { color: var(--muted); font-family: 'Assistant', sans-serif; font-size: 1rem; font-weight: 700; }
+.free-line { color: var(--ok-fg); font-weight: 700; margin: 0.25rem 0; }
+.busy-line { color: var(--bad-fg); font-weight: 700; margin: 0.25rem 0; }
+.day-card .cal-book { display: block; width: 100%; margin-top: 0.8rem; border-radius: 999px; }
+.day-card .admin-marks { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.7rem; }
+.slot-banner { border-radius: 16px; padding: 0.8rem 0.85rem; margin-top: 0.65rem; }
+.slot-banner.ok { background: var(--ok-bg); color: var(--ok-fg); border: 2px solid #1F8A4C; }
+.slot-banner.bad { background: var(--bad-bg); color: var(--bad-fg); border: 2px solid #C43B3B; }
+.slot-head { display: flex; align-items: center; justify-content: space-between; gap: 0.55rem; font-weight: 700; font-size: 1.05rem; margin: 0 0 0.45rem; }
+.slot-banner p { margin: 0.2rem 0; }
+.slot-mark {
+  width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: #146C43; color: #fff; flex: 0 0 auto; font-weight: 700;
+}
+.slot-mark.bad { background: #8E2424; }
+.slot-note { font-size: 0.92rem; }
+.slot-sub { font-weight: 700; margin-top: 0.55rem !important; }
+.conflict-line { background: var(--paper); border: 2px solid #E7A0A0; border-radius: 12px; padding: 0.45rem 0.65rem; margin: 0.4rem 0; font-weight: 700; }
+.slot-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; margin: 0.35rem 0; }
+.slot-chip {
+  min-height: 40px; padding: 0.25rem 0.8rem; border: none; border-radius: 999px; cursor: pointer;
+  background: var(--gold); color: var(--field-deep); font: inherit; font-weight: 700;
+}
+.slot-footnote { text-align: center; color: var(--muted); font-size: 0.92rem; margin: 0.35rem 0 0; }
+input.slot-ok, select.slot-ok { border: 2px solid #1F8A4C; border-radius: 12px; padding-inline: 0.55rem; }
+input.slot-bad, select.slot-bad { border: 2px solid #C43B3B; border-radius: 12px; padding-inline: 0.55rem; }
+.btn-go { background: #146C43; border-color: #146C43; color: #fff; }
+.btn.btn-blocked:disabled { background: #C8C2B4; border-color: #B7B1A4; color: #5E584E; cursor: not-allowed; }
+
+.cal-title-wrap { text-align: center; min-width: 0; }
+.cal-title-wrap .cal-title { display: block; }
+.cal-heb-span {
+  display: block; color: var(--gold-line); font-family: 'Assistant', sans-serif;
+  font-weight: 700; font-size: 0.95rem; line-height: 1.3;
+}
+.cal-day {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  min-width: 0; width: 100%; gap: 0.04rem;
+}
+.cal-day .heb { display: block; font-size: 0.68rem; line-height: 1.15; font-weight: 700; color: var(--muted); max-width: 100%; }
+.cal-day.open .heb { color: #12245F; }
+.cal-pill {
+  display: block; max-width: 100%; margin-top: 0.04rem; padding: 0.02rem 0.16rem;
+  border-radius: 999px; background: var(--gold); color: #12245F; border: 1px solid #8A6A10;
+  font-size: 0.58rem; font-weight: 700; line-height: 1.15;
+}
+.cal-day.open .cal-pill { background: #fffdf8; color: #6B3A12; border-color: #C49216; }
+.swatch.holy { background: var(--gold); border-color: #8A6A10; border-radius: 999px; }
+.day-card .heb-line { color: var(--gold-line); font-weight: 700; text-align: center; margin: 0.1rem 0 0.45rem; }
+.holy-pills { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center; margin: 0 0 0.55rem; }
+.holy-pill {
+  background: var(--gold); color: #12245F; border-radius: 999px;
+  padding: 0.18rem 0.7rem; font-weight: 700; font-size: 0.92rem;
+}
+.heb-chip { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; padding: 0.2rem 0.4rem; }
+.heb-chip b { font-family: 'Frank Ruhl Libre', serif; font-size: 1.05rem; }
+.heb-chip small { font-size: 0.72rem; font-weight: 700; }
+.heb-chip.holy { box-shadow: inset 0 -3px 0 var(--gold); }
+.hebrew-hint { color: var(--gold-line); font-weight: 700; font-size: 0.95rem; margin: 0.15rem 0 0.35rem; text-align: right; }
+.form-group .hebrew-hint { margin: 0.25rem 0 0; }
+.hebrew-hint:empty { display: none; }
+@media (max-width: 380px) {
+  .cal-day .heb, .cal-pill { font-size: 0.52rem; }
+  .cal-heb-span { font-size: 0.82rem; }
+}
 .section-title { margin: 1rem 0 0.4rem; font-size: 1.35rem; color: var(--ink); }
 .empty { color: var(--muted); }
 body[data-role="activist"] .nav-leads,
@@ -416,6 +558,100 @@ body[data-role="rabbanit"] .nav-more,
 body:not([data-role="rabbanit"]) .nav-me,
 body:not([data-role="admin"]) .admin-only,
 body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display: none !important; }
+.order-box {
+  border: 2px solid var(--gold);
+  background: var(--paper);
+  padding: 0.85rem 0.85rem 1rem;
+  margin: 0.2rem 0 1rem;
+}
+.order-box h4 {
+  margin: 0 0 0.65rem;
+  color: var(--gold-line);
+  font-family: 'Frank Ruhl Libre', serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+.order-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.order-row .text { flex: 1; min-width: 0; }
+.order-row strong { display: block; color: var(--ink); font-size: 1.05rem; }
+.order-row .text span { display: block; color: var(--muted); font-size: 0.95rem; }
+.order-remove {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--bad-fg);
+  font-size: 1.35rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.order-kind { margin: 0.85rem 0 0.4rem; font-weight: 700; color: var(--ink); text-align: right; }
+.order-modes { display: flex; gap: 0.45rem; margin-bottom: 0.75rem; }
+.order-mode {
+  flex: 1;
+  min-height: 48px;
+  border: 2px solid var(--gold-line);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.order-mode.active { background: var(--field); color: #fff; border-color: var(--gold); }
+.order-free-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0.35rem 0.45rem;
+  align-items: end;
+}
+.order-times { font-size: 1.45rem; font-weight: 700; color: var(--muted); padding-bottom: 0.55rem; }
+.order-live {
+  background: var(--field);
+  color: var(--gold);
+  text-align: center;
+  font-weight: 700;
+  padding: 0.7rem 0.6rem;
+  margin: 0.15rem 0 0.75rem;
+}
+.order-add { width: 100%; }
+.order-box .hint, #reportCustomNote.hint { text-align: right; }
+.order-card { margin-top: 0.55rem; padding-top: 0.35rem; border-top: 1px solid var(--line); }
+.card-btn .order-card p, .card .order-card p { color: var(--ink); }
+.order-card-title { font-weight: 700; margin: 0.15rem 0 0.35rem !important; }
+.order-card-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem 0.55rem;
+}
+.order-card-main { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.order-card-sum { color: var(--field); font-size: 1.05rem; }
+:root[data-theme="dark"] .order-card-sum { color: var(--gold); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .order-card-sum { color: var(--gold); }
+}
+.order-card-count { color: var(--muted) !important; font-size: 0.98rem; }
+.order-card-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.35rem !important;
+  padding-top: 0.35rem;
+  border-top: 1px dashed var(--gold-line);
+  font-weight: 700;
+}
+@media (max-width: 380px) {
+  .order-free-grid { grid-template-columns: 1fr; }
+  .order-times { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
@@ -427,12 +663,22 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
 </style>
 </head>
 <body>
-<div id="loginScreen" class="login-screen">
+<div id="bootScreen" class="boot-screen" role="status" aria-live="polite" aria-busy="true">
+  <div class="boot-card">
+    <img src="icons/icon-192.png" alt="">
+    <h1>זוהר הרשב״י</h1>
+    <p>טוען...</p>
+    <div class="boot-spinner" aria-hidden="true"></div>
+  </div>
+</div>
+
+<div id="loginScreen" class="login-screen hidden">
   <div class="login-hero">
     <img src="icons/icon-192.png" alt="">
     <h1>זוהר הרשב״י</h1>
   </div>
   <div class="login-box">
+    <p id="loginBootNote" class="lock-error hidden"></p>
     <form id="loginForm">
       <div class="form-group"><label for="loginUser">שם משתמש</label><input id="loginUser" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="השם שלכם"></div>
       <div class="form-group"><label for="loginPass">סיסמה</label><div class="password-field"><input id="loginPass" type="password" autocomplete="current-password" placeholder="סיסמה"><button type="button" class="eye" data-toggle-password="loginPass" aria-label="הצג סיסמה" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
@@ -497,8 +743,8 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
     </section>
 
     <section id="panel-calendar" class="hidden">
-      <div class="page-head"><h2>יומן</h2></div>
-      <p class="hint" style="text-align:right;">יום פנוי הוא יום שהמנהל סימן. לחיצה על היום מציגה את הרבניות.</p>
+      <div class="page-head"><h2>יומן זמינות · תאריכים של הרבניות</h2></div>
+      <p class="hint" style="text-align:right;">בחרו חודש בלחיצה אחת, או דפדפו עם החיצים.</p>
       <div id="calendarBody"></div>
     </section>
 
@@ -615,15 +861,17 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
     <div class="form-group"><label for="closingHouse">מספר בית</label><input id="closingHouse"></div>
     <div class="form-group"><label for="closingPhone">טלפון</label><input id="closingPhone" required inputmode="tel"></div>
     <div class="form-group" id="closingRabbanitGroup"><label for="closingRabbanit">רבנית מארחת</label><select id="closingRabbanit"></select></div>
-    <div class="form-group"><label for="closingClosedOn">תאריך סגירה</label><input id="closingClosedOn" type="date"></div>
-    <div class="form-group"><label for="closingEventAt">תאריך ושעת האירוע</label><input id="closingEventAt" type="datetime-local" required></div>
+    <div class="form-group"><label for="closingClosedOn">תאריך סגירה</label><input id="closingClosedOn" type="date"><p class="hebrew-hint" data-hebrew-for="closingClosedOn"></p></div>
+    <div class="form-group"><label for="closingEventAt">תאריך ושעת האירוע</label><input id="closingEventAt" type="datetime-local" required><p class="hebrew-hint" data-hebrew-for="closingEventAt"></p><div id="closingSlotStatus"></div></div>
     <div class="form-group admin-only"><label for="closingCloser">סוגרת</label><select id="closingCloser"></select></div>
     <p id="closingCloserText"></p>
+    <p id="closingOverrideNote" class="slot-footnote hidden">למנהל בלבד: אפשר לאשר חריגה בשמירה.</p>
     <div class="actions">
       <button type="button" class="btn btn-outline cc-admin hidden" id="closingPostpone">דחייה / ביטול</button>
       <button type="button" class="btn btn-bad admin-only hidden" id="closingDelete">מחיקה</button>
       <button type="button" class="btn btn-outline" id="closingCancel">ביטול</button>
-      <button class="btn" type="submit">שמירה</button>
+      <button type="button" class="btn btn-outline hidden" id="closingPickDate" data-slot-focus="closingEventAt">בחירת תאריך אחר</button>
+      <button class="btn" type="submit" id="closingSave">שמירה</button>
     </div>
   </form>
 </div></div>
@@ -633,9 +881,10 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
   <form id="postponeForm">
     <input type="hidden" id="postponeId">
     <div class="form-group"><label for="postponeType">פעולה</label><select id="postponeType"><option value="postpone">דחיית החוג</option><option value="cancel">ביטול החוג</option></select></div>
-    <div class="form-group" id="postponeWhen"><label for="postponeAt">תאריך ושעה חדשים</label><input id="postponeAt" type="datetime-local"></div>
+    <div class="form-group" id="postponeWhen"><label for="postponeAt">תאריך ושעה חדשים</label><input id="postponeAt" type="datetime-local"><p class="hebrew-hint" data-hebrew-for="postponeAt"></p><div id="postponeSlotStatus"></div></div>
     <div class="form-group"><label for="postponeReason">סיבה</label><textarea id="postponeReason" rows="2" required></textarea></div>
-    <div class="actions"><button type="button" class="btn btn-outline" id="postponeCancel">ביטול</button><button class="btn" type="submit">שמירה</button></div>
+    <p id="postponeOverrideNote" class="slot-footnote hidden">למנהל בלבד: אפשר לאשר חריגה בשמירה.</p>
+    <div class="actions"><button type="button" class="btn btn-outline" id="postponeCancel">ביטול</button><button type="button" class="btn btn-outline hidden" id="postponePickDate" data-slot-focus="postponeAt">בחירת תאריך אחר</button><button class="btn" type="submit" id="postponeSave">שמירה</button></div>
   </form>
 </div></div>
 
@@ -653,9 +902,9 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
       <div class="form-group"><label for="eventStreet">רחוב</label><input id="eventStreet"></div>
       <div class="form-group"><label for="eventHouse">מספר בית</label><input id="eventHouse"></div>
       <div class="form-group"><label for="eventPhone">טלפון</label><input id="eventPhone" inputmode="tel"></div>
-      <div class="form-group"><label for="eventAt">תאריך ושעה</label><input id="eventAt" type="datetime-local"></div>
+      <div class="form-group"><label for="eventAt">תאריך ושעה</label><input id="eventAt" type="datetime-local"><p class="hebrew-hint" data-hebrew-for="eventAt"></p></div>
     </div>
-    <div class="form-group"><label for="eventRabbanit">רבנית מארחת</label><select id="eventRabbanit"></select></div>
+    <div class="form-group"><label for="eventRabbanit">רבנית מארחת</label><select id="eventRabbanit"></select><div id="eventSlotStatus"></div></div>
     <div class="form-group"><label for="eventStatus">סטטוס</label><select id="eventStatus"><option value="pending">טרם דווח</option><option value="held">התקיים</option><option value="did_not_happen">לא התקיים</option><option value="cancelled">בוטל</option></select></div>
     <div class="fund-box" id="eventFundBox">
       <p class="fund-heading">מתרים</p>
@@ -678,20 +927,45 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
       <p class="fund-note">אם מסמנים את «הרבנית שמקיימת את הערב», השם מתעדכן אוטומטית לפי «רבנית מארחת».</p>
       <input type="hidden" id="eventFundRef">
     </div>
-    <div class="form-group"><label for="eventOrders">הוראות קבע (מספר)</label><input id="eventOrders" type="number" min="0" value="0"></div>
     <div class="form-group"><label for="eventCash">מזומן (₪)</label><input id="eventCash" type="number" min="0" value="0"></div>
     <div class="form-group admin-only"><label for="eventActivist">פעיל</label><select id="eventActivist"></select></div>
+    <section class="order-box" id="eventOrdersBox">
+      <h4>הוראות קבע</h4>
+      <div id="eventOrderList"></div>
+      <div id="eventOrderEditor">
+        <p class="order-kind">סוג הוראת קבע להוספה</p>
+        <div class="order-modes" role="group" aria-label="סוג הוראת קבע">
+          <button type="button" class="order-mode" id="orderModeCount" aria-pressed="false">לפי מספר</button>
+          <button type="button" class="order-mode active" id="orderModeFree" aria-pressed="true">✓ סכום חופשי</button>
+        </div>
+        <div id="orderCountEntry" class="hidden">
+          <div class="form-group"><label for="orderCountDraft">הוראות קבע (מספר)</label><input id="orderCountDraft" type="number" min="0" inputmode="numeric" value=""></div>
+        </div>
+        <div id="orderFreeEntry">
+          <div class="order-free-grid">
+            <div class="form-group"><label for="orderMonthly">סכום חודשי (₪)</label><input id="orderMonthly" type="number" min="0" step="1" inputmode="numeric" value=""></div>
+            <span class="order-times" aria-hidden="true">×</span>
+            <div class="form-group"><label for="orderMonths">מספר חודשים</label><input id="orderMonths" type="number" min="1" step="1" inputmode="numeric" value=""></div>
+          </div>
+          <p id="orderLiveTotal" class="order-live">הזינו סכום חודשי ומספר חודשים</p>
+        </div>
+        <button type="button" class="btn btn-outline order-add" id="addStandingOrder">+ הוספת הוראת קבע</button>
+        <p id="orderSchemaHint" class="hint hidden">שמירת הוראות קבע בסכום חופשי מחכה לעדכון המסד.</p>
+      </div>
+      <input type="hidden" id="eventOrders" value="0">
+    </section>
     <div id="eventFinance" class="admin-only">
       <div class="form-group"><label for="eventCost">עלות (₪)</label><input id="eventCost" type="number" min="0" value="0"></div>
       <div class="form-group"><label for="eventEventCost">עלות חוג (₪)</label><input id="eventEventCost" type="number" min="0" value="0"></div>
       <div class="form-group"><label for="eventOneTime">תרומה חד-פעמית (₪)</label><input id="eventOneTime" type="number" min="0" value="0"></div>
       <div class="form-group"><label for="eventMonthly">סכום חודשי (₪)</label><input id="eventMonthly" type="number" min="0" value="0"></div>
-      <div class="form-group"><label for="eventOrderStart">תאריך התחלת הוראת קבע</label><input id="eventOrderStart" type="date"></div>
     </div>
+    <p id="eventOverrideNote" class="slot-footnote hidden">למנהל בלבד: אפשר לאשר חריגה בשמירה.</p>
     <div class="actions">
       <button type="button" class="btn hidden" id="eventReport">דיווח על החוג</button>
       <button type="button" class="btn btn-bad admin-only hidden" id="eventDelete">מחיקה</button>
       <button type="button" class="btn btn-outline" id="eventCancel">ביטול</button>
+      <button type="button" class="btn btn-outline hidden" id="eventPickDate" data-slot-focus="eventAt">בחירת תאריך אחר</button>
       <button class="btn" type="submit" id="eventSave">שמירה</button>
     </div>
   </form>
@@ -703,6 +977,7 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
     <input type="hidden" id="reportId">
     <div class="form-group"><label for="reportHappened">האם החוג התקיים?</label><select id="reportHappened"><option value="yes">כן</option><option value="no">לא</option></select></div>
     <div class="form-group"><label for="reportOrders">כמה הוראות קבע</label><input id="reportOrders" type="number" min="0" value="0"></div>
+    <p id="reportCustomNote" class="hint hidden"></p>
     <div class="form-group"><label for="reportCash">סכום מזומן</label><input id="reportCash" type="number" min="0" value="0"></div>
     <div class="fund-box" id="reportFundBox">
       <p class="fund-heading">מתרים</p>
@@ -801,16 +1076,20 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="data.js"></script>
+<script src="hebrew.js"></script>
 <script src="biometric.js"></script>
 <script>
 'use strict';
 var leads = [], classes = [], events = [], rabbaniyot = [], users = [], availability = [], dateAvailability = [], goals = [], serverDupes = null;
 var currentUser = null, groupLeads = false, mineClosings = false, initError = null, deferredInstall = null;
 var lockedUser = null, bioBusy = false, bioSupported = false, loginBusy = false, userPasswordTouched = false;
-var leadChip = '', hiddenAt = 0, weekOffset = 0, calOffset = 0, calMode = 'month', reloadPromise = null;
+var leadChip = '', hiddenAt = 0, weekOffset = 0, calOffset = 0, calMode = 'month', calFilter = '', calDay = '', reloadPromise = null;
+var eventCustomOrders = [], eventOrderMode = 'free';
 var AUTO_LOCK_MS = 5 * 60 * 1000;
 var THEME_KEY = 'zohar_theme';
 var DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+var DAY_SHORT = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
+var HE_MONTHS = ['ינו׳', 'פבר׳', 'מרץ', 'אפר׳', 'מאי', 'יוני', 'יולי', 'אוג׳', 'ספט׳', 'אוק׳', 'נוב׳', 'דצמ׳'];
 var TREATMENTS = [['new', 'חדש'], ['no_answer', 'לא ענתה'], ['call_back', 'לחזור אליה'], ['not_interested', 'לא מעוניינת'], ['class_scheduled', 'נקבע חוג']];
 
 function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -819,9 +1098,63 @@ function isActivist() { return !!(currentUser && currentUser.role === 'activist'
 function isCallCenter() { return !!(currentUser && currentUser.role === 'call_center'); }
 function isRabbanit() { return !!(currentUser && currentUser.role === 'rabbanit'); }
 function roleLabel(role) { return { admin: 'מנהל', activist: 'פעיל', rabbanit: 'רבנית', call_center: 'מוקד' }[role] || 'משתמש'; }
-function setVal(id, value) { var el = document.getElementById(id); if (el) el.value = value == null ? '' : value; }
+function setVal(id, value) { var el = document.getElementById(id); if (el) el.value = value == null ? '' : value; if (el) syncHebrewHint(el); }
+function hebrewHintText(value) {
+  if (typeof ZoharHebrew === 'undefined') return '';
+  var key = String(value || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return '';
+  var heb = ZoharHebrew.fromKey(key);
+  if (!heb) return '';
+  var hols = ZoharHebrew.observances(heb).map(function (item) { return item.detail; });
+  return hols.length ? ZoharHebrew.fullLine(heb) + ' · ' + hols.join(' · ') : ZoharHebrew.fullLine(heb);
+}
+function syncHebrewHint(el) {
+  if (!el || !el.id) return;
+  var hint = document.querySelector('[data-hebrew-for="' + el.id + '"]');
+  if (hint) hint.textContent = hebrewHintText(el.value);
+}
 function val(id) { var el = document.getElementById(id); return el ? el.value : ''; }
 function money(n) { return new Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS', maximumFractionDigits: 0 }).format(Number(n) || 0); }
+function shekel(n) { return new Intl.NumberFormat('he-IL', { maximumFractionDigits: 0 }).format(Math.round(Number(n) || 0)) + ' ₪'; }
+function customOrdersOf(item) { return ZoharData.parseCustomOrders(item && item.customStandingOrders); }
+function orderCount(item) { return ZoharData.standingOrderCount(item); }
+function orderCommitment(item) { return ZoharData.standingOrderCommitment(item); }
+function orderExportDetail(item) {
+  if (!item) return '';
+  var parts = [];
+  var count = Math.max(0, Math.round(Number(item.standingOrders) || 0));
+  if (count) parts.push('לפי מספר: ' + count);
+  customOrdersOf(item).forEach(function (row) {
+    parts.push('סכום חופשי: ' + row.monthly + '×' + row.months + '=' + (row.monthly * row.months));
+  });
+  return parts.join('; ');
+}
+function eventOrderCard(item) {
+  var custom = customOrdersOf(item);
+  var count = Math.max(0, Math.round(Number(item.standingOrders) || 0));
+  if (!custom.length && !count) return '';
+  var html = '<div class="order-card"><p class="order-card-title">הוראות קבע (' + (count + custom.length) + ')</p>';
+  custom.forEach(function (row) {
+    var total = row.monthly * row.months;
+    html += '<p class="order-card-line"><span class="order-card-main">' + esc(shekel(row.monthly)) + ' × ' + row.months + ' חודשים <span class="badge warn">סכום חופשי</span></span><b class="order-card-sum">' + esc(shekel(total)) + '</b></p>';
+  });
+  if (count) html += '<p class="order-card-count">' + count + ' הוראות קבע (לפי מספר)</p>';
+  if (custom.length) html += '<p class="order-card-total"><span>סה״כ התחייבות בהוראות קבע</span><b>' + esc(shekel(orderCommitment(item))) + '</b></p>';
+  return html + '</div>';
+}
+function ordersTableCell(ev, pending) {
+  if (pending || !ev) return '–';
+  var html = String(orderCount(ev));
+  var custom = customOrdersOf(ev);
+  if (!custom.length) return html;
+  html += '<br>' + custom.map(function (row) {
+    return esc(shekel(row.monthly)) + ' × ' + row.months + ' חודשים = ' + esc(shekel(row.monthly * row.months));
+  }).join('<br>');
+  var count = Math.max(0, Math.round(Number(ev.standingOrders) || 0));
+  if (count) html += '<br>' + count + ' לפי מספר';
+  html += '<br>סה״כ ' + esc(shekel(orderCommitment(ev)));
+  return html;
+}
 function pct(part, whole) { if (!whole) return '–'; return Math.round(part / whole * 100) + '%'; }
 function delta(curr, prev) { if (!prev) return '–'; var n = Math.round((curr - prev) / Math.abs(prev) * 100); return (n > 0 ? '+' : '') + n + '%'; }
 function rabbanitName(id) {
@@ -1200,15 +1533,42 @@ function chosenTheme() {
   return picked ? picked.value : (localStorage.getItem(THEME_KEY) || 'system');
 }
 
+function hideBoot() {
+  var boot = document.getElementById('bootScreen');
+  if (!boot) return;
+  boot.classList.add('hidden');
+  boot.setAttribute('aria-busy', 'false');
+}
+function showLogin(message) {
+  hideBoot();
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('lockScreen').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+  var note = document.getElementById('loginBootNote');
+  if (!note) return;
+  if (message) {
+    note.textContent = message;
+    note.classList.remove('hidden');
+  } else {
+    note.textContent = '';
+    note.classList.add('hidden');
+  }
+}
 async function enterApp(user) {
-  currentUser = user;
   lockedUser = null;
   hiddenAt = 0;
-  await reloadData();
+  currentUser = user;
+  try {
+    await reloadData();
+  } catch (err) {
+    currentUser = null;
+    throw err;
+  }
   document.body.dataset.role = user.role;
   document.getElementById('userInfo').textContent = 'שלום ' + user.name + ' (' + roleLabel(user.role) + ')';
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('lockScreen').classList.add('hidden');
+  hideBoot();
   document.getElementById('app').classList.remove('hidden');
   await refreshBioUi();
   showTab(defaultTab());
@@ -1228,6 +1588,7 @@ function showLock(user, opts) {
   lockedUser = user;
   currentUser = null;
   document.querySelectorAll('.modal.active').forEach(function (el) { el.classList.remove('active'); });
+  hideBoot();
   document.getElementById('app').classList.add('hidden');
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('lockUser').textContent = 'שלום ' + (user.name || user.username || '');
@@ -1260,8 +1621,7 @@ async function unlockWithBiometric(fromUser) {
 async function unlockWithPassword() {
   lockedUser = null;
   await ZoharData.logout();
-  document.getElementById('lockScreen').classList.add('hidden');
-  document.getElementById('loginScreen').classList.remove('hidden');
+  showLogin();
   document.getElementById('loginPass').value = '';
 }
 async function enableBiometric() {
@@ -1291,10 +1651,8 @@ async function maybeOfferBiometric(user) {
 }
 async function resumeSession() {
   var existing = ZoharData.session();
-  if (!existing) return;
+  if (!existing) { showLogin(); return; }
   if (ZoharBiometric.enabled(existing.id)) {
-    document.getElementById('loginScreen').classList.add('hidden');
-    document.getElementById('app').classList.add('hidden');
     bioSupported = await ZoharBiometric.available();
     if (bioSupported) { showLock(existing); return; }
   }
@@ -1482,9 +1840,12 @@ function renderEvents() {
     return true;
   });
   var overdue = visible.filter(function (item) { return item.status === 'pending' && item.eventAt && new Date(item.eventAt).getTime() < Date.now(); }).length;
-  document.getElementById('eventBanners').innerHTML = overdue ? '<p class="banner">' + overdue + ' חוגים שעברו ללא דיווח</p>' : '';
+  var banners = [];
+  if (overdue) banners.push(overdue + ' חוגים שעברו ללא דיווח');
+  if (ZoharData.customOrdersReady && !ZoharData.customOrdersReady()) banners.push('הוראות קבע בסכום חופשי יישמרו אחרי עדכון המסד.');
+  document.getElementById('eventBanners').innerHTML = banners.map(function (text) { return '<p class="banner">' + esc(text) + '</p>'; }).join('');
   document.getElementById('eventCards').innerHTML = visible.map(function (item) {
-    return '<button type="button" class="card-btn" data-open-event="' + esc(item.id) + '"><h3>' + esc(addressOf(item) || 'אירוע') + '</h3><p>' + esc(formatWhen(item.eventAt) || 'בלי מועד') + '</p><p>' + eventBadge(item.status) + '</p></button>';
+    return '<button type="button" class="card-btn" data-open-event="' + esc(item.id) + '"><h3>' + esc(addressOf(item) || 'אירוע') + '</h3><p>' + esc(formatWhen(item.eventAt) || 'בלי מועד') + '</p><p>' + eventBadge(item.status) + '</p>' + eventOrderCard(item) + '</button>';
   }).join('') || '<p class="empty">אין אירועים</p>';
 }
 
@@ -1559,14 +1920,165 @@ async function autoAssign() {
     await reloadData(); renderLeads();
   } catch (err) { alert(err.message || 'החלוקה נכשלה'); }
 }
-function confirmSlot(rabbanitId, eventAt) {
-  if (!rabbanitId || !eventAt) return true;
-  var parts = ZoharData.jerusalemParts(eventAt);
-  if (!parts) return true;
-  if (isFree(rabbanitId, parts.key)) return true;
-  var name = rabbanitName(rabbanitId) || 'הרבנית';
-  if (isCallCenter()) { alert(name + ' לא פנויה ביום שנבחר.'); return false; }
-  if (isAdmin()) return confirm(name + ' לא מסומנת כפנויה ביום שנבחר. להמשיך בכל זאת?');
+function sameAssignment(rabbanitId, eventAt, item) {
+  if (!item) return false;
+  var next = ZoharData.jerusalemParts(eventAt);
+  var prev = ZoharData.jerusalemParts(item.eventAt);
+  if (!next || !prev) return false;
+  return (rabbanitId || '') === (item.rabbanit || '') && next.key === prev.key;
+}
+function conflictLabel(hit) {
+  var bits = ['חוג קיים'];
+  if (hit.time) bits.push(hit.time);
+  if (hit.place) bits.push(hit.place);
+  return bits.join(' · ');
+}
+function slotMessage(report) {
+  var name = rabbanitName(report.rabbanitId) || 'הרבנית';
+  var dateLabel = report.key.split('-').reverse().join('.');
+  var lines = [name + ' לא פנויה בתאריך ' + dateLabel + '.'];
+  if (!report.marked) lines.push('היא לא מסומנת כפנויה ביומן הזמינות.');
+  if (report.conflicts.length) lines.push('כבר נקבע לה חוג באותו יום: ' + report.conflicts.map(conflictLabel).join(' | '));
+  return lines.join('\n');
+}
+function slotContext(kind) {
+  if (kind === 'closing') {
+    var closingId = val('closingId');
+    var closing = closingId ? classes.find(function (row) { return row.id === closingId; }) : null;
+    var closingEvent = closingId ? eventForClass(closingId) : null;
+    return {
+      kind: kind,
+      rabbanitId: val('closingRabbanit'),
+      eventAt: val('closingEventAt'),
+      inputId: 'closingEventAt',
+      exclude: { classId: closingId, eventId: closingEvent ? closingEvent.id : '' },
+      original: closing,
+      occupies: true,
+      statusId: 'closingSlotStatus',
+      saveId: 'closingSave',
+      noteId: 'closingOverrideNote',
+      pickId: 'closingPickDate'
+    };
+  }
+  if (kind === 'postpone') {
+    var postponeId = val('postponeId');
+    var postponed = postponeId ? classes.find(function (row) { return row.id === postponeId; }) : null;
+    var postponeEvent = postponeId ? eventForClass(postponeId) : null;
+    return {
+      kind: kind,
+      rabbanitId: postponed ? postponed.rabbanit : '',
+      eventAt: val('postponeAt'),
+      inputId: 'postponeAt',
+      exclude: { classId: postponeId, eventId: postponeEvent ? postponeEvent.id : '' },
+      original: postponed,
+      occupies: val('postponeType') !== 'cancel',
+      statusId: 'postponeSlotStatus',
+      saveId: 'postponeSave',
+      noteId: 'postponeOverrideNote',
+      pickId: 'postponePickDate'
+    };
+  }
+  var eventId = val('eventId');
+  var currentEvent = eventId ? events.find(function (row) { return row.id === eventId; }) : null;
+  var eventStatus = val('eventStatus');
+  return {
+    kind: kind,
+    rabbanitId: val('eventRabbanit'),
+    eventAt: val('eventAt'),
+    inputId: 'eventAt',
+    exclude: { classId: val('eventHomeClass'), eventId: eventId },
+    original: currentEvent,
+    occupies: eventStatus !== 'cancelled' && eventStatus !== 'did_not_happen',
+    statusId: 'eventSlotStatus',
+    saveId: 'eventSave',
+    noteId: 'eventOverrideNote',
+    pickId: 'eventPickDate'
+  };
+}
+function evaluateSlot(ctx) {
+  if (!ctx || !ctx.occupies) return { report: null, block: false, confirmOverride: false };
+  var report = ZoharData.availabilityDecision(dateAvailability, classes, events, ctx.rabbanitId, ctx.eventAt, ctx.exclude);
+  if (!report) return { report: null, block: false, confirmOverride: false };
+  var unchanged = sameAssignment(ctx.rabbanitId, ctx.eventAt, ctx.original);
+  var softened = unchanged && !report.conflicts.length;
+  var problem = !report.ok && !softened;
+  return { report: report, block: problem && !isAdmin(), confirmOverride: problem && isAdmin() };
+}
+function slotBannerHtml(report, inputId, exclude, allowChips) {
+  if (!report) return '';
+  var name = rabbanitName(report.rabbanitId) || 'הרבנית';
+  var dateLabel = report.key.split('-').reverse().join('.');
+  if (report.ok) {
+    return '<div class="slot-banner ok" role="status"><p class="slot-head"><span>' + esc(name) + ' פנויה בתאריך הזה</span><span class="slot-mark" aria-hidden="true">✓</span></p><p>✓ מסומנת כפנויה ביומן התאריכים של הרבניות</p><p>✓ אין לה חוג אחר ביום ' + esc(dateLabel) + '</p><p class="slot-note">מסונכרן עם יומן הזמינות</p></div>';
+  }
+  var reason = '';
+  if (!report.marked && report.conflicts.length) reason = 'היא לא מסומנת כפנויה ביומן ב-' + dateLabel + '. בנוסף, כבר נקבע לה חוג באותו יום:';
+  else if (!report.marked) reason = 'היא לא מסומנת כפנויה ביומן הזמינות בתאריך ' + dateLabel + '.';
+  else reason = 'כבר נקבע לה חוג באותו יום:';
+  var conflicts = report.conflicts.map(function (hit) {
+    return '<p class="conflict-line">' + esc(conflictLabel(hit)) + '</p>';
+  }).join('');
+  var upcoming = '<p class="slot-note">התאריך נקבע בסגירת החוג. דחייה משם מעדכנת גם את האירוע.</p>';
+  if (allowChips !== false) {
+    var chips = ZoharData.nearestOpenDates(dateAvailability, classes, events, report.rabbanitId, {
+      from: todayKey(), skip: report.key, limit: 4, exclude: exclude || {}
+    }).map(function (key) {
+      var parts = key.split('-');
+      var label = String(Number(parts[2])) + '.' + String(Number(parts[1]));
+      return '<button type="button" class="slot-chip" data-slot-date="' + esc(key) + '" data-slot-input="' + esc(inputId) + '">' + esc(label) + '</button>';
+    }).join('');
+    upcoming = chips
+      ? '<p class="slot-sub">התאריכים הפנויים הקרובים שלה:</p><div class="slot-chips">' + chips + '</div><p class="slot-note">לחיצה על תאריך מעבירה את האירוע אליו</p>'
+      : '<p class="slot-note">אין תאריכים פנויים קרובים ביומן.</p>';
+  }
+  return '<div class="slot-banner bad" role="alert"><p class="slot-head"><span>' + esc(name) + ' לא פנויה בתאריך הזה</span><span class="slot-mark bad" aria-hidden="true">✕</span></p><p>' + esc(reason) + '</p>' + conflicts + upcoming + '</div>';
+}
+function paintSlot(kind) {
+  var ctx = slotContext(kind);
+  var state = evaluateSlot(ctx);
+  var dateEditable = ctx.kind !== 'event' || !document.getElementById('eventManualFields').classList.contains('hidden');
+  var status = document.getElementById(ctx.statusId);
+  if (status) status.innerHTML = ctx.occupies ? slotBannerHtml(state.report, ctx.inputId, ctx.exclude, dateEditable) : '';
+  var input = document.getElementById(ctx.inputId);
+  if (input) {
+    input.classList.remove('slot-ok', 'slot-bad');
+    if (state.report) input.classList.add(state.report.ok ? 'slot-ok' : 'slot-bad');
+  }
+  var save = document.getElementById(ctx.saveId);
+  if (save) {
+    save.classList.remove('btn-go', 'btn-blocked');
+    save.disabled = false;
+    save.textContent = 'שמירה';
+    if (state.report && state.report.ok) save.classList.add('btn-go');
+    if (state.block) {
+      save.disabled = true;
+      save.classList.add('btn-blocked');
+      save.textContent = 'שמירה חסומה';
+    }
+  }
+  var pick = document.getElementById(ctx.pickId);
+  if (pick) pick.classList.toggle('hidden', !(state.report && !state.report.ok && dateEditable));
+  var note = document.getElementById(ctx.noteId);
+  if (note) note.classList.toggle('hidden', !state.confirmOverride);
+  if (kind === 'event') placeEventSlot();
+}
+function refreshSlots() {
+  paintSlot('closing');
+  paintSlot('postpone');
+  paintSlot('event');
+}
+function placeEventSlot() {
+  var slot = document.getElementById('eventSlotStatus');
+  var manual = document.getElementById('eventManualFields');
+  if (!slot || !manual) return;
+  if (manual.classList.contains('hidden')) document.getElementById('eventRabbanit').parentNode.appendChild(slot);
+  else document.getElementById('eventAt').parentNode.appendChild(slot);
+}
+function guardSlot(kind) {
+  var state = evaluateSlot(slotContext(kind));
+  if (!state.report || state.report.ok) return true;
+  if (state.block) { alert(slotMessage(state.report)); return false; }
+  if (state.confirmOverride) return confirm(slotMessage(state.report) + '\n\nלאשר שמירה בכל זאת?');
   return true;
 }
 function openClosingModal(id, fromLead) {
@@ -1596,10 +2108,11 @@ function openClosingModal(id, fromLead) {
   document.getElementById('closingPostpone').classList.toggle('hidden', !(item && !item.cancelledAt && (isAdmin() || isCallCenter())));
   document.getElementById('closingDelete').classList.toggle('hidden', !(isAdmin() && item));
   openModal('closingModal');
+  paintSlot('closing');
 }
 async function saveClosingForm(e) {
   e.preventDefault();
-  if (!confirmSlot(val('closingRabbanit'), val('closingEventAt'))) return;
+  if (!guardSlot('closing')) return;
   try {
     await ZoharData.saveHomeClass({
       id: val('closingId') || undefined, leadId: val('closingLead'),
@@ -1607,7 +2120,7 @@ async function saveClosingForm(e) {
       phone: val('closingPhone'), rabbanit: val('closingRabbanit'),
       closedOn: val('closingClosedOn'), eventAt: val('closingEventAt'), closerId: val('closingCloser')
     });
-    await reloadData(); closeModal('closingModal'); renderClosings(); if (!document.getElementById('panel-leads').classList.contains('hidden')) renderLeads();
+    await reloadData(); closeModal('closingModal'); renderSchedule();
   } catch (err) { alert(err.message || 'השמירה נכשלה'); }
 }
 function openPostpone() {
@@ -1618,6 +2131,7 @@ function openPostpone() {
   setVal('postponeAt', toLocalInput(item.eventAt));
   document.getElementById('postponeWhen').classList.remove('hidden');
   openModal('postponeModal');
+  paintSlot('postpone');
 }
 async function savePostpone(e) {
   e.preventDefault();
@@ -1635,7 +2149,7 @@ async function savePostpone(e) {
   };
   if (type === 'postpone') {
     if (!val('postponeAt')) { alert('מלאו תאריך ושעה'); return; }
-    if (!confirmSlot(item.rabbanit, val('postponeAt'))) return;
+    if (!guardSlot('postpone')) return;
     eventAt = val('postponeAt');
     entry.to = new Date(eventAt).toISOString();
   } else {
@@ -1647,8 +2161,88 @@ async function savePostpone(e) {
   payload.scheduleHistory = history;
   try {
     await ZoharData.saveHomeClass(payload);
-    await reloadData(); closeModal('postponeModal'); closeModal('closingModal'); renderClosings();
+    await reloadData(); closeModal('postponeModal'); closeModal('closingModal'); renderSchedule();
   } catch (err) { alert(err.message || 'השמירה נכשלה'); }
+}
+function setOrderMode(mode) {
+  var free = mode !== 'count';
+  eventOrderMode = free ? 'free' : 'count';
+  var countBtn = document.getElementById('orderModeCount');
+  var freeBtn = document.getElementById('orderModeFree');
+  countBtn.classList.toggle('active', !free);
+  freeBtn.classList.toggle('active', free);
+  countBtn.setAttribute('aria-pressed', free ? 'false' : 'true');
+  freeBtn.setAttribute('aria-pressed', free ? 'true' : 'false');
+  countBtn.textContent = free ? 'לפי מספר' : '✓ לפי מספר';
+  freeBtn.textContent = free ? '✓ סכום חופשי' : 'סכום חופשי';
+  document.getElementById('orderCountEntry').classList.toggle('hidden', free);
+  document.getElementById('orderFreeEntry').classList.toggle('hidden', !free);
+}
+function updateOrderLive() {
+  var el = document.getElementById('orderLiveTotal');
+  if (!el) return;
+  var monthly = Math.round(Number(val('orderMonthly')));
+  var months = Math.round(Number(val('orderMonths')));
+  if (!(monthly > 0) || !(months > 0)) {
+    el.textContent = 'הזינו סכום חודשי ומספר חודשים';
+    return;
+  }
+  el.textContent = shekel(monthly) + ' × ' + months + ' חודשים = ' + shekel(monthly * months) + ' סה״כ';
+}
+function renderEventOrderList(readOnly) {
+  var host = document.getElementById('eventOrderList');
+  var count = Math.max(0, Math.round(Number(val('eventOrders')) || 0));
+  var html = '';
+  eventCustomOrders.forEach(function (row, index) {
+    html += '<div class="order-row"><div class="text"><strong>' + esc(shekel(row.monthly)) + ' × ' + row.months + ' חודשים</strong><span>סכום חופשי · סה״כ ' + esc(shekel(row.monthly * row.months)) + '</span></div>';
+    if (!readOnly) html += '<button type="button" class="order-remove" data-remove-custom="' + index + '" aria-label="הסרת הוראת קבע">✕</button>';
+    html += '</div>';
+  });
+  if (count > 0) {
+    html += '<div class="order-row"><div class="text"><strong>הוראות קבע (מספר): ' + count + '</strong><span>ספירה רגילה, כמו היום</span></div>';
+    if (!readOnly) html += '<button type="button" class="order-remove" data-remove-count="1" aria-label="הסרת ספירה לפי מספר">✕</button>';
+    html += '</div>';
+  }
+  host.innerHTML = html;
+}
+function addStandingOrder() {
+  if (eventOrderMode === 'count') {
+    var count = Math.round(Number(val('orderCountDraft')));
+    if (!Number.isFinite(count) || count < 1) { alert('הזינו מספר הוראות קבע'); return; }
+    setVal('eventOrders', count);
+    setVal('orderCountDraft', '');
+  } else {
+    var monthly = Math.round(Number(val('orderMonthly')));
+    var months = Math.round(Number(val('orderMonths')));
+    if (!Number.isFinite(monthly) || monthly < 1) { alert('הזינו סכום חודשי'); return; }
+    if (!Number.isFinite(months) || months < 1) { alert('הזינו מספר חודשים'); return; }
+    eventCustomOrders.push({ monthly: monthly, months: months });
+    setVal('orderMonthly', '');
+    setVal('orderMonths', '');
+    updateOrderLive();
+  }
+  renderEventOrderList(false);
+}
+function takeOrderDraft() {
+  var editor = document.getElementById('eventOrderEditor');
+  if (!editor || editor.classList.contains('hidden')) return true;
+  if (eventOrderMode === 'count') {
+    if (val('orderCountDraft') === '') return true;
+    var count = Math.round(Number(val('orderCountDraft')));
+    if (!Number.isFinite(count) || count < 1) { alert('הזינו מספר הוראות קבע'); return false; }
+    setVal('eventOrders', count);
+    setVal('orderCountDraft', '');
+    return true;
+  }
+  if (val('orderMonthly') === '' && val('orderMonths') === '') return true;
+  var monthly = Math.round(Number(val('orderMonthly')));
+  var months = Math.round(Number(val('orderMonths')));
+  if (!(monthly > 0) || !(months > 0)) { alert('להוספת הוראת קבע בסכום חופשי מלאו סכום חודשי ומספר חודשים, או נקו את השדות'); return false; }
+  eventCustomOrders.push({ monthly: monthly, months: months });
+  setVal('orderMonthly', '');
+  setVal('orderMonths', '');
+  updateOrderLive();
+  return true;
 }
 function openEventModal(id) {
   var item = id ? events.find(function (row) { return row.id === id; }) : null;
@@ -1666,7 +2260,13 @@ function openEventModal(id) {
   fillRabbanitSelect(document.getElementById('eventRabbanit'), item ? item.rabbanit : '', 'ללא רבנית');
   setVal('eventStatus', item ? item.status : 'pending');
   mountFundraiser('event', item);
+  eventCustomOrders = customOrdersOf(item);
   setVal('eventOrders', item ? item.standingOrders : 0);
+  setVal('orderMonthly', '');
+  setVal('orderMonths', '');
+  setVal('orderCountDraft', '');
+  setOrderMode('free');
+  updateOrderLive();
   setVal('eventCash', item ? item.cash : 0);
   var activists = users.filter(function (person) { return person.role === 'activist'; });
   var activistHtml = '<option value="">בלי פעיל</option>' + activists.map(function (person) {
@@ -1679,7 +2279,6 @@ function openEventModal(id) {
   setVal('eventEventCost', item ? item.eventCost : 0);
   setVal('eventOneTime', item ? item.oneTime : 0);
   setVal('eventMonthly', item ? item.monthlyAmount : 0);
-  setVal('eventOrderStart', item ? item.orderStart : '');
   document.getElementById('eventStatusLine').innerHTML = item ? eventBadge(item.status) : '';
   document.getElementById('eventFlags').innerHTML = item && incompleteAddress(item) ? '<p class="banner">כתובת לא שלמה</p>' : '';
   document.getElementById('eventLinks').innerHTML = item ? (phoneLinks(item.phone) + placeLinks(item)) : '';
@@ -1692,11 +2291,19 @@ function openEventModal(id) {
   document.getElementById('eventDelete').classList.toggle('hidden', !(isAdmin() && item));
   var readOnly = isRabbanit();
   document.getElementById('eventSave').classList.toggle('hidden', readOnly);
+  document.getElementById('eventOrderEditor').classList.toggle('hidden', readOnly);
+  var orderHint = document.getElementById('orderSchemaHint');
+  if (orderHint) orderHint.classList.toggle('hidden', readOnly || !ZoharData.customOrdersReady || ZoharData.customOrdersReady());
+  renderEventOrderList(readOnly);
   document.querySelectorAll('#eventForm input, #eventForm select, #eventForm textarea, #eventForm .fund-chevron').forEach(function (el) { el.disabled = readOnly; });
   openModal('eventModal');
+  placeEventSlot();
+  paintSlot('event');
 }
 async function saveEventForm(e) {
   e.preventDefault();
+  if (!guardSlot('event')) return;
+  if (!takeOrderDraft()) return;
   try {
     var fund = readFundraiser('event');
     await ZoharData.saveEvent({
@@ -1707,9 +2314,10 @@ async function saveEventForm(e) {
       standingOrders: val('eventOrders'), cash: val('eventCash'),
       status: val('eventStatus'), activistId: val('eventActivist'),
       cost: val('eventCost'), eventCost: val('eventEventCost'), oneTime: val('eventOneTime'),
-      monthlyAmount: val('eventMonthly'), orderStart: val('eventOrderStart')
+      monthlyAmount: val('eventMonthly'),
+      customStandingOrders: eventCustomOrders.map(function (row) { return { monthly: row.monthly, months: row.months }; })
     });
-    await reloadData(); closeModal('eventModal'); renderEvents();
+    await reloadData(); closeModal('eventModal'); renderSchedule();
   } catch (err) { alert(err.message || 'השמירה נכשלה'); }
 }
 function openReport() {
@@ -1726,11 +2334,23 @@ function openReport() {
   syncReportFields();
   openModal('reportModal');
 }
+function reportCustomNote(item) {
+  var el = document.getElementById('reportCustomNote');
+  if (!el) return;
+  var rows = customOrdersOf(item);
+  if (!rows.length) { el.classList.add('hidden'); el.textContent = ''; return; }
+  var detail = rows.map(function (row) { return shekel(row.monthly) + ' × ' + row.months + ' חודשים'; }).join(', ');
+  el.textContent = val('reportHappened') === 'no'
+    ? 'הוראות בסכום חופשי יימחקו כי החוג לא התקיים: ' + detail
+    : 'נשמרות גם הוראות בסכום חופשי: ' + detail;
+  el.classList.remove('hidden');
+}
 function syncReportFields() {
   var off = val('reportHappened') === 'no';
   document.getElementById('reportOrders').disabled = off;
   document.getElementById('reportCash').disabled = off;
   if (off) { setVal('reportOrders', 0); setVal('reportCash', 0); }
+  reportCustomNote(events.find(function (row) { return row.id === val('reportId'); }));
 }
 async function saveReport(e) {
   e.preventDefault();
@@ -1746,7 +2366,7 @@ async function saveReport(e) {
       fundraiserRabbanitRef: fund.fundraiserRabbanitRef,
       activistId: isAdmin() ? val('reportActivist') : ''
     });
-    await reloadData(); closeModal('reportModal'); closeModal('eventModal'); renderEvents();
+    await reloadData(); closeModal('reportModal'); closeModal('eventModal'); renderSchedule();
   } catch (err) { alert(err.message || 'השמירה נכשלה'); }
 }
 function openRoute() {
@@ -1795,14 +2415,15 @@ function renderSummary() {
   var previous = prevMonth(month);
   var openClasses = classes.filter(function (item) { return !item.cancelledAt; });
   var held = events.filter(function (item) { return item.status === 'held'; });
-  var withOrders = held.filter(function (item) { return item.standingOrders > 0; });
+  var withOrders = held.filter(function (item) { return orderCount(item) > 0; });
   var spend = sum(leads, function (lead) { return lead.cost; });
   var tiles = [
     ['מספר לידים', String(leads.length)],
     ['הוצאות פרסום', money(spend)],
     ['עלות ליד ממוצעת', leads.length ? money(spend / leads.length) : '–'],
     ['חוגים שנסגרו', String(openClasses.length)],
-    ['הוראות קבע', String(sum(held, function (item) { return item.standingOrders; }))],
+    ['הוראות קבע', String(sum(held, orderCount))],
+    ['התחייבות הוראות קבע', money(sum(held, orderCommitment))],
     ['מזומן', money(sum(held, function (item) { return item.cash; }))]
   ];
   var html = '<div class="tiles">' + tiles.map(function (tile) { return '<div class="tile"><b>' + esc(tile[1]) + '</b><span>' + esc(tile[0]) + '</span></div>'; }).join('') + '</div>';
@@ -1813,14 +2434,16 @@ function renderSummary() {
     var groupClasses = classesOf(group.id);
     var groupHeld = eventsOf(group.id, '', true);
     var groupSpend = sum(groupLeads, function (lead) { return lead.cost; });
+    var groupOrders = sum(groupHeld, orderCount);
+    var groupCommit = sum(groupHeld, orderCommitment);
     if (!group.id && !groupLeads.length && !groupClasses.length) return '';
-    return '<tr><td>' + esc(group.name) + '</td><td>' + groupLeads.length + '</td><td>' + esc(money(groupSpend)) + '</td><td>' + (groupLeads.length ? esc(money(groupSpend / groupLeads.length)) : '–') + '</td><td>' + groupClasses.length + '</td><td>' + (groupClasses.length ? esc(money(groupSpend / groupClasses.length)) : '–') + '</td><td>' + sum(groupHeld, function (item) { return item.standingOrders; }) + '</td><td>' + esc(money(sum(groupHeld, function (item) { return item.cash; }))) + '</td></tr>';
+    return '<tr><td>' + esc(group.name) + '</td><td>' + groupLeads.length + '</td><td>' + esc(money(groupSpend)) + '</td><td>' + (groupLeads.length ? esc(money(groupSpend / groupLeads.length)) : '–') + '</td><td>' + groupClasses.length + '</td><td>' + (groupClasses.length ? esc(money(groupSpend / groupClasses.length)) : '–') + '</td><td>' + groupOrders + (groupCommit ? ' · ' + esc(money(groupCommit)) : '') + '</td><td>' + esc(money(sum(groupHeld, function (item) { return item.cash; }))) + '</td></tr>';
   }).join('') + '</tbody></table></div>';
   html += '<h3 class="section-title">לפי חוג בית</h3><div class="table-wrap"><table><thead><tr><th>תאריך</th><th>כתובת</th><th>רבנית</th><th>עלות</th><th>הוראות קבע</th><th>מזומן</th></tr></thead><tbody>';
   html += openClasses.concat(classes.filter(function (item) { return item.cancelledAt; })).map(function (item) {
     var ev = eventForClass(item.id);
     var pending = !ev || ev.status === 'pending' || ev.status === 'cancelled' || item.cancelledAt;
-    return '<tr><td>' + esc(formatWhen(item.eventAt)) + '</td><td>' + esc(addressOf(item) || item.city) + '</td><td>' + esc(item.rabbanit ? (rabbanitName(item.rabbanit) || '') : 'ללא שיוך') + '</td><td>' + esc(money(ev ? ev.cost : 0)) + '</td><td>' + (pending ? '–' : String(ev.standingOrders || 0)) + '</td><td>' + (pending ? '–' : esc(money(ev.cash || 0))) + '</td></tr>';
+    return '<tr><td>' + esc(formatWhen(item.eventAt)) + '</td><td>' + esc(addressOf(item) || item.city) + '</td><td>' + esc(item.rabbanit ? (rabbanitName(item.rabbanit) || '') : 'ללא שיוך') + '</td><td>' + esc(money(ev ? ev.cost : 0)) + '</td><td>' + ordersTableCell(ev, pending) + '</td><td>' + (pending ? '–' : esc(money(ev.cash || 0))) + '</td></tr>';
   }).join('') + '</tbody></table></div>';
   html += '<h3 class="section-title">משפך המרה</h3><p class="hint" style="text-align:right;">האחוז הוא מהשלב הקודם</p><div class="table-wrap"><table><thead><tr><th>שלב</th><th>כמות</th><th>אחוז</th></tr></thead><tbody>';
   html += '<tr><td>לידים</td><td>' + leads.length + '</td><td>–</td></tr>';
@@ -1840,7 +2463,7 @@ function renderSummary() {
     var orders = 0;
     held.forEach(function (ev) {
       var linked = ev.homeClassId ? classById(ev.homeClassId) : null;
-      if (linked && sources[key].ids[linked.leadId]) orders += Number(ev.standingOrders) || 0;
+      if (linked && sources[key].ids[linked.leadId]) orders += orderCount(ev);
     });
     return '<tr><td>' + esc(key) + '</td><td>' + esc(money(sources[key].spend)) + '</td><td>' + orders + '</td><td>' + (orders ? esc(money(sources[key].spend / orders)) : '–') + '</td></tr>';
   }).join('') + '</tbody></table></div>';
@@ -1853,7 +2476,8 @@ function renderSummary() {
       spend: sum(monthLeads, function (lead) { return lead.cost; }),
       classes: monthClasses.length,
       held: monthHeld.length,
-      orders: sum(monthHeld, function (item) { return item.standingOrders; }),
+      orders: sum(monthHeld, orderCount),
+      commit: sum(monthHeld, orderCommitment),
       cash: sum(monthHeld, function (item) { return item.cash; })
     };
   }
@@ -1865,6 +2489,7 @@ function renderSummary() {
     ['חוגים', nowStat.classes, prevStat.classes, false],
     ['חוגים שהתקיימו', nowStat.held, prevStat.held, false],
     ['הוראות קבע', nowStat.orders, prevStat.orders, false],
+    ['התחייבות הוראות קבע', nowStat.commit, prevStat.commit, true],
     ['מזומן', nowStat.cash, prevStat.cash, true]
   ];
   html += '<h3 class="section-title">השוואה לחודש הקודם</h3><div class="table-wrap"><table><thead><tr><th></th><th>חודש זה</th><th>חודש קודם</th><th>שינוי %</th></tr></thead><tbody>';
@@ -1903,7 +2528,7 @@ function renderGoals() {
   var rows = activeRabbaniyot().map(function (row) {
     var goal = goalFor(row.id, month);
     var count = classesOf(row.id, month).length;
-    var orders = sum(eventsOf(row.id, month, true), function (item) { return item.standingOrders; });
+    var orders = sum(eventsOf(row.id, month, true), orderCount);
     var classPct = goal.classesTarget ? Math.min(100, Math.round(count / goal.classesTarget * 100)) : 0;
     var orderPct = goal.ordersTarget ? Math.min(100, Math.round(orders / goal.ordersTarget * 100)) : 0;
     return '<article class="card"><h3>' + esc(row.name) + '</h3><p>חוגים ' + count + ' / ' + esc(goal.classesTarget) + '</p><div class="bar"><i style="width:' + classPct + '%"></i></div><p>הוראות קבע ' + orders + ' / ' + esc(goal.ordersTarget) + '</p><div class="bar"><i style="width:' + orderPct + '%"></i></div><div class="form-group"><label>יעד חוגים</label><input data-goal-classes="' + esc(row.id) + '" data-month="' + esc(monthDate) + '" type="number" min="0" value="' + esc(goal.classesTarget) + '"></div><div class="form-group"><label>יעד הוראות קבע</label><input data-goal-orders="' + esc(row.id) + '" type="number" min="0" value="' + esc(goal.ordersTarget) + '"></div></article>';
@@ -1925,7 +2550,7 @@ function renderGoals() {
   var held = events.filter(function (item) { return item.status === 'held' && monthKey(item.eventAt) === month; });
   var byRabbanit = activeRabbaniyot().map(function (row) {
     var list = held.filter(function (item) { return item.rabbanit === row.id; });
-    return { name: row.name, classes: list.length, orders: sum(list, function (item) { return item.standingOrders; }) };
+    return { name: row.name, classes: list.length, orders: sum(list, orderCount) };
   });
   var activistMap = {};
   var fundMap = {};
@@ -1933,12 +2558,12 @@ function renderGoals() {
     var activist = personName(item.activistId) || 'בלי פעיל';
     if (!activistMap[activist]) activistMap[activist] = { name: activist, classes: 0, orders: 0 };
     activistMap[activist].classes += 1;
-    activistMap[activist].orders += Number(item.standingOrders) || 0;
+    activistMap[activist].orders += orderCount(item);
     var key = fundraiserKey(item);
     if (!key) return;
     if (!fundMap[key]) fundMap[key] = { name: fundraiserLabel(item, key), classes: 0, orders: 0, cash: 0, rebbetzin: key.indexOf('r:') === 0 };
     fundMap[key].classes += 1;
-    fundMap[key].orders += Number(item.standingOrders) || 0;
+    fundMap[key].orders += orderCount(item);
     fundMap[key].cash += Number(item.cash) || 0;
   });
   var fundHtml = rank('דירוג מתרימים', Object.keys(fundMap).map(function (key) { return fundMap[key]; }), { cash: true });
@@ -1978,15 +2603,31 @@ function calendarRabbaniyot() {
 function isFree(rabbanitId, key) {
   return dateAvailability.some(function (row) { return row.rabbanitId === rabbanitId && row.onDate === key; });
 }
-function freeOn(key) {
-  return calendarRabbaniyot().filter(function (person) { return isFree(person.id, key); });
-}
 function bookingsOn(rabbanitId, key) {
-  return classes.filter(function (item) {
-    if (item.cancelledAt || item.rabbanit !== rabbanitId) return false;
-    var parts = ZoharData.jerusalemParts(item.eventAt);
-    return !!(parts && parts.key === key);
+  return ZoharData.bookingConflicts(classes, events, rabbanitId, key, {});
+}
+function viewedCalPeople(all) {
+  if (!calFilter) return all;
+  var picked = all.filter(function (person) { return person.id === calFilter; });
+  return picked.length ? picked : all;
+}
+function setCalMonth(year, month) {
+  var now = ZoharData.jerusalemParts(new Date());
+  calOffset = (year * 12 + (month - 1)) - (Number(now.year) * 12 + (Number(now.month) - 1));
+}
+function monthHasMark(year, month, people) {
+  var prefix = year + '-' + String(month).padStart(2, '0');
+  var ids = {};
+  people.forEach(function (person) { ids[person.id] = true; });
+  return dateAvailability.some(function (row) {
+    return ids[row.rabbanitId] && String(row.onDate || '').slice(0, 7) === prefix;
   });
+}
+function renderSchedule() {
+  if (!document.getElementById('panel-closings').classList.contains('hidden')) renderClosings();
+  if (!document.getElementById('panel-events').classList.contains('hidden')) renderEvents();
+  if (!document.getElementById('panel-calendar').classList.contains('hidden')) renderCalendar();
+  if (!document.getElementById('panel-leads').classList.contains('hidden')) renderLeads();
 }
 function calMonth() {
   var now = ZoharData.jerusalemParts(new Date());
@@ -2019,36 +2660,121 @@ function shortDate(key) {
   var parts = String(key || '').split('-');
   return parts.length === 3 ? parts[2] + '.' + parts[1] : key;
 }
+function hebrewOf(key) {
+  if (typeof ZoharHebrew === 'undefined') return null;
+  return ZoharHebrew.fromKey(key);
+}
+function renderMonthStrip(month, people) {
+  var now = ZoharData.jerusalemParts(new Date());
+  var nowKey = now.year + '-' + now.month;
+  var html = '<div class="month-strip">';
+  for (var delta = -5; delta <= 8; delta++) {
+    var cursor = new Date(Date.UTC(month.year, month.month - 1 + delta, 1));
+    var y = cursor.getUTCFullYear();
+    var m = cursor.getUTCMonth() + 1;
+    var key = y + '-' + String(m).padStart(2, '0');
+    var active = delta === 0;
+    html += '<button type="button" class="month-pill' + (active ? ' active' : '') + '" data-cal-month="' + key + '" aria-pressed="' + (active ? 'true' : 'false') + '">';
+    html += '<span class="m">' + HE_MONTHS[m - 1] + '</span><span class="y">' + y + '</span>';
+    if (key === nowKey) html += '<span class="now">נוכחי</span>';
+    if (monthHasMark(y, m, people)) html += '<i class="dot"></i>';
+    html += '</button>';
+  }
+  return html + '</div>';
+}
+function renderCalFilters(all) {
+  var html = '<div class="cal-filters"><button type="button" class="pill' + (calFilter ? '' : ' active') + '" data-cal-filter="">כל הרבניות</button>';
+  all.forEach(function (person) {
+    html += '<button type="button" class="pill' + (calFilter === person.id ? ' active' : '') + '" data-cal-filter="' + esc(person.id) + '">' + esc(person.name) + '</button>';
+  });
+  return html + '</div>';
+}
+function renderCalLegend() {
+  return '<div class="cal-legend"><span><i class="swatch today"></i> היום</span><span><i class="swatch taken"></i> חוג שכבר נקבע</span><span><i class="swatch open"></i> יום עם רבנית פנויה</span><span><i class="swatch holy"></i> חג / מועד</span></div>';
+}
+function renderDayDetail(key, people) {
+  if (!key) return '';
+  var month = calMonth();
+  var prefix = month.year + '-' + String(month.month).padStart(2, '0');
+  if (key.slice(0, 7) !== prefix) return '';
+  var weekday = new Date(Date.UTC(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1, Number(key.slice(8, 10)))).getUTCDay();
+  var shown = key.split('-').reverse().join('.');
+  var free = people.filter(function (person) { return isFree(person.id, key); });
+  var heb = hebrewOf(key);
+  var hols = heb ? ZoharHebrew.observances(heb) : [];
+  var html = '<article class="day-card" id="calDetail"><h3>יום ' + DAY_SHORT[weekday] + ' <span class="when">' + esc(shown) + '</span></h3>';
+  if (heb) html += '<p class="heb-line">' + esc(ZoharHebrew.fullLine(heb)) + '</p>';
+  if (hols.length) html += '<div class="holy-pills">' + hols.map(function (item) { return '<span class="holy-pill">' + esc(item.detail) + '</span>'; }).join('') + '</div>';
+  if (free.length === 1) html += '<p class="free-line">פנויה: ' + esc(free[0].name) + '</p>';
+  else if (free.length) html += '<p class="free-line">פנויות: ' + esc(free.map(function (person) { return person.name; }).join(', ')) + '</p>';
+  else html += '<p class="empty">אין רבנית פנויה ביום הזה</p>';
+  var booked = false;
+  people.forEach(function (person) {
+    bookingsOn(person.id, key).forEach(function (hit) {
+      booked = true;
+      html += '<p class="busy-line">כבר נקבע: חוג עם ' + esc(person.name) + ' · ' + esc(hit.time || '') + (hit.place ? ' · ' + esc(hit.place) : '') + '</p>';
+    });
+  });
+  if (!booked) html += '<p class="empty">לא נקבעו חוגים ביום הזה</p>';
+  if (!(key < todayKey()) || isAdmin()) {
+    var target = calFilter || (free.length === 1 ? free[0].id : (isRabbanit() ? myRabbanitId() : ''));
+    html += '<button type="button" class="btn cal-book" data-cal-book="' + esc(target) + '" data-cal-date="' + esc(key) + '">סגירת חוג בתאריך זה</button>';
+  }
+  if (isAdmin()) {
+    html += '<div class="admin-marks">' + people.map(function (person) {
+      var on = isFree(person.id, key);
+      return '<button type="button" class="btn ' + (on ? '' : 'btn-outline') + '" data-toggle-free="' + esc(person.id) + '" data-cal-date="' + esc(key) + '">' + esc(person.name) + (on ? ' · פנויה' : ' · סמנו כפנויה') + '</button>';
+    }).join('') + '</div>';
+  }
+  return html + '</article>';
+}
 function renderCalendar() {
   var host = document.getElementById('calendarBody');
-  var people = calendarRabbaniyot();
+  var all = calendarRabbaniyot();
+  var people = viewedCalPeople(all);
   var month = calMonth();
   var html = '';
+  if (!calDay) calDay = todayKey();
   if (!ZoharData.schemaReady()) html += '<p class="banner">הזמינות המלאה מחכה לעדכון המסד. בינתיים מוצגים החוגים שכבר נקבעו.</p>';
-  if (isRabbanit() && !people.length) {
+  if (isRabbanit() && !all.length) {
     host.innerHTML = html + '<p class="empty">הרבנית לא משויכת לרשימה.</p>';
     return;
   }
-  html += '<div class="actions"><button type="button" class="btn btn-outline" data-cal-shift="-1">חודש קודם</button><strong>' + esc(monthTitle(month.year, month.month)) + '</strong><button type="button" class="btn btn-outline" data-cal-shift="1">חודש הבא</button></div>';
-  html += '<div class="chips"><button type="button" class="chip' + (calMode === 'month' ? ' active' : '') + '" data-cal-mode="month">לפי חודש</button><button type="button" class="chip' + (calMode === 'rabbanit' ? ' active' : '') + '" data-cal-mode="rabbanit">לפי רבנית</button></div>';
+  var span = typeof ZoharHebrew !== 'undefined' ? ZoharHebrew.monthSpan(month.year, month.month) : '';
+  html += '<div class="cal-nav"><div class="cal-nav-cluster"><button type="button" class="cal-arrow" data-cal-shift="-1" aria-label="חודש קודם">›</button><button type="button" class="cal-today" data-cal-today>היום</button></div><div class="cal-title-wrap"><strong class="cal-title">' + esc(monthTitle(month.year, month.month)) + '</strong>' + (span ? '<span class="cal-heb-span">' + esc(span) + '</span>' : '') + '</div><button type="button" class="cal-arrow" data-cal-shift="1" aria-label="חודש הבא">‹</button></div>';
+  html += renderMonthStrip(month, people);
+  html += renderCalFilters(all);
+  html += '<div class="cal-modes"><button type="button" class="chip' + (calMode === 'month' ? ' active' : '') + '" data-cal-mode="month">לפי חודש</button><button type="button" class="chip' + (calMode === 'rabbanit' ? ' active' : '') + '" data-cal-mode="rabbanit">לפי רבנית</button></div>';
   if (calMode === 'rabbanit') html += renderCalendarByRabbanit(people, month);
-  else html += renderCalendarMonth(people, month);
+  else {
+    html += renderCalendarMonth(people, month);
+    html += renderCalLegend();
+    html += renderDayDetail(calDay, people);
+  }
   host.innerHTML = html;
+  var activePill = host.querySelector('.month-pill.active');
+  if (activePill && activePill.scrollIntoView) activePill.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
 function renderCalendarMonth(people, month) {
-  var heads = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
   var today = todayKey();
-  var html = '<div class="cal-grid">' + heads.map(function (name) { return '<div class="cal-head">' + name + '</div>'; }).join('');
+  var html = '<div class="cal-grid">' + DAY_SHORT.map(function (name) { return '<div class="cal-head">' + name + '</div>'; }).join('');
   monthCells(month.year, month.month).forEach(function (cell) {
     if (!cell) { html += '<div class="cal-day pad"></div>'; return; }
+    var heb = hebrewOf(cell.key);
+    var hols = heb ? ZoharHebrew.observances(heb) : [];
     var open = [];
     var taken = 0;
     people.forEach(function (person) {
       taken += bookingsOn(person.id, cell.key).length;
       if (isFree(person.id, cell.key)) open.push(person);
     });
-    var cls = 'cal-day' + (open.length ? ' open' : '') + (cell.key === today ? ' today' : '');
-    html += '<button type="button" class="' + cls + '" data-cal-day="' + esc(cell.key) + '"><span class="num">' + cell.day + '</span>';
+    var cls = 'cal-day' + (open.length ? ' open' : '') + (cell.key === today ? ' today' : '') + (cell.key === calDay ? ' selected' : '');
+    var label = String(cell.day) + (heb ? ' ' + ZoharHebrew.fullLine(heb) : '');
+    if (hols.length) label += ', ' + hols.map(function (item) { return item.detail; }).join(', ');
+    html += '<button type="button" class="' + cls + '" data-cal-day="' + esc(cell.key) + '" aria-pressed="' + (cell.key === calDay ? 'true' : 'false') + '" aria-label="' + esc(label) + '">';
+    html += '<span class="num">' + cell.day + '</span>';
+    if (heb) html += '<span class="heb">' + esc(ZoharHebrew.dayCell(heb, cell.day)) + '</span>';
+    hols.forEach(function (item) { html += '<span class="cal-pill">' + esc(item.label) + '</span>'; });
     if (open.length === 1) html += '<span class="meta">' + esc(open[0].name) + '</span>';
     else if (open.length) html += '<span class="meta">' + open.length + ' פנויות</span>';
     if (taken === 1) html += '<span class="taken">תפוס</span>';
@@ -2063,65 +2789,44 @@ function renderCalendarByRabbanit(people, month) {
     var chips = cells.map(function (cell) {
       var on = isFree(person.id, cell.key);
       if (!isAdmin() && !on) return '';
-      var cls = 'chip' + (on ? ' active' : '');
-      if (isAdmin()) return '<button type="button" class="' + cls + '" data-toggle-free="' + esc(person.id) + '" data-cal-date="' + esc(cell.key) + '">' + cell.day + '</button>';
-      return '<span class="chip active">' + cell.day + '</span>';
+      var heb = hebrewOf(cell.key);
+      var hols = heb ? ZoharHebrew.observances(heb) : [];
+      var cls = 'chip heb-chip' + (on ? ' active' : '') + (hols.length ? ' holy' : '');
+      var inner = '<b>' + cell.day + '</b>' + (heb ? '<small>' + esc(ZoharHebrew.dayCell(heb, cell.day)) + '</small>' : '');
+      var title = heb ? ZoharHebrew.fullLine(heb) : cell.key;
+      if (hols.length) title += ' · ' + hols.map(function (item) { return item.detail; }).join(' · ');
+      if (isAdmin()) return '<button type="button" class="' + cls + '" title="' + esc(title) + '" data-toggle-free="' + esc(person.id) + '" data-cal-date="' + esc(cell.key) + '">' + inner + '</button>';
+      return '<span class="' + cls + '" title="' + esc(title) + '">' + inner + '</span>';
     }).join('');
     return '<article class="card"><h3>' + esc(person.name) + (person.active === false ? ' (לא פעילה)' : '') + '</h3><p>' + (isAdmin() ? 'לחצו על יום כדי לסמן שהרבנית פנויה.' : 'ימים פנויים החודש') + '</p><div class="chips">' + (chips || '<span class="empty">אין ימים פנויים</span>') + '</div></article>';
   }).join('') || '<p class="empty">אין רבניות</p>';
 }
-function openCalDay(key) {
-  var weekday = new Date(Date.UTC(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1, Number(key.slice(8, 10)))).getUTCDay();
-  var past = key < todayKey();
-  var people = calendarRabbaniyot();
-  var free = freeOn(key);
-  document.getElementById('calDayTitle').textContent = DAY_NAMES[weekday] + ' ' + key.split('-').reverse().join('.');
-  var html = '<h3 class="section-title">רבניות פנויות</h3>';
-  html += free.length
-    ? free.map(function (person) {
-      if (past) return '<p class="who">' + esc(person.name) + '</p>';
-      return '<button type="button" class="who" data-cal-book="' + esc(person.id) + '" data-cal-date="' + esc(key) + '">' + esc(person.name) + '</button>';
-    }).join('')
-    : '<p class="empty">אין רבנית פנויה ביום הזה</p>';
-  var booked = [];
-  people.forEach(function (person) {
-    bookingsOn(person.id, key).forEach(function (item) {
-      var parts = ZoharData.jerusalemParts(item.eventAt);
-      booked.push('<p><span class="badge warn">תפוס</span> ' + esc(person.name) + ' · ' + esc((parts && parts.time) || '') + ' · ' + esc(addressOf(item) || item.city || '') + '</p>');
-    });
-  });
-  if (booked.length) html += '<h3 class="section-title">חוגים שכבר נקבעו</h3>' + booked.join('');
-  if (isAdmin()) {
-    html += '<h3 class="section-title">סימון ימים</h3>';
-    html += people.map(function (person) {
-      var on = isFree(person.id, key);
-      return '<button type="button" class="btn ' + (on ? '' : 'btn-outline') + '" data-toggle-free="' + esc(person.id) + '" data-cal-date="' + esc(key) + '">' + esc(person.name) + (on ? ' · פנויה' : ' · סמנו כפנויה') + '</button>';
-    }).join('');
-  }
-  document.getElementById('calDayBody').innerHTML = html;
-  openModal('calDayModal');
-}
 function bookFromCalendar(rabbanitId, key) {
-  if (!isFree(rabbanitId, key) && !isAdmin()) return;
   var time = '20:00';
   closeModal('calDayModal');
   openClosingModal();
-  setVal('closingRabbanit', rabbanitId);
+  if (rabbanitId) setVal('closingRabbanit', rabbanitId);
   setVal('closingEventAt', key + 'T' + time);
   setVal('closingClosedOn', today());
+  paintSlot('closing');
 }
 function renderMe() {
   var mine = myRabbanitId();
   var myLeads = leads.filter(function (lead) { return lead.rabbanit === mine; });
   var myClasses = classes.filter(function (item) { return item.rabbanit === mine && !item.cancelledAt; });
   var myHeld = events.filter(function (item) { return item.rabbanit === mine && item.status === 'held'; });
-  var html = '<div class="tiles"><div class="tile"><b>' + myLeads.length + '</b><span>לידים</span></div><div class="tile"><b>' + myClasses.length + '</b><span>חוגים</span></div><div class="tile"><b>' + myHeld.length + '</b><span>חוגים שהתקיימו</span></div><div class="tile"><b>' + sum(myHeld, function (item) { return item.standingOrders; }) + '</b><span>הוראות קבע</span></div></div>';
+  var html = '<div class="tiles"><div class="tile"><b>' + myLeads.length + '</b><span>לידים</span></div><div class="tile"><b>' + myClasses.length + '</b><span>חוגים</span></div><div class="tile"><b>' + myHeld.length + '</b><span>חוגים שהתקיימו</span></div><div class="tile"><b>' + sum(myHeld, orderCount) + '</b><span>הוראות קבע</span></div></div>';
   var days = weekKeys();
   html += '<div class="actions"><button type="button" class="btn btn-outline" id="weekPrev">שבוע קודם</button><button type="button" class="btn btn-outline" id="weekNext">שבוע הבא</button></div>';
   html += '<h3 class="section-title">יומן שבועי</h3>';
   html += days.map(function (key, index) {
     var items = myClasses.filter(function (item) { var parts = ZoharData.jerusalemParts(item.eventAt); return parts && parts.key === key; });
-    return '<h3 class="group-title">' + DAY_NAMES[index] + ' ' + esc(key.split('-').reverse().join('.')) + '</h3>' + (items.map(function (item) {
+    var heb = typeof ZoharHebrew !== 'undefined' ? ZoharHebrew.fromKey(key) : null;
+    var hols = heb ? ZoharHebrew.observances(heb) : [];
+    var head = '<h3 class="group-title">' + DAY_NAMES[index] + ' ' + esc(key.split('-').reverse().join('.')) + '</h3>';
+    if (heb) head += '<p class="hebrew-hint">' + esc(ZoharHebrew.fullLine(heb)) + '</p>';
+    if (hols.length) head += '<div class="holy-pills">' + hols.map(function (item) { return '<span class="holy-pill">' + esc(item.detail) + '</span>'; }).join('') + '</div>';
+    return head + (items.map(function (item) {
       var parts = ZoharData.jerusalemParts(item.eventAt);
       return '<p>' + esc((parts && parts.time) || '') + ' · ' + esc(addressOf(item) || item.city || '') + '</p>';
     }).join('') || '<p class="empty">אין חוג</p>');
@@ -2171,7 +2876,7 @@ function exportLeads() {
   downloadCsv('leads.csv', rows);
 }
 function exportClasses() {
-  var rows = [['תאריך חוג', 'שעה', 'שם/כתובת', 'טלפון', 'עיר', 'רחוב', 'מספר בית', 'רבנית', 'פעיל', 'מתרים', 'סטטוס', 'הוראות קבע', 'מזומן', 'עלות']];
+  var rows = [['תאריך חוג', 'שעה', 'שם/כתובת', 'טלפון', 'עיר', 'רחוב', 'מספר בית', 'רבנית', 'פעיל', 'מתרים', 'סטטוס', 'הוראות קבע', 'מזומן', 'עלות', 'פירוט הוראות קבע', 'התחייבות הוראות קבע']];
   classes.forEach(function (item) {
     var ev = eventForClass(item.id);
     var parts = item.eventAt ? ZoharData.jerusalemParts(item.eventAt) : null;
@@ -2183,9 +2888,11 @@ function exportClasses() {
       ev ? (personName(ev.activistId) || '') : '',
       ev ? fundraiserExportName(ev) : '',
       item.cancelledAt ? 'בוטל' : (ev ? eventStatusLabel(ev.status) : ''),
-      ev ? ev.standingOrders : '',
+      ev ? orderCount(ev) : '',
       ev ? ev.cash : '',
-      ev ? ev.cost : ''
+      ev ? ev.cost : '',
+      ev ? orderExportDetail(ev) : '',
+      ev ? orderCommitment(ev) : ''
     ]);
   });
   downloadCsv('classes.csv', rows);
@@ -2322,9 +3029,7 @@ async function doLogout() {
   leads = []; classes = []; events = []; users = []; rabbaniyot = []; availability = []; dateAvailability = []; goals = []; serverDupes = null;
   document.body.dataset.role = '';
   closeModal('settingsModal');
-  document.getElementById('app').classList.add('hidden');
-  document.getElementById('lockScreen').classList.add('hidden');
-  document.getElementById('loginScreen').classList.remove('hidden');
+  showLogin();
   document.getElementById('loginPass').value = '';
 }
 
@@ -2395,19 +3100,32 @@ async function toggleFree(id, key) {
     else await ZoharData.saveDateAvailability(id, key);
     await reloadData();
     renderCalendar();
-    if (document.getElementById('calDayModal').classList.contains('active')) openCalDay(key);
   } catch (err) { alert(err.message || 'השמירה נכשלה'); }
 }
 document.getElementById('calendarBody').addEventListener('click', function (e) {
   var toggle = e.target.closest('[data-toggle-free]');
   if (toggle) { toggleFree(toggle.getAttribute('data-toggle-free'), toggle.getAttribute('data-cal-date')); return; }
+  var monthBtn = e.target.closest('[data-cal-month]');
+  if (monthBtn) {
+    var parts = monthBtn.getAttribute('data-cal-month').split('-');
+    setCalMonth(Number(parts[0]), Number(parts[1]));
+    renderCalendar();
+    return;
+  }
+  if (e.target.closest('[data-cal-today]')) { calOffset = 0; calDay = todayKey(); renderCalendar(); return; }
   var shift = e.target.closest('[data-cal-shift]');
+  if (shift) { calOffset += Number(shift.getAttribute('data-cal-shift')); renderCalendar(); return; }
   var mode = e.target.closest('[data-cal-mode]');
+  if (mode) { calMode = mode.getAttribute('data-cal-mode'); renderCalendar(); return; }
+  var filter = e.target.closest('[data-cal-filter]');
+  if (filter) { calFilter = filter.getAttribute('data-cal-filter') || ''; renderCalendar(); return; }
+  var book = e.target.closest('[data-cal-book]');
+  if (book) { bookFromCalendar(book.getAttribute('data-cal-book'), book.getAttribute('data-cal-date')); return; }
   var day = e.target.closest('[data-cal-day]');
-  if (shift) { calOffset += Number(shift.getAttribute('data-cal-shift')); renderCalendar(); }
-  if (mode) { calMode = mode.getAttribute('data-cal-mode'); renderCalendar(); }
-  if (day) openCalDay(day.getAttribute('data-cal-day'));
+  if (day) { calDay = day.getAttribute('data-cal-day'); renderCalendar(); }
 });
+document.addEventListener('input', function (e) { if (e.target) syncHebrewHint(e.target); });
+document.addEventListener('change', function (e) { if (e.target) syncHebrewHint(e.target); });
 document.getElementById('calDayBody').addEventListener('click', function (e) {
   var toggle = e.target.closest('[data-toggle-free]');
   var book = e.target.closest('[data-cal-book]');
@@ -2435,14 +3153,39 @@ document.getElementById('closingLead').addEventListener('change', function () {
   if (!val('closingCity')) setVal('closingCity', lead.city);
   if (!val('closingPhone')) setVal('closingPhone', lead.phone);
   if (!isRabbanit() && lead.rabbanit) setVal('closingRabbanit', lead.rabbanit);
+  paintSlot('closing');
 });
 document.getElementById('closingPostpone').addEventListener('click', openPostpone);
 document.getElementById('closingDelete').addEventListener('click', function () {
   var id = val('closingId');
-  if (id && confirm('למחוק את הסגירה?')) ZoharData.deleteHomeClass(id).then(reloadData).then(function () { closeModal('closingModal'); renderClosings(); }).catch(function (err) { alert(err.message); });
+  if (id && confirm('למחוק את הסגירה?')) ZoharData.deleteHomeClass(id).then(reloadData).then(function () { closeModal('closingModal'); renderSchedule(); }).catch(function (err) { alert(err.message); });
 });
 document.getElementById('postponeType').addEventListener('change', function () {
   document.getElementById('postponeWhen').classList.toggle('hidden', val('postponeType') === 'cancel');
+  paintSlot('postpone');
+});
+['closingRabbanit', 'closingEventAt', 'postponeAt', 'eventRabbanit', 'eventAt', 'eventStatus'].forEach(function (id) {
+  var field = document.getElementById(id);
+  field.addEventListener('input', refreshSlots);
+  field.addEventListener('change', refreshSlots);
+});
+document.body.addEventListener('click', function (e) {
+  var chip = e.target.closest('[data-slot-date]');
+  if (chip) {
+    var inputId = chip.getAttribute('data-slot-input');
+    var picked = chip.getAttribute('data-slot-date');
+    var current = val(inputId);
+    var time = '20:00';
+    var found = String(current || '').match(/T(\d{2}:\d{2})/);
+    if (found) time = found[1];
+    setVal(inputId, picked + 'T' + time);
+    refreshSlots();
+    return;
+  }
+  var focusBtn = e.target.closest('[data-slot-focus]');
+  if (!focusBtn) return;
+  var input = document.getElementById(focusBtn.getAttribute('data-slot-focus'));
+  if (input) input.focus();
 });
 document.getElementById('postponeForm').addEventListener('submit', savePostpone);
 document.getElementById('postponeCancel').addEventListener('click', function () { closeModal('postponeModal'); });
@@ -2453,11 +3196,27 @@ document.getElementById('eventCards').addEventListener('click', function (e) {
   if (open) openEventModal(open.getAttribute('data-open-event'));
 });
 document.getElementById('eventForm').addEventListener('submit', saveEventForm);
+document.getElementById('orderModeCount').addEventListener('click', function () { setOrderMode('count'); });
+document.getElementById('orderModeFree').addEventListener('click', function () { setOrderMode('free'); });
+document.getElementById('addStandingOrder').addEventListener('click', addStandingOrder);
+document.getElementById('orderMonthly').addEventListener('input', updateOrderLive);
+document.getElementById('orderMonths').addEventListener('input', updateOrderLive);
+document.getElementById('eventOrderList').addEventListener('click', function (e) {
+  var custom = e.target.closest('[data-remove-custom]');
+  var counted = e.target.closest('[data-remove-count]');
+  if (custom) {
+    eventCustomOrders.splice(Number(custom.getAttribute('data-remove-custom')), 1);
+    renderEventOrderList(false);
+  } else if (counted) {
+    setVal('eventOrders', 0);
+    renderEventOrderList(false);
+  }
+});
 document.getElementById('eventCancel').addEventListener('click', function () { closeModal('eventModal'); });
 document.getElementById('eventReport').addEventListener('click', openReport);
 document.getElementById('eventDelete').addEventListener('click', function () {
   var id = val('eventId');
-  if (id && confirm('למחוק את האירוע?')) ZoharData.deleteEvent(id).then(reloadData).then(function () { closeModal('eventModal'); renderEvents(); }).catch(function (err) { alert(err.message); });
+  if (id && confirm('למחוק את האירוע?')) ZoharData.deleteEvent(id).then(reloadData).then(function () { closeModal('eventModal'); renderSchedule(); }).catch(function (err) { alert(err.message); });
 });
 document.getElementById('reportHappened').addEventListener('change', syncReportFields);
 document.getElementById('reportForm').addEventListener('submit', saveReport);
@@ -2599,7 +3358,15 @@ applyTheme();
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
   if ((localStorage.getItem(THEME_KEY) || 'system') === 'system') applyTheme('system');
 });
-var appReady = ZoharData.init().then(function () { return resumeSession(); }).catch(function (err) { initError = err; });
+var appReady = ZoharData.init().then(function () { return resumeSession(); }).catch(function (err) {
+  initError = err;
+  showLogin((err && err.message) || 'לא הצלחנו לטעון את החשבון. נסו שוב.');
+});
+setTimeout(function () {
+  var boot = document.getElementById('bootScreen');
+  if (!boot || boot.classList.contains('hidden')) return;
+  showLogin('הטעינה נמשכת יותר מדי. בדקו את החיבור ונסו שוב.');
+}, 20000);
 (function setupInstall() {
   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
