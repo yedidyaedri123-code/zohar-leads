@@ -16,8 +16,12 @@
   var PHONE_HINT = 'מספר הטלפון אינו תקין. יש להזין מספר ישראלי, למשל 052-1234567';
   var SCHEMA_HINT = 'חסר עדכון במסד הנתונים. יש להחיל את המיגרציה.';
 
+  var LEAD_SYNC = 'id,name,city,phone,rabbanit_ref,closer_id,status,notes,created_at,treatment_status,reminder_at,agent_id,source,cost,arrived_at,ad_name,campaign_name,rabbaniyot(name)';
   var LEAD_EXTENDED = 'id,name,city,phone,rabbanit_ref,closer_id,status,notes,created_at,treatment_status,reminder_at,agent_id,source,cost,arrived_at,rabbaniyot(name)';
   var LEAD_BASE = 'id,name,city,phone,rabbanit_ref,closer_id,status,notes,created_at,rabbaniyot(name)';
+  // Public VAPID key for Web Push. The matching private key lives only in
+  // Supabase Edge Function secrets (VAPID_PRIVATE_KEY).
+  var VAPID_PUBLIC_KEY = 'BCr3byu88RNjtUYZ29GE7IzUKb14vci4c-evhTw9hvTPiFL6qAUviZlXPpYZtbm8F6ooyDj7oS8XrD5zWBkrttw';
   var CLASS_EXTENDED = 'id,lead_id,city,street,house_number,phone,rabbanit_ref,closer_id,closed_on,event_at,cancelled_at,cancel_reason,schedule_history,rabbaniyot(name)';
   var CLASS_BASE = 'id,lead_id,city,street,house_number,phone,rabbanit_ref,closer_id,closed_on,event_at,rabbaniyot(name)';
   // events.rabbanit_ref and events.fundraiser_rabbanit_ref both reference rabbaniyot.
@@ -336,7 +340,9 @@
       agentId: row.agent_id || '',
       source: row.source || '',
       cost: num(row.cost, 0),
-      arrivedAt: row.arrived_at || row.created_at || ''
+      arrivedAt: row.arrived_at || row.created_at || '',
+      adName: row.ad_name || '',
+      campaignName: row.campaign_name || ''
     };
   }
 
@@ -713,7 +719,10 @@
     await init();
     requireUser();
     if (profile.role === 'activist') return [];
-    var res = await client.from('leads').select(LEAD_EXTENDED).order('created_at', { ascending: false });
+    var res = await client.from('leads').select(LEAD_SYNC).order('created_at', { ascending: false });
+    if (res.error && missingColumn(res.error)) {
+      res = await client.from('leads').select(LEAD_EXTENDED).order('created_at', { ascending: false });
+    }
     if (res.error && missingColumn(res.error)) {
       schemaReady = false;
       res = await client.from('leads').select(LEAD_BASE).order('created_at', { ascending: false });
@@ -1278,6 +1287,44 @@
     });
   }
 
+  function vapidPublicKey() {
+    return VAPID_PUBLIC_KEY;
+  }
+
+  function savePushSubscription(input) {
+    return enqueue(async function () {
+      await init();
+      requireUser();
+      input = input || {};
+      var endpoint = String(input.endpoint || '').trim();
+      var p256dh = String(input.p256dh || '').trim();
+      var auth = String(input.auth || '').trim();
+      if (!endpoint || !p256dh || !auth) throw new Error('חסרים פרטי ההתראות');
+      var res = await client.rpc('save_push_subscription', {
+        p_endpoint: endpoint,
+        p_p256dh: p256dh,
+        p_auth: auth,
+        p_user_agent: String(input.userAgent || '').slice(0, 300)
+      });
+      if (res.error && /could not find the function|does not exist|schema cache/i.test(res.error.message || '')) {
+        throw new Error(SCHEMA_HINT);
+      }
+      if (res.error) throw translate(res.error);
+    });
+  }
+
+  function deletePushSubscription(endpoint) {
+    return enqueue(async function () {
+      await init();
+      requireUser();
+      var value = String(endpoint || '').trim();
+      if (!value) return;
+      var res = await client.rpc('delete_push_subscription', { p_endpoint: value });
+      if (res.error && /could not find the function|does not exist|schema cache/i.test(res.error.message || '')) return;
+      if (res.error) throw translate(res.error);
+    });
+  }
+
   async function listDuplicates() {
     await init();
     requireUser();
@@ -1353,6 +1400,9 @@
     saveGoal: saveGoal,
     listAudit: listAudit,
     listDuplicates: listDuplicates,
+    vapidPublicKey: vapidPublicKey,
+    savePushSubscription: savePushSubscription,
+    deletePushSubscription: deletePushSubscription,
     usernameError: usernameError,
     phoneError: phoneError,
     digitsPhone: digitsPhone,

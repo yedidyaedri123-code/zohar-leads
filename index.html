@@ -374,6 +374,7 @@ body:has(#installBar:not(.hidden)) .container { padding-bottom: calc(6.5rem + en
 }
 .card h3, .card-btn h3 { margin: 0 0 0.2rem; font-size: 1.45rem; color: var(--ink); }
 .card p, .card-btn p { margin: 0.15rem 0; color: var(--muted); font-size: 1rem; }
+.lead-ad { display: block; color: var(--muted); font-size: 0.88rem; font-weight: 600; margin-top: 0.15rem; }
 .card .row, .actions { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.75rem; }
 .badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 0; font-size: 0.95rem; font-weight: 700; }
 .badge.ok { background: var(--ok-bg); color: var(--ok-fg); }
@@ -807,6 +808,7 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
   #deskTheme { order: 1; }
   #drawerExport { order: 2; }
   #openSettings { order: 3; }
+  #drawerPush { order: 3; grid-column: 1 / -1; }
   #logoutBtn { order: 4; }
   .kpi-row {
     display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -949,6 +951,11 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
     </div>
     <section id="panel-leads">
       <div id="leadBanners"></div>
+      <div id="pushPrompt" class="banner hidden">
+        <p style="margin:0 0 0.45rem;">אפשר לקבל התראה בטלפון ובמחשב על כל ליד חדש.</p>
+        <button type="button" class="btn" id="pushPromptEnable">התראות על לידים חדשים</button>
+        <button type="button" class="btn btn-outline" id="pushPromptLater">לא עכשיו</button>
+      </div>
       <div id="leadKpis" class="kpi-row"></div>
       <div class="daily">
         <div class="form-group"><label for="leadSearch" class="visually-hidden">חיפוש שם או טלפון</label><input id="leadSearch" type="search" placeholder="חיפוש שם או טלפון"></div>
@@ -1078,6 +1085,7 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
         <button type="button" id="deskTheme" class="desk-only" aria-pressed="false">מצב כהה</button>
         <button type="button" class="admin-only" id="drawerExport">ייצוא</button>
         <button type="button" id="openSettings">הגדרות</button>
+        <button type="button" id="drawerPush">התראות על לידים חדשים</button>
         <button type="button" id="drawerUpdate">עדכן אפליקציה</button>
         <button type="button" id="logoutBtn">יציאה</button>
       </div>
@@ -1103,6 +1111,7 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
     <p id="leadArrivedText"></p>
     <div class="form-group"><label for="leadCity">עיר</label><input id="leadCity"></div>
     <div class="form-group" id="leadRabbanitGroup"><label for="leadRabbanit">רבנית מארחת</label><select id="leadRabbanit"></select></div>
+    <p id="leadAdText" class="lead-ad"></p>
     <div class="form-group admin-only" id="leadCloserGroup"><label for="leadCloser">סוגרת</label><select id="leadCloser"></select></div>
     <p id="leadCloserText"></p>
     <div class="form-group admin-only"><label for="leadAgent">מוקדנית</label><select id="leadAgent"></select></div>
@@ -1317,6 +1326,10 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
   <div id="bioSetting" class="hidden">
     <label class="switch-row"><span>כניסה עם טביעת אצבע / זיהוי פנים</span><input type="checkbox" id="bioToggle"></label>
     <p class="hint">ההפעלה נשמרת במכשיר הזה בלבד. בפתיחה הבאה החשבון יינעל עד לאימות.</p>
+  </div>
+  <div id="pushSetting">
+    <label class="switch-row"><span>התראות על לידים חדשים</span><input type="checkbox" id="pushToggle"></label>
+    <p class="hint" id="pushHint">ההתראה מגיעה לטלפון ולמחשב גם כשהאפליקציה סגורה. באייפון יש להוסיף קודם את האפליקציה למסך הבית.</p>
   </div>
   <div class="actions">
     <button type="button" class="btn" id="updateAppBtn">עדכן אפליקציה</button>
@@ -1850,17 +1863,140 @@ async function enterApp(user) {
   hideBoot();
   document.getElementById('app').classList.remove('hidden');
   await refreshBioUi();
-  showTab(defaultTab());
+  await refreshPushUi();
+  await restoreLeadPush();
+  showTab(location.hash === '#leads' ? 'leads' : defaultTab());
+  maybeOfferPush();
 }
 async function refreshBioUi() {
   bioSupported = await ZoharBiometric.available();
   document.getElementById('bioSetting').classList.toggle('hidden', !bioSupported);
   if (currentUser) document.getElementById('bioToggle').checked = ZoharBiometric.enabled(currentUser.id);
 }
+var PUSH_PROMPT_KEY = 'zohar_push_prompt';
+function pushSupported() {
+  return !!(window.Notification && navigator.serviceWorker && window.PushManager);
+}
+function pushWantedRole() {
+  return !!(currentUser && (isAdmin() || isCallCenter() || isRabbanit()));
+}
+function urlBase64ToUint8Array(base64String) {
+  var padding = '='.repeat((4 - base64String.length % 4) % 4);
+  var base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  var raw = atob(base64);
+  var out = new Uint8Array(raw.length);
+  for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+function subscriptionKeys(sub) {
+  var raw = sub && sub.toJSON ? sub.toJSON() : {};
+  var keys = raw.keys || {};
+  return { endpoint: sub.endpoint, p256dh: keys.p256dh || '', auth: keys.auth || '' };
+}
+async function currentPushSubscription() {
+  if (!pushSupported()) return null;
+  var reg = await navigator.serviceWorker.ready;
+  return reg.pushManager.getSubscription();
+}
+async function refreshPushUi() {
+  var box = document.getElementById('pushSetting');
+  var toggle = document.getElementById('pushToggle');
+  var drawer = document.getElementById('drawerPush');
+  var hint = document.getElementById('pushHint');
+  var show = pushWantedRole();
+  if (box) box.classList.toggle('hidden', !show);
+  if (drawer) drawer.classList.toggle('hidden', !show);
+  if (!toggle) return;
+  if (!show || !pushSupported()) {
+    toggle.checked = false;
+    toggle.disabled = true;
+    if (hint && show) hint.textContent = 'הדפדפן הזה לא תומך בהתראות. באייפון יש לפתוח את האפליקציה ממסך הבית.';
+    return;
+  }
+  toggle.disabled = false;
+  try {
+    var sub = await currentPushSubscription();
+    toggle.checked = !!(sub && Notification.permission === 'granted');
+  } catch (err) {
+    toggle.checked = false;
+  }
+}
+async function enableLeadPush() {
+  if (!pushWantedRole()) throw new Error('אין הרשאה לבצע את הפעולה');
+  if (!pushSupported()) throw new Error('הדפדפן הזה לא תומך בהתראות');
+  var permission = Notification.permission;
+  if (permission !== 'granted') permission = await Notification.requestPermission();
+  if (permission !== 'granted') throw new Error('ההתראות לא אושרו במכשיר הזה');
+  var key = ZoharData.vapidPublicKey();
+  if (!key) throw new Error('חסר מפתח התראות');
+  var reg = await navigator.serviceWorker.ready;
+  var sub = await reg.pushManager.getSubscription();
+  if (!sub) {
+    sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(key)
+    });
+  }
+  var keys = subscriptionKeys(sub);
+  await ZoharData.savePushSubscription({
+    endpoint: keys.endpoint,
+    p256dh: keys.p256dh,
+    auth: keys.auth,
+    userAgent: navigator.userAgent
+  });
+  try { localStorage.setItem(PUSH_PROMPT_KEY, 'done'); } catch (err) {}
+  hidePushPrompt();
+  await refreshPushUi();
+}
+async function disableLeadPush(unsubscribe) {
+  var sub = await currentPushSubscription();
+  if (sub) {
+    try { await ZoharData.deletePushSubscription(sub.endpoint); } catch (err) {}
+    if (unsubscribe !== false) {
+      try { await sub.unsubscribe(); } catch (err) {}
+    }
+  }
+  await refreshPushUi();
+}
+async function restoreLeadPush() {
+  if (!pushWantedRole() || !pushSupported()) return;
+  if (Notification.permission !== 'granted') return;
+  try { await enableLeadPush(); } catch (err) {}
+}
+function hidePushPrompt() {
+  var el = document.getElementById('pushPrompt');
+  if (el) el.classList.add('hidden');
+}
+function maybeOfferPush() {
+  var el = document.getElementById('pushPrompt');
+  if (!el) return;
+  if (!pushWantedRole() || !pushSupported() || Notification.permission !== 'default') {
+    el.classList.add('hidden');
+    return;
+  }
+  var seen = '';
+  try { seen = localStorage.getItem(PUSH_PROMPT_KEY) || ''; } catch (err) {}
+  el.classList.toggle('hidden', seen === 'later' || seen === 'done');
+}
+async function onPushToggle() {
+  var toggle = document.getElementById('pushToggle');
+  if (!toggle) return;
+  try {
+    if (toggle.checked) await enableLeadPush();
+    else await disableLeadPush();
+  } catch (err) {
+    toggle.checked = !toggle.checked;
+    alert(err.message || 'לא ניתן לעדכן את ההתראות');
+  }
+}
+function openLeadsFromNotice() {
+  if (!currentUser) return;
+  showTab('leads');
+}
 function openSettings() {
   var mode = localStorage.getItem(THEME_KEY) || 'system';
   document.querySelectorAll('input[name="themeMode"]').forEach(function (input) { input.checked = input.value === mode; });
-  refreshBioUi().then(function () { openModal('settingsModal'); });
+  Promise.all([refreshBioUi(), refreshPushUi()]).then(function () { openModal('settingsModal'); });
 }
 function showLock(user, opts) {
   opts = opts || {};
@@ -2172,7 +2308,9 @@ function renderLeads() {
   var host = document.getElementById('leadCards');
   var table = document.getElementById('leadTableWrap');
   function card(lead) {
-    return '<button type="button" class="card-btn" data-open-lead="' + esc(lead.id) + '"><h3>' + esc(lead.name) + '</h3><p>' + esc(lead.phone || 'בלי טלפון') + '</p><p>' + esc(formatWhen(lead.arrivedAt || lead.createdAt)) + '</p></button>';
+    var hostName = lead.rabbanit ? (rabbanitName(lead.rabbanit) || lead.rabbanitName || '') : '';
+    var adLine = lead.adName ? '<p class="lead-ad">' + esc(lead.adName) + '</p>' : '';
+    return '<button type="button" class="card-btn" data-open-lead="' + esc(lead.id) + '"><h3>' + esc(lead.name) + '</h3><p>' + esc(lead.phone || 'בלי טלפון') + '</p><p>' + esc(hostName || 'ללא שיוך') + '</p>' + adLine + '<p>' + esc(formatWhen(lead.arrivedAt || lead.createdAt)) + '</p></button>';
   }
   if (!isDesktop()) {
     if (table) table.innerHTML = '';
@@ -2210,7 +2348,8 @@ function renderLeads() {
       }
     }
     var closed = lead.status === 'closed';
-    body += '<tr><td class="clip">' + esc(lead.name) + '</td><td>' + esc(lead.phone || '—') + '</td><td class="clip">' + esc(lead.city || '—') + '</td><td class="clip">' + esc(lead.rabbanit ? (rabbanitName(lead.rabbanit) || '—') : 'ללא שיוך') + '</td><td><span class="badge warn">' + esc(treatmentLabel(lead.treatment)) + '</span></td><td>' + (closed ? '<span class="badge ok">נסגר</span>' : '<span class="badge no">לא נסגר</span>') + '</td><td class="admin-only clip">' + esc(personName(lead.closerId) || '—') + '</td><td class="admin-only clip">' + esc(personName(lead.agentId) || 'לא משובץ') + '</td><td>' + miniActions(lead.phone, 'data-open-lead', lead.id) + '</td></tr>';
+    var hostCell = esc(lead.rabbanit ? (rabbanitName(lead.rabbanit) || '—') : 'ללא שיוך') + (lead.adName ? '<span class="lead-ad">' + esc(lead.adName) + '</span>' : '');
+    body += '<tr><td class="clip">' + esc(lead.name) + '</td><td>' + esc(lead.phone || '—') + '</td><td class="clip">' + esc(lead.city || '—') + '</td><td class="clip">' + hostCell + '</td><td><span class="badge warn">' + esc(treatmentLabel(lead.treatment)) + '</span></td><td>' + (closed ? '<span class="badge ok">נסגר</span>' : '<span class="badge no">לא נסגר</span>') + '</td><td class="admin-only clip">' + esc(personName(lead.closerId) || '—') + '</td><td class="admin-only clip">' + esc(personName(lead.agentId) || 'לא משובץ') + '</td><td>' + miniActions(lead.phone, 'data-open-lead', lead.id) + '</td></tr>';
   });
   table.innerHTML = '<table><thead><tr><th>שם</th><th>טלפון</th><th>עיר</th><th>רבנית מארחת</th><th>סטטוס טיפול</th><th>נסגר</th><th class="admin-only">סוגרת</th><th class="admin-only">מוקדנית</th><th>פעולות</th></tr></thead><tbody>' + body + '</tbody></table>' + ((groupLeads && isAdmin()) ? '' : deskPager(leadPage, rows.length, 'data-lead-page', 'עמודי לידים'));
 }
@@ -2315,6 +2454,12 @@ function openLeadModal(id) {
   document.getElementById('leadTreatment').disabled = isRabbanit();
   document.getElementById('leadReminder').disabled = isRabbanit();
   fillRabbanitSelect(document.getElementById('leadRabbanit'), lead ? lead.rabbanit : '', 'ליד כללי');
+  var adBits = [];
+  if (lead && lead.rabbanitName) adBits.push(lead.rabbanitName);
+  else if (lead && lead.rabbanit) adBits.push(rabbanitName(lead.rabbanit) || '');
+  if (lead && lead.adName) adBits.push(lead.adName);
+  else if (lead && lead.campaignName) adBits.push(lead.campaignName);
+  document.getElementById('leadAdText').textContent = adBits.filter(Boolean).join(' · ');
   document.getElementById('leadRabbanit').disabled = isRabbanit();
   fillPeopleSelect(document.getElementById('leadCloser'), lead ? lead.closerId : (currentUser && currentUser.id), '');
   fillAgentSelect(document.getElementById('leadAgent'), lead ? lead.agentId : '');
@@ -3475,6 +3620,7 @@ async function doLogin() {
 }
 async function doLogout() {
   var id = currentUser && currentUser.id;
+  try { await disableLeadPush(false); } catch (err) {}
   await ZoharData.logout();
   if (id) ZoharBiometric.clear(id);
   currentUser = null;
@@ -3795,6 +3941,23 @@ document.getElementById('updateAppBtn').addEventListener('click', updateApp);
 document.getElementById('settingsMore').addEventListener('click', function () { closeModal('settingsModal'); showTab('more'); });
 document.getElementById('ownPasswordBtn').addEventListener('click', function () { closeModal('settingsModal'); openModal('passwordModal'); });
 document.getElementById('settingsClose').addEventListener('click', function () { closeModal('settingsModal'); });
+document.getElementById('pushToggle').addEventListener('change', onPushToggle);
+document.getElementById('drawerPush').addEventListener('click', function () {
+  closeDrawer();
+  openSettings();
+});
+document.getElementById('pushPromptEnable').addEventListener('click', function () {
+  enableLeadPush().catch(function (err) { alert(err.message || 'לא ניתן להפעיל התראות'); });
+});
+document.getElementById('pushPromptLater').addEventListener('click', function () {
+  try { localStorage.setItem(PUSH_PROMPT_KEY, 'later'); } catch (err) {}
+  hidePushPrompt();
+});
+if (navigator.serviceWorker) {
+  navigator.serviceWorker.addEventListener('message', function (event) {
+    if (event.data && event.data.type === 'zohar-open-leads') openLeadsFromNotice();
+  });
+}
 document.getElementById('ownPasswordForm').addEventListener('submit', onOwnPassword);
 document.getElementById('ownPasswordCancel').addEventListener('click', function () { closeModal('passwordModal'); });
 document.querySelectorAll('input[name="themeMode"]').forEach(function (input) {
