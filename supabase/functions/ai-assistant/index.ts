@@ -968,16 +968,23 @@ async function callGemini(
     }
     return t;
   });
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: system }] },
-      contents,
-      tools: [{ functionDeclarations: geminiTools }],
-      generationConfig: { temperature: 0.2 },
-    }),
-  });
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      signal: AbortSignal.timeout(12000),
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents,
+        tools: [{ functionDeclarations: geminiTools }],
+        generationConfig: { temperature: 0.2 },
+      }),
+    });
+  } catch (err) {
+    console.error("callGemini timeout/network error", model, err);
+    return { status: 504, error: "timeout" };
+  }
   if (!response.ok) {
     const detail = await response.text();
     console.error("callGemini failed", model, response.status, detail.slice(0, 500));
@@ -1087,7 +1094,7 @@ async function runAssistant(
   const geminiKey = Deno.env.get("GEMINI_API_KEY") ?? "";
   const groqKey = Deno.env.get("GROQ_API_KEY") ?? "";
   const openrouterKey = Deno.env.get("OPENROUTER_API_KEY") ?? "";
-  const geminiModel = Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash";
+  const geminiModel = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
 
   let provider: "gemini" | "groq" | "openrouter" | "" = geminiKey ? "gemini" : groqKey ? "groq" : openrouterKey ? "openrouter" : "";
   if (!provider) {
@@ -1132,13 +1139,21 @@ async function runAssistant(
     };
 
     if (provider === "gemini") {
-      let gemini = await callGemini(geminiModel, geminiKey, system, geminiContents, tools);
-      if (gemini.status === 404 && geminiModel !== "gemini-3.5-flash-lite") {
-        gemini = await callGemini("gemini-3.5-flash-lite", geminiKey, system, geminiContents, tools);
+      const candidates = Array.from(new Set([
+        geminiModel,
+        "gemini-3.5-flash-lite",
+        "gemini-2.5-flash-lite",
+        "gemini-3.8-flash",
+      ]));
+      let lastStatus = 500;
+      for (const candidate of candidates) {
+        const gemini = await callGemini(candidate, geminiKey, system, geminiContents, tools);
+        if (gemini.turn) return gemini.turn;
+        lastStatus = gemini.status;
+        if (![404, 429, 500, 502, 503, 504].includes(gemini.status)) break;
       }
-      if (gemini.turn) return gemini.turn;
-      if (groqKey || openrouterKey) return await tryFallback(gemini.status);
-      throw new Error(gemini.status === 429
+      if (groqKey || openrouterKey) return await tryFallback(lastStatus);
+      throw new Error(lastStatus === 429 || lastStatus === 503
         ? "שירות הבינה המלאכותית עמוס כרגע. נסו שוב בעוד רגע."
         : "שירות הבינה המלאכותית לא זמין כרגע.");
     }

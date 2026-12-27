@@ -10,6 +10,7 @@
   var pending = null;
   var busy = false;
   var open = false;
+  var viewportBound = false;
 
   function $(id) { return document.getElementById(id); }
 
@@ -37,9 +38,44 @@
     el.classList.toggle('hidden', !!hide);
   }
 
+  function conversationStarted() {
+    for (var i = 0; i < history.length; i++) {
+      if (history[i] && history[i].role === 'user') return true;
+    }
+    return false;
+  }
+
+  function keepComposerFocus() {
+    var input = $('aiInput');
+    if (!input || !open) return;
+    try { input.focus({ preventScroll: true }); } catch (err) { input.focus(); }
+  }
+
   function scrollLog() {
     var log = $('aiLog');
-    if (log) log.scrollTop = log.scrollHeight;
+    if (!log) return;
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function syncVisualViewport() {
+    var root = document.documentElement;
+    var vv = global.visualViewport;
+    var height = vv && vv.height ? vv.height : global.innerHeight;
+    var offsetTop = vv && typeof vv.offsetTop === 'number' ? vv.offsetTop : 0;
+    root.style.setProperty('--ai-vvh', Math.round(height) + 'px');
+    root.style.setProperty('--ai-vv-top', Math.round(offsetTop) + 'px');
+    if (open) scrollLog();
+  }
+
+  function bindViewport() {
+    if (viewportBound) return;
+    viewportBound = true;
+    syncVisualViewport();
+    global.addEventListener('resize', syncVisualViewport);
+    if (global.visualViewport) {
+      global.visualViewport.addEventListener('resize', syncVisualViewport);
+      global.visualViewport.addEventListener('scroll', syncVisualViewport);
+    }
   }
 
   function addBubble(kind, text) {
@@ -110,7 +146,11 @@
     var user = sessionUser();
     if (!wrap) return;
     wrap.innerHTML = '';
-    if (!user) return;
+    if (!user || conversationStarted()) {
+      wrap.classList.add('hidden');
+      return;
+    }
+    wrap.classList.remove('hidden');
     chipsFor(user.role).forEach(function (label) {
       var btn = document.createElement('button');
       btn.type = 'button';
@@ -124,9 +164,9 @@
   function setBusy(next) {
     busy = !!next;
     var send = $('aiSend');
-    var input = $('aiInput');
+    var form = $('aiForm');
     if (send) send.disabled = busy;
-    if (input) input.disabled = busy;
+    if (form) form.setAttribute('aria-busy', busy ? 'true' : 'false');
     setHidden($('aiStatus'), !busy);
   }
 
@@ -176,12 +216,15 @@
     addBubble('user', value);
     var input = $('aiInput');
     if (input) input.value = '';
+    keepComposerFocus();
+    renderChips();
     setBusy(true);
     try {
       var result = await callAssistant({ messages: history });
       if (result.data.code === 'AI_NOT_CONFIGURED') {
         showSetup(result.data.hint_he || result.data.error || 'חסר מפתח בינה מלאכותית. יש להגדיר GEMINI_API_KEY ב-Supabase.');
         history.pop();
+        renderChips();
         return;
       }
       if (result.response.status === 401) {
@@ -205,6 +248,8 @@
       addBubble('bot', (err && err.message) || 'אין חיבור לשרת');
     } finally {
       setBusy(false);
+      keepComposerFocus();
+      scrollLog();
     }
   }
 
@@ -216,6 +261,7 @@
     if (!yes) {
       addBubble('bot', 'הפעולה בוטלה.');
       history.push({ role: 'assistant', content: 'הפעולה בוטלה.' });
+      keepComposerFocus();
       return;
     }
     setBusy(true);
@@ -230,6 +276,8 @@
       addBubble('bot', (err && err.message) || 'אין חיבור לשרת');
     } finally {
       setBusy(false);
+      keepComposerFocus();
+      scrollLog();
     }
   }
 
@@ -242,19 +290,23 @@
     if (log) log.innerHTML = '';
     addBubble('bot', 'שלום, אני העוזרת של זוהר. אפשר לשאול על לידים, אירועים ונתונים, או לבקש פעולה לפי ההרשאות שלכם.');
     renderChips();
+    keepComposerFocus();
   }
 
   function setOpen(next) {
     open = !!next;
     var panel = $('aiPanel');
     var fab = $('aiFab');
+    var root = $('aiAssistant');
     setHidden(panel, !open);
+    if (root) root.classList.toggle('ai-open', open);
     if (fab) fab.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (open) {
+      bindViewport();
+      syncVisualViewport();
       renderChips();
-      var input = $('aiInput');
-      if (input) input.focus();
       if (!$('aiLog') || !$('aiLog').children.length) clearChat();
+      keepComposerFocus();
     }
   }
 
@@ -271,19 +323,29 @@
     }
   }
 
+  function holdSendFocus(e) {
+    e.preventDefault();
+  }
+
   function bind() {
     var fab = $('aiFab');
     var close = $('aiClose');
     var clear = $('aiClear');
     var form = $('aiForm');
+    var send = $('aiSend');
     var confirmBox = $('aiConfirm');
     if (fab) fab.addEventListener('click', function () { setOpen(!open); });
     if (close) close.addEventListener('click', function () { setOpen(false); });
     if (clear) clear.addEventListener('click', clearChat);
+    if (send) {
+      send.addEventListener('pointerdown', holdSendFocus);
+      send.addEventListener('mousedown', holdSendFocus);
+    }
     if (form) {
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         sendText($('aiInput') && $('aiInput').value);
+        keepComposerFocus();
       });
     }
     if (confirmBox) {
@@ -295,6 +357,7 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && open) setOpen(false);
     });
+    bindViewport();
   }
 
   global.ZoharAssistant = {
