@@ -396,6 +396,48 @@ button.who { display: block; cursor: pointer; }
 table { width: 100%; border-collapse: collapse; background: var(--paper); }
 th, td { padding: 0.7rem; text-align: right; border-bottom: 1px solid var(--line); font-size: 1rem; }
 th { background: var(--field); color: #FFFFFF; font-weight: 700; }
+.ai-root { position: fixed; z-index: 35; inset-inline-start: 0.8rem; bottom: calc(0.9rem + env(safe-area-inset-bottom)); }
+body:has(#installBar:not(.hidden)) .ai-root { bottom: calc(5.6rem + env(safe-area-inset-bottom)); }
+.ai-fab {
+  width: 58px; height: 58px; border-radius: 50%;
+  border: 2px solid var(--gold); background: var(--field); color: #fff;
+  font: inherit; font-weight: 700; font-size: 1.35rem; cursor: pointer;
+  box-shadow: 0 8px 18px rgba(18, 36, 95, 0.28);
+}
+.ai-panel {
+  position: absolute; inset-inline-start: 0; bottom: 70px;
+  width: min(92vw, 380px); max-height: min(72vh, 620px);
+  display: flex; flex-direction: column;
+  background: var(--paper); color: var(--ink);
+  border: 3px solid var(--gold); box-shadow: 0 12px 28px rgba(18, 36, 95, 0.22);
+}
+.ai-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding: 0.7rem 0.8rem; background: var(--field); color: #fff; flex-wrap: wrap;
+}
+.ai-head h2 { margin: 0; font-size: 1.2rem; color: #fff; }
+.ai-head .actions { margin: 0; flex-wrap: nowrap; }
+.ai-head .btn { min-height: 40px; padding: 0.3rem 0.7rem; font-size: 0.95rem; color: #fff; border-color: var(--gold); white-space: nowrap; }
+.ai-log { flex: 1 1 auto; overflow-y: auto; padding: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; min-height: 180px; }
+.ai-bubble { max-width: 92%; padding: 0.55rem 0.75rem; white-space: pre-wrap; line-height: 1.45; }
+.ai-bubble.user { align-self: flex-start; background: color-mix(in srgb, var(--field) 12%, var(--paper)); border-right: 5px solid var(--field); }
+.ai-bubble.bot { align-self: flex-end; background: color-mix(in srgb, var(--gold) 18%, var(--paper)); border-right: 5px solid var(--gold); }
+.ai-badges { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.ai-chips { padding: 0 0.75rem 0.45rem; }
+.ai-chips .chip { min-height: 40px; font-size: 0.92rem; }
+.ai-form { display: flex; gap: 0.4rem; padding: 0.65rem 0.75rem 0.8rem; border-top: 1px solid var(--line); }
+.ai-form input { flex: 1 1 auto; min-height: 48px; border: none; border-bottom: 2px solid var(--gold-line); background: transparent; color: var(--ink); font: inherit; }
+.ai-status { margin: 0; padding: 0 0.8rem 0.4rem; color: var(--muted); font-weight: 700; }
+.ai-setup { margin: 0.6rem 0.75rem 0; }
+.ai-confirm { margin: 0.4rem 0.75rem 0.2rem; padding: 0.7rem; background: var(--warn-bg); border-right: 6px solid var(--gold); }
+.ai-confirm-title { margin: 0 0 0.25rem; font-weight: 700; }
+@media (min-width: 1024px) {
+  .ai-root { inset-inline-start: auto; left: 1.2rem; right: auto; }
+  .ai-panel {
+    inset-inline-start: auto; left: 0; right: auto;
+    width: min(420px, calc(100vw - var(--desk-side) - 3rem));
+  }
+}
 .install-bar {
   position: fixed; z-index: 25; left: 0.4rem; right: 0.4rem;
   bottom: calc(0.4rem + env(safe-area-inset-bottom));
@@ -1357,6 +1399,29 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
   </form>
 </div></div>
 
+<div id="aiAssistant" class="ai-root hidden">
+  <button type="button" class="ai-fab" id="aiFab" aria-label="עוזרת חכמה" aria-expanded="false" aria-controls="aiPanel">✦</button>
+  <section id="aiPanel" class="ai-panel hidden" role="dialog" aria-labelledby="aiTitle">
+    <div class="ai-head">
+      <h2 id="aiTitle">עוזרת זוהר</h2>
+      <div class="actions" style="margin:0;">
+        <button type="button" class="btn btn-outline" id="aiClear">שיחה חדשה</button>
+        <button type="button" class="btn btn-outline" id="aiClose">סגירה</button>
+      </div>
+    </div>
+    <p id="aiSetup" class="banner ai-setup hidden"></p>
+    <div id="aiLog" class="ai-log" aria-live="polite"></div>
+    <div id="aiChips" class="chips ai-chips"></div>
+    <div id="aiConfirm" class="ai-confirm hidden"></div>
+    <p id="aiStatus" class="ai-status hidden">העוזרת חושבת...</p>
+    <form id="aiForm" class="ai-form">
+      <label class="visually-hidden" for="aiInput">הודעה לעוזרת</label>
+      <input id="aiInput" maxlength="1000" placeholder="כתבו שאלה או בקשה" autocomplete="off">
+      <button class="btn" id="aiSend" type="submit">שליחה</button>
+    </form>
+  </section>
+</div>
+
 <div id="installBar" class="install-bar hidden">
   <p id="installIos" class="install-ios hidden">באייפון: לחצו על כפתור השיתוף ואז „הוסף למסך הבית”.</p>
   <button type="button" id="installBtn" class="btn hidden">התקן את האפליקציה</button>
@@ -1366,6 +1431,7 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
 <script src="data.js"></script>
 <script src="hebrew.js"></script>
 <script src="biometric.js"></script>
+<script src="assistant.js"></script>
 <script>
 'use strict';
 var leads = [], classes = [], events = [], rabbaniyot = [], users = [], availability = [], dateAvailability = [], goals = [], serverDupes = null;
@@ -1832,6 +1898,7 @@ function hideBoot() {
 }
 function showLogin(message) {
   hideBoot();
+  if (window.ZoharAssistant) ZoharAssistant.sync(null);
   document.getElementById('app').classList.add('hidden');
   document.getElementById('lockScreen').classList.add('hidden');
   document.getElementById('loginScreen').classList.remove('hidden');
@@ -1867,7 +1934,14 @@ async function enterApp(user) {
   await restoreLeadPush();
   showTab(location.hash === '#leads' ? 'leads' : defaultTab());
   maybeOfferPush();
+  if (window.ZoharAssistant) ZoharAssistant.sync(user);
 }
+window.zoharReloadAfterAssistant = function () {
+  return reloadData().then(function () {
+    var active = document.querySelector('#sideNav button.active');
+    showTab(active ? active.getAttribute('data-tab') : defaultTab());
+  });
+};
 async function refreshBioUi() {
   bioSupported = await ZoharBiometric.available();
   document.getElementById('bioSetting').classList.toggle('hidden', !bioSupported);
@@ -2002,6 +2076,7 @@ function showLock(user, opts) {
   opts = opts || {};
   lockedUser = user;
   currentUser = null;
+  if (window.ZoharAssistant) ZoharAssistant.sync(null);
   document.querySelectorAll('.modal.active').forEach(function (el) { el.classList.remove('active'); });
   hideBoot();
   document.getElementById('app').classList.add('hidden');
@@ -3628,6 +3703,7 @@ async function doLogout() {
   leads = []; classes = []; events = []; users = []; rabbaniyot = []; availability = []; dateAvailability = []; goals = []; serverDupes = null;
   document.body.dataset.role = '';
   closeModal('settingsModal');
+  if (window.ZoharAssistant) ZoharAssistant.sync(null);
   showLogin();
   document.getElementById('loginPass').value = '';
 }
