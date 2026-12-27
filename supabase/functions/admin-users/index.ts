@@ -45,11 +45,82 @@ function emailFor(username: string): string {
   return `${local}@${EMAIL_DOMAIN}`;
 }
 
-type AdminClient = ReturnType<typeof createClient>;
+// supabase-js createClient() is untyped here; keep helpers callable from the handler.
+// deno-lint-ignore no-explicit-any
+type AdminClient = any;
+
+function bytesToB64(bytes: Uint8Array): string {
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+
+function b64ToBytes(value: string): Uint8Array {
+  const bin = atob(value);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function passwordAesKey(): Promise<CryptoKey> {
+  const material = Deno.env.get("ADMIN_PW_KEY") || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  if (!material) throw new Error("missing_password_key");
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(material));
+  return crypto.subtle.importKey("raw", digest, "AES-GCM", false, ["encrypt", "decrypt"]);
+}
+
+async function encryptPassword(plain: string): Promise<{ ciphertext: string; iv: string }> {
+  const key = await passwordAesKey();
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(plain));
+  return { ciphertext: bytesToB64(new Uint8Array(cipher)), iv: bytesToB64(iv) };
+}
+
+async function decryptPassword(ciphertext: string, iv: string): Promise<string | null> {
+  try {
+    const key = await passwordAesKey();
+    const ivBytes = b64ToBytes(iv);
+    const cipherBytes = b64ToBytes(ciphertext);
+    const plain = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: ivBytes as BufferSource },
+      key,
+      cipherBytes as BufferSource,
+    );
+    return new TextDecoder().decode(plain);
+  } catch {
+    return null;
+  }
+}
+
+async function storeCredential(admin: AdminClient, userId: string, password: string): Promise<{ error?: string; detail?: string }> {
+  try {
+    const enc = await encryptPassword(password);
+    const { error } = await admin.from("admin_user_credentials").upsert({
+      user_id: userId,
+      ciphertext: enc.ciphertext,
+      iv: enc.iv,
+      updated_at: new Date().toISOString(),
+    });
+    if (error) return { error: "credential_store_failed", detail: error.message };
+    return {};
+  } catch (err) {
+    return { error: "credential_store_failed", detail: err instanceof Error ? err.message : "encrypt_failed" };
+  }
+}
+
+async function storedPasswordsByUser(admin: AdminClient): Promise<Map<string, string | null>> {
+  const out = new Map<string, string | null>();
+  const { data, error } = await admin.from("admin_user_credentials").select("user_id, ciphertext, iv");
+  if (error || !data) return out;
+  for (const row of data as Array<{ user_id: string; ciphertext: string; iv: string }>) {
+    out.set(row.user_id, await decryptPassword(row.ciphertext, row.iv));
+  }
+  return out;
+}
 
 async function currentLink(admin: AdminClient, userId: string): Promise<string | null> {
   const { data } = await admin.from("rabbaniyot").select("id").eq("profile_id", userId).maybeSingle();
-  return data?.id ?? null;
+  return data?.id ? String(data.id) : null;
 }
 
 /** Link or unlink a profile to a rabbaniyot row. Clears any previous link for this user. */
@@ -88,7 +159,7 @@ async function resolveRabbaniya(
     if (existing.profile_id && existing.profile_id !== userId) {
       return { error: "rabbaniya_name_taken" };
     }
-    return { id: existing.id };
+    return { id: String(existing.id) };
   }
 
   const { data: created, error: insErr } = await admin
@@ -100,7 +171,7 @@ async function resolveRabbaniya(
     const taken = (insErr?.code === "23505") || /duplicate|unique/i.test(insErr?.message ?? "");
     return { error: taken ? "rabbaniya_name_taken" : "link_failed", detail: insErr?.message };
   }
-  return { id: created.id, created: true };
+  return { id: String(created.id), created: true };
 }
 
 async function renameLinkedRabbaniya(
@@ -160,7 +231,12 @@ Deno.serve(async (req: Request) => {
     if (error) return json({ error: "list_failed", detail: error.message }, 400);
     const { data: links } = await admin.from("rabbaniyot").select("id, profile_id").not("profile_id", "is", null);
     const byProfile = new Map((links ?? []).map((r: any) => [r.profile_id, r.id]));
-    const users = (data ?? []).map((p: any) => ({ ...p, rabbaniya_id: byProfile.get(p.id) ?? null }));
+    const stored = await storedPasswordsByUser(admin);
+    const users = (data ?? []).map((p: any) => ({
+      ...p,
+      rabbaniya_id: byProfile.get(p.id) ?? null,
+      stored_password: stored.has(p.id) ? stored.get(p.id) ?? null : null,
+    }));
     return json({ ok: true, users });
   }
 
@@ -219,6 +295,10 @@ Deno.serve(async (req: Request) => {
         return json({ error: link.error, detail: link.detail }, link.error === "rabbaniya_already_linked" ? 409 : 400);
       }
       linked = resolved.id ?? null;
+    }
+    const stored = await storeCredential(admin, created.user.id, body.password);
+    if (stored.error) {
+      return json({ error: stored.error, detail: stored.detail, user_id: created.user.id }, 400);
     }
     return json({ ok: true, user_id: created.user.id, username, email: emailFor(username), active, rabbaniya_id: linked }, 201);
   }
@@ -312,19 +392,24 @@ Deno.serve(async (req: Request) => {
       patch.active = newActive;
     }
 
-    if (body.password !== undefined) {
-      if (!validPassword(body.password)) {
+    const nextPassword = typeof body.password === "string" ? body.password : "";
+    if (body.password !== undefined && nextPassword) {
+      if (!validPassword(nextPassword)) {
         if (newUsername) await admin.auth.admin.updateUserById(user_id, { email: emailFor(target.username), email_confirm: true });
         if (newActive !== null) await admin.auth.admin.updateUserById(user_id, { ban_duration: target.active ? "none" : "876000h" });
         if (autoCreatedId) await admin.from("rabbaniyot").delete().eq("id", autoCreatedId);
         return json({ error: "invalid_password", hint: "8-72 chars" }, 400);
       }
-      const { error: pwErr } = await admin.auth.admin.updateUserById(user_id, { password: body.password });
+      const { error: pwErr } = await admin.auth.admin.updateUserById(user_id, { password: nextPassword });
       if (pwErr) {
         if (newUsername) await admin.auth.admin.updateUserById(user_id, { email: emailFor(target.username), email_confirm: true });
         if (newActive !== null) await admin.auth.admin.updateUserById(user_id, { ban_duration: target.active ? "none" : "876000h" });
         if (autoCreatedId) await admin.from("rabbaniyot").delete().eq("id", autoCreatedId);
         return json({ error: "password_failed", detail: pwErr.message }, 400);
+      }
+      const stored = await storeCredential(admin, user_id, nextPassword);
+      if (stored.error) {
+        return json({ error: stored.error, detail: stored.detail }, 400);
       }
     }
 

@@ -300,7 +300,8 @@
       role: row.role || '',
       rabbaniyaId: row.rabbaniya_id || '',
       active: row.active !== false,
-      createdAt: row.created_at || ''
+      createdAt: row.created_at || '',
+      storedPassword: typeof row.stored_password === 'string' && row.stored_password ? row.stored_password : null
     };
   }
 
