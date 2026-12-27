@@ -196,6 +196,17 @@ a { color: var(--ink); font-weight: 700; text-decoration: underline; text-decora
   background: transparent;
   color: var(--ink);
 }
+.user-pass {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem;
+  min-width: 12rem;
+}
+.user-pass-value {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  min-width: 5.5rem;
+}
+.user-pass-missing { color: var(--muted); font-size: 0.9rem; }
+.user-pass .btn { min-height: 36px; padding: 0.2rem 0.55rem; font-size: 0.9rem; }
 .password-field { position: relative; }
 .password-field input { padding-left: 3rem; }
 .password-field .eye {
@@ -1143,7 +1154,7 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
       <div class="more-block wide">
         <h3 class="section-title">משתמשים</h3>
         <div class="page-head"><button type="button" class="btn" id="addUser">+ משתמש</button></div>
-        <div class="table-wrap"><table><thead><tr><th>משתמש</th><th>שם</th><th>תפקיד</th><th>רבנית</th><th>סטטוס</th><th></th></tr></thead><tbody id="usersList"></tbody></table></div>
+        <div class="table-wrap"><table><thead><tr><th>משתמש</th><th>שם</th><th>תפקיד</th><th>רבנית</th><th>סטטוס</th><th>סיסמה</th><th></th></tr></thead><tbody id="usersList"></tbody></table></div>
       </div>
       <div class="more-block wide">
         <h3 class="section-title">יומן שינויים</h3>
@@ -1412,6 +1423,16 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
     </div>
     <div class="form-group"><label><input type="checkbox" id="newUserActive" checked> משתמש פעיל</label></div>
     <div class="actions"><button type="button" class="btn btn-outline" id="userCancel">ביטול</button><button class="btn" type="submit">שמירה</button></div>
+  </form>
+</div></div>
+
+<div class="modal" id="staffPasswordModal"><div class="modal-content">
+  <h3>עדכון סיסמה</h3>
+  <p class="hint" id="staffPasswordHint" style="text-align:right;"></p>
+  <form id="staffPasswordForm" autocomplete="off">
+    <input type="hidden" id="staffPasswordUserId">
+    <div class="form-group"><label for="staffPassword">סיסמה חדשה</label><div class="password-field"><input id="staffPassword" name="zohar-staff-password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required><button type="button" class="eye" data-toggle-password="staffPassword" aria-label="הצג סיסמה" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+    <div class="actions"><button type="button" class="btn btn-outline" id="staffPasswordCancel">ביטול</button><button class="btn" type="submit">שמירה</button></div>
   </form>
 </div></div>
 
@@ -3705,12 +3726,70 @@ function renderRabbaniyot() {
     return '<tr><td>' + esc(row.name) + '</td><td>' + (row.active === false ? 'מושבת' : 'פעילה') + '</td><td>' + fund + '</td><td>' + (row.profileId ? 'משויכת' : 'לא') + '</td><td><button type="button" class="btn" data-edit-rabbaniya="' + esc(row.id) + '">עריכה</button> <button type="button" class="btn btn-bad" data-del-rabbaniya="' + esc(row.id) + '">מחק</button></td></tr>';
   }).join('') || '<tr><td colspan="5">אין רבניות</td></tr>';
 }
+var revealedUserPasswords = {};
+function userPasswordCell(user) {
+  if (!isAdmin()) return '';
+  var stored = user.storedPassword;
+  var updateBtn = ' <button type="button" class="btn btn-outline" data-update-password="' + esc(user.id) + '">עדכן סיסמה</button>';
+  if (!stored) {
+    return '<div class="user-pass"><span class="user-pass-missing">לא שמורה (עדכן סיסמה כדי להציג)</span>' + updateBtn + '</div>';
+  }
+  var shown = !!revealedUserPasswords[user.id];
+  return '<div class="user-pass">' +
+    '<span class="user-pass-value" data-pass-value="' + esc(user.id) + '">' + (shown ? esc(stored) : '••••••••') + '</span>' +
+    '<button type="button" class="btn btn-outline" data-toggle-stored-password="' + esc(user.id) + '">' + (shown ? 'הסתר' : 'הצג') + '</button>' +
+    '<button type="button" class="btn btn-outline" data-copy-password="' + esc(user.id) + '">העתק</button>' +
+    updateBtn +
+    '</div>';
+}
 function renderUsers() {
   document.getElementById('usersList').innerHTML = users.map(function (user) {
     var linked = rabbaniyot.find(function (row) { return row.id === user.rabbaniyaId; });
     var self = currentUser && user.id === currentUser.id;
-    return '<tr><td>' + esc(user.username) + '</td><td>' + esc(user.name) + '</td><td>' + esc(roleLabel(user.role)) + '</td><td>' + esc(user.role === 'rabbanit' ? ((linked && linked.name) || '–') : '–') + '</td><td>' + (user.active === false ? 'מושבת' : 'פעיל') + '</td><td><button type="button" class="btn" data-edit-user="' + esc(user.id) + '">עריכה</button>' + (self ? '' : ' <button type="button" class="btn btn-bad" data-del-user="' + esc(user.id) + '">מחק</button>') + '</td></tr>';
+    return '<tr><td>' + esc(user.username) + '</td><td>' + esc(user.name) + '</td><td>' + esc(roleLabel(user.role)) + '</td><td>' + esc(user.role === 'rabbanit' ? ((linked && linked.name) || '–') : '–') + '</td><td>' + (user.active === false ? 'מושבת' : 'פעיל') + '</td><td>' + userPasswordCell(user) + '</td><td><button type="button" class="btn" data-edit-user="' + esc(user.id) + '">עריכה</button>' + (self ? '' : ' <button type="button" class="btn btn-bad" data-del-user="' + esc(user.id) + '">מחק</button>') + '</td></tr>';
   }).join('');
+}
+function openStaffPassword(id) {
+  var user = users.find(function (item) { return item.id === id; });
+  if (!user || !isAdmin()) return;
+  document.getElementById('staffPasswordForm').reset();
+  setVal('staffPasswordUserId', user.id);
+  document.getElementById('staffPasswordHint').textContent = (user.name || user.username || 'משתמש') + ' · הסיסמה תישמר להצגה ולהעתקה';
+  openModal('staffPasswordModal');
+}
+async function saveStaffPassword(e) {
+  e.preventDefault();
+  var id = val('staffPasswordUserId');
+  var user = users.find(function (item) { return item.id === id; });
+  var password = val('staffPassword');
+  if (!user) { alert('המשתמש לא נמצא'); return; }
+  try {
+    await ZoharData.saveUser({
+      id: user.id, username: user.username, password: password,
+      name: user.name, role: user.role, active: user.active !== false
+    });
+    revealedUserPasswords[user.id] = true;
+    await reloadData(); closeModal('staffPasswordModal'); renderMore();
+  } catch (err) { alert(err.message || 'השמירה נכשלה'); }
+}
+function copyStoredPassword(id, btn) {
+  var user = users.find(function (item) { return item.id === id; });
+  if (!user || !user.storedPassword) return;
+  var done = function () {
+    var prev = btn.textContent;
+    btn.textContent = 'הועתק';
+    setTimeout(function () { btn.textContent = prev; }, 1400);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(user.storedPassword).then(done).catch(function () { alert('ההעתקה נכשלה'); });
+    return;
+  }
+  var area = document.createElement('textarea');
+  area.value = user.storedPassword;
+  document.body.appendChild(area);
+  area.select();
+  try { document.execCommand('copy'); done(); } catch (err) { alert('ההעתקה נכשלה'); }
+  document.body.removeChild(area);
 }
 async function renderMore() {
   renderRabbaniyot();
@@ -4119,10 +4198,29 @@ document.getElementById('rabbaniyotList').addEventListener('click', function (e)
 document.getElementById('addUser').addEventListener('click', openAddUser);
 document.getElementById('userForm').addEventListener('submit', saveUserForm);
 document.getElementById('userCancel').addEventListener('click', function () { closeModal('userModal'); });
+document.getElementById('staffPasswordForm').addEventListener('submit', saveStaffPassword);
+document.getElementById('staffPasswordCancel').addEventListener('click', function () { closeModal('staffPasswordModal'); });
 document.getElementById('newRole').addEventListener('change', toggleRabbanitHint);
 document.getElementById('usersList').addEventListener('click', function (e) {
   var edit = e.target.closest('[data-edit-user]');
   var del = e.target.closest('[data-del-user]');
+  var togglePass = e.target.closest('[data-toggle-stored-password]');
+  var copyPass = e.target.closest('[data-copy-password]');
+  var updatePass = e.target.closest('[data-update-password]');
+  if (togglePass) {
+    var toggleId = togglePass.getAttribute('data-toggle-stored-password');
+    revealedUserPasswords[toggleId] = !revealedUserPasswords[toggleId];
+    renderUsers();
+    return;
+  }
+  if (copyPass) {
+    copyStoredPassword(copyPass.getAttribute('data-copy-password'), copyPass);
+    return;
+  }
+  if (updatePass) {
+    openStaffPassword(updatePass.getAttribute('data-update-password'));
+    return;
+  }
   if (edit) openEditUser(edit.getAttribute('data-edit-user'));
   if (del) {
     if (currentUser && del.getAttribute('data-del-user') === currentUser.id) { alert('אי אפשר למחוק את המשתמש המחובר'); return; }
