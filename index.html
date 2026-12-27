@@ -328,6 +328,14 @@ input:disabled, select:disabled, textarea:disabled { color: var(--muted); opacit
 }
 .header::before { content: ""; position: absolute; inset: 0; background: rgba(8, 14, 28, 0.72); }
 .header h1 { position: relative; z-index: 1; margin: 0; font-size: 1.65rem; color: #FFFFFF; line-height: 1.2; }
+.header-actions { position: relative; z-index: 1; display: flex; align-items: center; gap: 0.45rem; flex: 0 0 auto; }
+.header-share {
+  min-height: 48px; min-width: 48px; padding: 0.35rem 0.7rem;
+  border: 2px solid var(--gold); border-radius: 12px; background: rgba(8, 14, 28, 0.28);
+  color: #FFFFFF; font: inherit; font-weight: 700; font-size: 0.95rem; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+}
+.header-share svg { width: 20px; height: 20px; flex: 0 0 20px; }
 .menu-btn {
   position: relative; z-index: 1; width: 56px; height: 56px; flex: 0 0 56px;
   border: 2px solid var(--gold); border-radius: 12px; background: transparent;
@@ -394,6 +402,19 @@ body:has(#installBar:not(.hidden)) .container { padding-bottom: calc(6.5rem + en
 .group-title { margin: 0.9rem 0 0.35rem; color: var(--ink); font-size: 1.25rem; }
 button.who { display: block; cursor: pointer; }
 .hidden { display: none !important; }
+a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.share-url {
+  margin: 0 0 0.85rem; padding: 0.7rem 0.8rem; border: 2px solid var(--gold-line);
+  background: var(--bg); color: var(--ink); font-weight: 700; word-break: break-all; text-align: left; direction: ltr;
+}
+.app-toast {
+  position: fixed; z-index: 1300; left: 50%; bottom: calc(1.15rem + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(12px); opacity: 0; pointer-events: none;
+  max-width: min(92vw, 420px); padding: 0.75rem 1.05rem; border: 2px solid var(--gold);
+  background: var(--field); color: #FFFFFF; font-weight: 700; text-align: center;
+  box-shadow: 0 10px 24px rgba(8, 14, 28, 0.28); transition: opacity .18s ease, transform .18s ease;
+}
+.app-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 .modal { display: none; position: fixed; inset: 0; background: rgba(18, 36, 95, .55); z-index: 1000; align-items: flex-end; justify-content: center; }
 .modal.active { display: flex; }
 .modal-content {
@@ -751,6 +772,8 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
 @media (max-width: 380px) {
   .order-free-grid { grid-template-columns: 1fr; }
   .order-times { display: none; }
+  .header h1 { font-size: 1.35rem; }
+  .header-share { padding: 0.3rem 0.5rem; font-size: 0.86rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
@@ -785,6 +808,7 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
   }
   .desktop-bar h2 { margin: 0; font-size: 1.85rem; line-height: 1.2; color: var(--ink); }
   .desktop-bar p { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.98rem; }
+  .desktop-bar .btn { flex: 0 0 auto; min-height: 44px; }
   .container {
     width: min(1440px, calc(100% - 2rem));
     max-width: 1440px;
@@ -903,6 +927,7 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
   }
   #deskTheme.desk-only { display: flex !important; align-items: center; justify-content: center; }
   #deskTheme.is-on { background: #F8E848; color: #12245F; border-color: #F8E848; }
+  #drawerShareApp { grid-column: 1 / -1; order: 0; }
   #drawerUpdate { grid-column: 1 / -1; order: 5; }
   #deskTheme { order: 1; }
   #drawerExport { order: 2; }
@@ -1051,7 +1076,13 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
 <div id="app" class="hidden">
   <div class="header">
     <h1>זוהר הרשב״י</h1>
-    <button type="button" class="menu-btn" id="openDrawer" aria-label="תפריט" aria-expanded="false" aria-controls="drawer">☰</button>
+    <div class="header-actions">
+      <button type="button" class="header-share" id="headerShareApp" aria-label="שתף אפליקציה">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5 15.4 17.5M15.4 6.5 8.6 10.5"/></svg>
+        <span>שתף אפליקציה</span>
+      </button>
+      <button type="button" class="menu-btn" id="openDrawer" aria-label="תפריט" aria-expanded="false" aria-controls="drawer">☰</button>
+    </div>
   </div>
   <div class="container">
     <div class="desktop-bar" id="desktopBar">
@@ -1059,6 +1090,7 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
         <h2 id="desktopTitle">לידים</h2>
         <p id="desktopMeta"></p>
       </div>
+      <button type="button" class="btn" id="desktopShareApp">שתף אפליקציה</button>
     </div>
     <section id="panel-leads">
       <div id="leadBanners"></div>
@@ -1193,6 +1225,7 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
       <button type="button" class="nav-more" data-tab="more">משתמשים</button>
       </div>
       <div class="util-grid">
+        <button type="button" id="drawerShareApp">שתף אפליקציה</button>
         <button type="button" id="deskTheme" class="desk-only" aria-pressed="false">מצב כהה</button>
         <button type="button" class="admin-only" id="drawerExport">ייצוא</button>
         <button type="button" id="openSettings">הגדרות</button>
@@ -1436,6 +1469,17 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
   </form>
 </div></div>
 
+<div class="modal" id="shareModal"><div class="modal-content">
+  <h3>שתף אפליקציה</h3>
+  <p class="hint" style="text-align:right;">שלחו את הקישור בוואטסאפ או העתיקו אותו.</p>
+  <p class="share-url" id="shareAppUrl"></p>
+  <div class="actions">
+    <a class="btn" id="shareWhatsApp" href="https://wa.me/" target="_blank" rel="noopener noreferrer">שיתוף בוואטסאפ</a>
+    <button type="button" class="btn btn-outline" id="shareCopyBtn">העתקת קישור</button>
+    <button type="button" class="btn btn-outline" id="shareClose">סגירה</button>
+  </div>
+</div></div>
+
 <div class="modal" id="settingsModal"><div class="modal-content">
   <h3>הגדרות</h3>
   <fieldset style="border:1px solid var(--bd);border-radius:12px;margin-bottom:0.8rem;">
@@ -1455,6 +1499,10 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
   <div id="installSetting">
     <button type="button" class="btn" id="settingsInstallBtn" style="width:100%;">התקנת האפליקציה</button>
     <p class="hint" id="settingsInstallHint">אפשר להתקין את האפליקציה במכשיר הזה, גם אם היא הוסרה או סוננה.</p>
+  </div>
+  <div id="shareSetting">
+    <button type="button" class="btn btn-outline" id="settingsShareBtn" style="width:100%;">שתף אפליקציה</button>
+    <p class="hint">שלחו את קישור המערכת בוואטסאפ, בהודעה או בהעתקה.</p>
   </div>
   <div class="actions">
     <button type="button" class="btn" id="updateAppBtn">עדכן אפליקציה</button>
@@ -1504,6 +1552,8 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
     </form>
   </section>
 </div>
+
+<div id="appToast" class="app-toast" role="status" aria-live="polite"></div>
 
 <div id="installBar" class="install-bar hidden">
   <p id="installIos" class="install-ios hidden">באייפון: לחצו על כפתור השיתוף ואז „הוסף למסך הבית”.</p>
@@ -2161,6 +2211,78 @@ function openSettings() {
   document.querySelectorAll('input[name="themeMode"]').forEach(function (input) { input.checked = input.value === mode; });
   refreshInstallSetting();
   Promise.all([refreshBioUi(), refreshPushUi()]).then(function () { openModal('settingsModal'); });
+}
+var SHARE_TITLE = 'זוהר הרשב״י — ניהול לידים';
+var SHARE_TEXT = 'קישור למערכת ניהול הלידים של זוהר הרשב״י';
+var toastTimer = null;
+function appShareUrl() {
+  return window.location.origin + '/';
+}
+function showAppToast(message) {
+  var toast = document.getElementById('appToast');
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2400);
+}
+function copyAppShareUrl() {
+  var url = appShareUrl();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(url);
+  }
+  return new Promise(function (resolve, reject) {
+    var area = document.createElement('textarea');
+    area.value = url;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    try {
+      if (document.execCommand('copy')) resolve();
+      else reject(new Error('copy failed'));
+    } catch (err) {
+      reject(err);
+    }
+    document.body.removeChild(area);
+  });
+}
+function fillShareModal() {
+  var url = appShareUrl();
+  var urlEl = document.getElementById('shareAppUrl');
+  var wa = document.getElementById('shareWhatsApp');
+  if (urlEl) urlEl.textContent = url;
+  if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(SHARE_TEXT + ' ' + url);
+}
+function openShareFallback() {
+  fillShareModal();
+  openModal('shareModal');
+  copyAppShareUrl().then(function () {
+    showAppToast('הקישור לאפליקציה הועתק!');
+  }).catch(function () {});
+}
+async function shareApp() {
+  if (!currentUser) return;
+  closeDrawer();
+  closeModal('settingsModal');
+  var payload = { title: SHARE_TITLE, text: SHARE_TEXT, url: appShareUrl() };
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share(payload);
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  openShareFallback();
+}
+function copyShareFromModal() {
+  copyAppShareUrl().then(function () {
+    showAppToast('הקישור לאפליקציה הועתק!');
+  }).catch(function () {
+    alert('ההעתקה נכשלה');
+  });
 }
 function bioOfferLater(userId) {
   try {
@@ -4245,6 +4367,13 @@ document.getElementById('settingsMore').addEventListener('click', function () { 
 document.getElementById('ownPasswordBtn').addEventListener('click', function () { closeModal('settingsModal'); openModal('passwordModal'); });
 document.getElementById('settingsClose').addEventListener('click', function () { closeModal('settingsModal'); });
 document.getElementById('settingsInstallBtn').addEventListener('click', installFromSettings);
+document.getElementById('headerShareApp').addEventListener('click', shareApp);
+document.getElementById('desktopShareApp').addEventListener('click', shareApp);
+document.getElementById('drawerShareApp').addEventListener('click', shareApp);
+document.getElementById('settingsShareBtn').addEventListener('click', shareApp);
+document.getElementById('shareCopyBtn').addEventListener('click', copyShareFromModal);
+document.getElementById('shareClose').addEventListener('click', function () { closeModal('shareModal'); });
+document.getElementById('shareWhatsApp').addEventListener('click', function () { fillShareModal(); });
 document.getElementById('pushToggle').addEventListener('change', onPushToggle);
 document.getElementById('drawerPush').addEventListener('click', function () {
   closeDrawer();
