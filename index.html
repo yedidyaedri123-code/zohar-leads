@@ -408,13 +408,14 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
   background: var(--bg); color: var(--ink); font-weight: 700; word-break: break-all; text-align: left; direction: ltr;
 }
 .app-toast {
-  position: fixed; z-index: 1300; left: 50%; bottom: calc(1.15rem + env(safe-area-inset-bottom));
-  transform: translateX(-50%) translateY(12px); opacity: 0; pointer-events: none;
+  position: fixed; z-index: 1300; left: 50%; top: calc(0.85rem + env(safe-area-inset-top));
+  transform: translateX(-50%) translateY(-12px); opacity: 0; pointer-events: none;
   max-width: min(92vw, 420px); padding: 0.75rem 1.05rem; border: 2px solid var(--gold);
   background: var(--field); color: #FFFFFF; font-weight: 700; text-align: center;
   box-shadow: 0 10px 24px rgba(8, 14, 28, 0.28); transition: opacity .18s ease, transform .18s ease;
 }
 .app-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#shareModal .actions .btn { flex: 1 1 140px; }
 .modal { display: none; position: fixed; inset: 0; background: rgba(18, 36, 95, .55); z-index: 1000; align-items: flex-end; justify-content: center; }
 .modal.active { display: flex; }
 .modal-content {
@@ -774,6 +775,9 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
   .order-times { display: none; }
   .header h1 { font-size: 1.35rem; }
   .header-share { padding: 0.3rem 0.5rem; font-size: 0.86rem; }
+}
+@media (max-width: 520px) {
+  #shareModal .actions .btn { flex: 1 1 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
@@ -2228,25 +2232,28 @@ function showAppToast(message) {
 }
 function copyAppShareUrl() {
   var url = appShareUrl();
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    return navigator.clipboard.writeText(url);
+  function fallbackCopy() {
+    return new Promise(function (resolve, reject) {
+      var area = document.createElement('textarea');
+      area.value = url;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      try {
+        if (document.execCommand('copy')) resolve();
+        else reject(new Error('copy failed'));
+      } catch (err) {
+        reject(err);
+      }
+      document.body.removeChild(area);
+    });
   }
-  return new Promise(function (resolve, reject) {
-    var area = document.createElement('textarea');
-    area.value = url;
-    area.setAttribute('readonly', '');
-    area.style.position = 'fixed';
-    area.style.opacity = '0';
-    document.body.appendChild(area);
-    area.select();
-    try {
-      if (document.execCommand('copy')) resolve();
-      else reject(new Error('copy failed'));
-    } catch (err) {
-      reject(err);
-    }
-    document.body.removeChild(area);
-  });
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(url).catch(fallbackCopy);
+  }
+  return fallbackCopy();
 }
 function fillShareModal() {
   var url = appShareUrl();
