@@ -36,15 +36,24 @@
     return bytes;
   }
 
+  function cancelledError() {
+    var err = new Error('האימות בוטל');
+    err.name = 'NotAllowedError';
+    err.cancelled = true;
+    return err;
+  }
+
   function mapError(err) {
     var name = err && err.name;
-    if (name === 'NotAllowedError' || name === 'AbortError') {
-      return new Error('האימות בוטל או נכשל. אפשר לנסות שוב או להיכנס עם סיסמה.');
-    }
+    if (name === 'NotAllowedError' || name === 'AbortError') return cancelledError();
     if (name === 'InvalidStateError') return new Error('כבר רשום אימות במכשיר הזה');
     if (name === 'NotSupportedError') return new Error('המכשיר לא תומך בכניסה ביומטרית');
     if (name === 'SecurityError') return new Error('הכניסה הביומטרית זמינה רק בחיבור מאובטח');
     return new Error('לא ניתן להפעיל את האימות הביומטרי');
+  }
+
+  function isCancelled(err) {
+    return !!(err && (err.cancelled || err.name === 'NotAllowedError' || err.name === 'AbortError'));
   }
 
   async function available() {
@@ -108,27 +117,29 @@
     writeAll(all);
   }
 
-  async function verify(userId) {
+  async function verify(userId, opts) {
     var row = readAll()[String(userId || '')];
     if (!row || !row.credentialId) throw new Error('האימות הביומטרי לא מופעל');
     var assertion;
+    var request = {
+      publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        timeout: 60000,
+        userVerification: 'required',
+        allowCredentials: [{
+          type: 'public-key',
+          id: b64urlToBuffer(row.credentialId),
+          transports: ['internal']
+        }]
+      }
+    };
+    if (opts && opts.signal) request.signal = opts.signal;
     try {
-      assertion = await navigator.credentials.get({
-        publicKey: {
-          challenge: crypto.getRandomValues(new Uint8Array(32)),
-          timeout: 60000,
-          userVerification: 'required',
-          allowCredentials: [{
-            type: 'public-key',
-            id: b64urlToBuffer(row.credentialId),
-            transports: ['internal']
-          }]
-        }
-      });
+      assertion = await navigator.credentials.get(request);
     } catch (err) {
       throw mapError(err);
     }
-    if (!assertion) throw new Error('האימות בוטל או נכשל. אפשר לנסות שוב או להיכנס עם סיסמה.');
+    if (!assertion) throw cancelledError();
     return true;
   }
 
@@ -137,6 +148,7 @@
     enabled: enabled,
     clear: clear,
     register: register,
-    verify: verify
+    verify: verify,
+    isCancelled: isCancelled
   };
 })(window);

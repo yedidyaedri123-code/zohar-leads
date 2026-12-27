@@ -961,18 +961,26 @@ async function callGemini(
   tools: ToolDecl[],
 ): Promise<{ turn?: ModelTurn; status: number; error?: string }> {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const geminiTools = tools.map((t) => {
+    const props = (t.parameters as { properties?: Record<string, unknown> } | undefined)?.properties;
+    if (!props || Object.keys(props).length === 0) {
+      return { name: t.name, description: t.description };
+    }
+    return t;
+  });
   const response = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: system }] },
       contents,
-      tools: [{ functionDeclarations: tools }],
+      tools: [{ functionDeclarations: geminiTools }],
       generationConfig: { temperature: 0.2 },
     }),
   });
   if (!response.ok) {
     const detail = await response.text();
+    console.error("callGemini failed", model, response.status, detail.slice(0, 500));
     return { status: response.status, error: detail.slice(0, 400) };
   }
   const payload = await response.json();
@@ -1079,7 +1087,7 @@ async function runAssistant(
   const geminiKey = Deno.env.get("GEMINI_API_KEY") ?? "";
   const groqKey = Deno.env.get("GROQ_API_KEY") ?? "";
   const openrouterKey = Deno.env.get("OPENROUTER_API_KEY") ?? "";
-  const geminiModel = Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash";
+  const geminiModel = Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash";
 
   let provider: "gemini" | "groq" | "openrouter" | "" = geminiKey ? "gemini" : groqKey ? "groq" : openrouterKey ? "openrouter" : "";
   if (!provider) {
@@ -1125,8 +1133,8 @@ async function runAssistant(
 
     if (provider === "gemini") {
       let gemini = await callGemini(geminiModel, geminiKey, system, geminiContents, tools);
-      if (gemini.status === 404 && geminiModel !== "gemini-2.0-flash") {
-        gemini = await callGemini("gemini-2.0-flash", geminiKey, system, geminiContents, tools);
+      if (gemini.status === 404 && geminiModel !== "gemini-3.5-flash-lite") {
+        gemini = await callGemini("gemini-3.5-flash-lite", geminiKey, system, geminiContents, tools);
       }
       if (gemini.turn) return gemini.turn;
       if (groqKey || openrouterKey) return await tryFallback(gemini.status);
