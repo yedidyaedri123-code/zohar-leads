@@ -85,6 +85,7 @@ self.addEventListener('fetch', function (event) {
   if (url.origin !== self.location.origin) return;
   if (event.request.method !== 'GET') return;
   if (url.pathname === '/sw.js') return;
+  if (url.pathname === '/privacy.html' || url.pathname === '/privacy') return;
   if (url.pathname === '/data.js' || url.pathname === '/hebrew.js' || url.pathname === '/biometric.js' || url.pathname === '/assistant.js' || event.request.mode === 'navigate') {
     event.respondWith(networkFirstShell(event.request));
     return;
