@@ -34,5 +34,9 @@ assert(data.indexOf('accessToken: accessToken') !== -1, 'frontend can send the s
 assert(html.indexOf('id="aiAssistant"') !== -1 && html.indexOf('assistant.js') !== -1, 'chat UI is mounted in the app');
 try { new Function(ui); } catch (err) { throw new Error('assistant.js syntax: ' + err.message); }
 assert(html.indexOf('ZoharAssistant.sync(user)') !== -1 && html.indexOf('ZoharAssistant.sync(null)') !== -1, 'assistant visibility follows sign-in');
+assert(html.indexOf('id="installDismiss"') !== -1, 'install banner can be dismissed');
+assert(html.indexOf('id="settingsInstallBtn"') !== -1 && html.indexOf('התקנת האפליקציה') !== -1, 'settings keeps an install action');
+assert(html.indexOf('markInstallPromptSeen()') !== -1, 'entering the app hides the install banner');
+assert(html.indexOf('function refreshInstallBar()') !== -1, 'install banner visibility is gated');
 
 console.log('ai-assistant source checks passed');
