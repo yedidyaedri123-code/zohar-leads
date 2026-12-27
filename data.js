@@ -1413,6 +1413,9 @@
     normalizeUsername: normalizeUsername,
     bookingConflicts: bookingConflicts,
     availabilityDecision: availabilityDecision,
-    nearestOpenDates: nearestOpenDates
+    nearestOpenDates: nearestOpenDates,
+    accessToken: accessToken,
+    functionsUrl: function () { return URL; },
+    publishableKey: function () { return KEY; }
   };
 })(typeof window !== 'undefined' ? window : global);
