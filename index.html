@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#1E3A8A">
+<meta name="theme-color" content="#9E8D84">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -20,6 +20,34 @@
     var mode = localStorage.getItem('zohar_theme') || 'system';
     if (mode === 'light' || mode === 'dark') document.documentElement.setAttribute('data-theme', mode);
   } catch (err) {}
+  try {
+    var hasSession = false;
+    for (var i = 0; i < localStorage.length; i++) {
+      var key = localStorage.key(i) || '';
+      if (key.indexOf('sb-') === 0 && key.indexOf('auth-token') !== -1 && localStorage.getItem(key)) hasSession = true;
+    }
+    var bio = JSON.parse(localStorage.getItem('zohar_webauthn_v1') || '{}');
+    var hasBio = Object.keys(bio).some(function (id) { return bio[id] && bio[id].credentialId; });
+    try {
+      localStorage.removeItem('zohar_unlock_v1');
+      localStorage.removeItem('zohar_hidden_v1');
+    } catch (err) {}
+    if (hasSession && hasBio) document.documentElement.classList.add('boot-lock');
+    else if (hasSession) document.documentElement.classList.add('boot-app');
+  } catch (err) {}
+  function placeArch() {
+    var viewW = window.innerWidth || 390;
+    var viewH = window.innerHeight || 844;
+    var scale = Math.max(viewW / 1440, viewH / 960);
+    var dispW = 1440 * scale;
+    var dispH = 960 * scale;
+    var x = (viewW - dispW) * 0.5 + 722 * scale;
+    var y = (viewH - dispH) * 0.42 + 608 * scale;
+    document.documentElement.style.setProperty('--arch-x', x + 'px');
+    document.documentElement.style.setProperty('--arch-y', y + 'px');
+  }
+  placeArch();
+  window.addEventListener('resize', placeArch);
 })();
 </script>
 <style>
@@ -101,6 +129,9 @@
   }
 }
 * { box-sizing: border-box; }
+html {
+  background: #9E8D84 url("images/meron-courtyard.jpg") center 42% / cover no-repeat;
+}
 body {
   font-family: 'Assistant', sans-serif;
   background:
@@ -146,32 +177,53 @@ a { color: var(--ink); font-weight: 700; text-decoration: underline; text-decora
 .boot-screen {
   min-height: 100vh;
   min-height: 100dvh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background:
-    radial-gradient(circle at 50% 0, rgba(224, 176, 40, .35), transparent 46%),
-    var(--field);
-  padding: calc(1.2rem + env(safe-area-inset-top)) 1rem calc(1.2rem + env(safe-area-inset-bottom));
+  position: relative;
+  background: #9E8D84 url("images/meron-courtyard.jpg") center 42% / cover no-repeat;
 }
-.boot-card {
-  width: min(92vw, 360px);
-  text-align: center;
-  background: var(--parchment);
-  color: var(--ink);
-  border: 3px solid var(--gold);
-  border-radius: 28px;
-  padding: 1.7rem 1.35rem 1.45rem;
-}
-.boot-card img { width: 104px; height: 104px; object-fit: cover; border-radius: 50%; border: 4px solid var(--gold); background: var(--field); }
-.boot-card h1 { font-family: 'Frank Ruhl Libre', serif; color: var(--field); margin: 0.7rem 0 0.15rem; font-size: 2.05rem; }
-.boot-card p { margin: 0.15rem 0 0; color: var(--muted); font-weight: 700; }
-.boot-spinner {
-  width: 34px; height: 34px; margin: 0.95rem auto 0; border-radius: 50%;
-  border: 3px solid rgba(224, 176, 40, .35); border-top-color: var(--gold);
-  animation: boot-spin 0.9s linear infinite;
-}
+.boot-screen .boot-logo { display: none; }
+html.boot-lock .boot-screen .boot-logo { display: block; }
 @keyframes boot-spin { to { transform: rotate(360deg); } }
+@keyframes lockLogoEmerge {
+  0% {
+    opacity: 0.2;
+    transform: translate(-50%, -50%) scale(0.30);
+    filter: drop-shadow(0 0 0 rgba(248, 232, 72, 0));
+  }
+  16% {
+    opacity: 1;
+    transform: translate(-50%, -46%) scale(0.40);
+    filter: drop-shadow(0 0 8px rgba(248, 232, 72, 0.35));
+  }
+  62% {
+    opacity: 1;
+    transform: translate(-50%, -58%) scale(0.86);
+    filter: drop-shadow(0 0 22px rgba(248, 232, 72, 0.95)) drop-shadow(0 0 6px rgba(255, 248, 210, 0.9));
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -62%) scale(1);
+    filter: drop-shadow(0 0 14px rgba(224, 176, 40, 0.7)) drop-shadow(0 10px 22px rgba(8, 14, 28, 0.38));
+  }
+}
+.lock-logo, .boot-logo {
+  position: absolute;
+  left: var(--arch-x, 50%);
+  top: var(--arch-y, 62%);
+  width: min(58vw, 230px);
+  height: auto;
+  margin: 0;
+  transform: translate(-50%, -62%) scale(1);
+  filter: drop-shadow(0 0 14px rgba(224, 176, 40, 0.7)) drop-shadow(0 10px 22px rgba(8, 14, 28, 0.38));
+  animation: lockLogoEmerge 1.8s cubic-bezier(.18, .72, .22, 1) both;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lock-logo, .boot-logo {
+    animation: none;
+    opacity: 1;
+    transform: translate(-50%, -62%) scale(1);
+  }
+}
 .login-box {
   background: var(--paper);
   color: var(--ink);
@@ -542,13 +594,7 @@ body:has(#installBar:not(.hidden)) .login-screen {
   position: relative;
 }
 .lock-logo { display: none; }
-#lockScreen.lock-bio-only .lock-logo {
-  display: block;
-  width: min(46vw, 188px);
-  height: auto;
-  margin: calc(7vh + env(safe-area-inset-top)) auto 0;
-  filter: drop-shadow(0 8px 18px rgba(8, 14, 28, 0.35));
-}
+#lockScreen.lock-bio-only .lock-logo { display: block; }
 #lockScreen.lock-bio-only #lockTitle,
 #lockScreen.lock-bio-only #lockUser,
 #lockScreen.lock-bio-only #lockBioHint,
@@ -560,22 +606,23 @@ body:has(#installBar:not(.hidden)) .login-screen {
   bottom: calc(3.4rem + env(safe-area-inset-bottom));
   color: #F8EFC8;
 }
-#lockScreen.lock-bio-only .lock-bio { margin: 1.4rem 0 0; }
-button.lock-bio-icon { padding: 0; appearance: none; -webkit-appearance: none; }
-#lockScreen.lock-bio-only .lock-bio-icon {
-  width: 118px; height: 118px; margin: 0 auto; cursor: pointer;
-  box-shadow: 0 10px 28px rgba(8, 14, 28, 0.35), 0 0 0 10px rgba(224, 176, 40, 0.18);
-}
-#lockScreen.lock-bio-only .lock-bio-icon svg { width: 64px; height: 64px; }
-#lockScreen.lock-bio-busy .lock-bio-icon { pointer-events: none; }
-#lockScreen.lock-bio-busy .lock-bio-icon svg { display: none; }
-#lockScreen.lock-bio-busy .lock-bio-icon::after {
-  content: "";
+#lockScreen.lock-bio-only .lock-bio {
   position: absolute;
-  width: 42px; height: 42px; border-radius: 50%;
-  border: 3px solid rgba(224, 176, 40, .35); border-top-color: var(--gold);
+  left: 0; right: 0;
+  top: calc(var(--arch-y, 62%) + min(32vw, 128px));
+  margin: 0;
+  min-height: 42px;
+}
+button.lock-bio-icon { padding: 0; appearance: none; -webkit-appearance: none; }
+#lockScreen.lock-bio-only .lock-bio-icon { display: none; }
+.lock-spinner {
+  display: none;
+  width: 36px; height: 36px; margin: 0 auto; border-radius: 50%;
+  border: 3px solid rgba(224, 176, 40, .28); border-top-color: var(--gold);
+  filter: drop-shadow(0 2px 6px rgba(8, 14, 28, 0.45));
   animation: boot-spin 0.9s linear infinite;
 }
+#lockScreen.lock-bio-only.lock-bio-busy .lock-spinner { display: block; }
 .lock-password-link {
   display: none;
   background: none; border: 0; padding: 0.35rem 0.2rem;
@@ -591,6 +638,11 @@ button.lock-bio-icon { padding: 0; appearance: none; -webkit-appearance: none; }
 #lockScreen.lock-bio-only .lock-password-link { display: inline-block; }
 #lockScreen.lock-bio-busy .lock-password-link { display: none; }
 body:has(#lockScreen:not(.hidden)) #bootScreen { display: none !important; }
+body:has(#bootScreen:not(.hidden)),
+body:has(#lockScreen:not(.hidden)),
+body:has(#loginScreen:not(.hidden)) {
+  background: #9E8D84 url("images/meron-courtyard.jpg") center 42% / cover no-repeat;
+}
 .callback-quick { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.4rem 0 0.8rem; }
 .callback-quick .btn { min-height: 48px; }
 .lead-callback { color: var(--muted); font-weight: 700; }
@@ -1160,13 +1212,8 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
 </style>
 </head>
 <body>
-<div id="bootScreen" class="boot-screen" role="status" aria-live="polite" aria-busy="true">
-  <div class="boot-card">
-    <img src="icons/icon-192.png" alt="">
-    <h1>זוהר הרשב״י</h1>
-    <p>טוען...</p>
-    <div class="boot-spinner" aria-hidden="true"></div>
-  </div>
+<div id="bootScreen" class="boot-screen" role="status" aria-live="polite" aria-busy="true" aria-label="זוהר הרשב״י">
+  <img class="boot-logo" src="images/zohar-logo.png" alt="">
 </div>
 
 <div id="loginScreen" class="login-screen hidden">
@@ -1191,6 +1238,7 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
     <p id="lockError" class="lock-error hidden"></p>
     <img class="lock-logo" id="lockLogo" src="images/zohar-logo.png" alt="">
     <div id="lockBioPanel" class="lock-bio hidden">
+      <div class="lock-spinner" id="lockSpinner" aria-hidden="true"></div>
       <button type="button" class="lock-bio-icon" id="lockBioIcon" aria-label="כניסה עם טביעת אצבע">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
           <path d="M12 11.2c0 3.6-.4 6.4-1.4 8.3"/>
@@ -1433,7 +1481,7 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
     </div>
     <div class="form-group"><label for="leadNotes">הערות</label><textarea id="leadNotes" rows="2"></textarea></div>
     <div class="form-group admin-only"><label for="leadSource">מקור</label><input id="leadSource" placeholder="קמפיין הרבנית כהן"></div>
-    <div class="form-group admin-only"><label for="leadCost">עלות ליד (₪)</label><input id="leadCost" type="number" min="0" step="1" value="0"></div>
+    <p id="leadCostText" class="admin-only lead-cost-text">עלות ליד: —</p>
     <div class="actions">
       <button type="button" class="btn cc-admin hidden" id="leadClaim">קחי את הליד</button>
       <button type="button" class="btn btn-outline cc-admin hidden" id="leadConvert">הפוך לחוג בית</button>
@@ -1766,8 +1814,7 @@ var leadPage = 0, closingPage = 0, leadFilterKey = '', closingFilterKey = '';
 var DESK_PAGE = 8;
 var eventCustomOrders = [], eventOrderMode = 'free';
 var AUTO_LOCK_MS = 5 * 60 * 1000;
-var UNLOCK_KEY = 'zohar_unlock_v1';
-var HIDDEN_KEY = 'zohar_hidden_v1';
+var unlockedAt = 0;
 var pendingLeadId = '';
 var callbackPickForNoAnswer = false;
 var THEME_KEY = 'zohar_theme';
@@ -2119,6 +2166,7 @@ function reloadData() {
     if (isAdmin()) {
       try { campaignCosts = await ZoharData.listCampaignCosts(); }
       catch (err) { campaignCosts = { ready: false, campaigns: [], ads: [], daily: [], error: err.message }; }
+      await syncStoredLeadCosts();
     } else {
       campaignCosts = { ready: false, campaigns: [], ads: [], daily: [] };
     }
@@ -2251,7 +2299,9 @@ function applyTheme(mode) {
   else document.documentElement.removeAttribute('data-theme');
   var dark = theme === 'dark' || (theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', dark ? '#161B24' : '#1E3A8A');
+  var app = document.getElementById('app');
+  var inApp = !!(app && !app.classList.contains('hidden'));
+  if (meta) meta.setAttribute('content', inApp ? (dark ? '#161B24' : '#1E3A8A') : '#9E8D84');
   syncDeskTheme();
 }
 function chosenTheme() {
@@ -2264,6 +2314,16 @@ function hideBoot() {
   if (!boot) return;
   boot.classList.add('hidden');
   boot.setAttribute('aria-busy', 'false');
+  document.documentElement.classList.remove('boot-lock', 'boot-app');
+}
+function continueLogoMotion() {
+  var from = document.querySelector('#bootScreen .boot-logo');
+  var to = document.getElementById('lockLogo');
+  if (!from || !to || !from.getAnimations || !to.getAnimations) return;
+  var src = from.getAnimations()[0];
+  var dst = to.getAnimations()[0];
+  if (!src || !dst || src.currentTime == null) return;
+  try { dst.currentTime = src.currentTime; } catch (err) {}
 }
 function showLogin(message) {
   hideBoot();
@@ -2271,6 +2331,7 @@ function showLogin(message) {
   document.getElementById('app').classList.add('hidden');
   document.getElementById('lockScreen').classList.add('hidden');
   document.getElementById('loginScreen').classList.remove('hidden');
+  applyTheme();
   refreshInstallBar();
   var note = document.getElementById('loginBootNote');
   if (!note) return;
@@ -2282,34 +2343,19 @@ function showLogin(message) {
     note.classList.add('hidden');
   }
 }
-function readStamp(key) {
-  try { return Number(localStorage.getItem(key) || 0) || 0; } catch (err) { return 0; }
-}
-function writeStamp(key, value) {
-  try {
-    if (value) localStorage.setItem(key, String(value));
-    else localStorage.removeItem(key);
-  } catch (err) {}
-}
 function markUnlocked() {
-  writeStamp(UNLOCK_KEY, Date.now());
-  writeStamp(HIDDEN_KEY, 0);
+  unlockedAt = Date.now();
   hiddenAt = 0;
 }
 function markHiddenNow() {
-  var now = Date.now();
-  hiddenAt = now;
-  writeStamp(HIDDEN_KEY, now);
+  hiddenAt = Date.now();
 }
 function clearUnlockStamps() {
-  writeStamp(UNLOCK_KEY, 0);
-  writeStamp(HIDDEN_KEY, 0);
+  unlockedAt = 0;
   hiddenAt = 0;
 }
 function awayTooLong() {
-  var hidden = readStamp(HIDDEN_KEY) || hiddenAt;
-  var unlocked = readStamp(UNLOCK_KEY);
-  var stamp = hidden || unlocked;
+  var stamp = hiddenAt || unlockedAt;
   if (!stamp) return true;
   return Date.now() - stamp >= AUTO_LOCK_MS;
 }
@@ -2331,6 +2377,7 @@ async function enterApp(user) {
   document.getElementById('lockScreen').classList.add('hidden');
   hideBoot();
   document.getElementById('app').classList.remove('hidden');
+  applyTheme();
   markInstallPromptSeen();
   await refreshBioUi();
   await refreshPushUi();
@@ -2657,7 +2704,6 @@ function showLock(user, opts) {
   bioAutoTried = false;
   if (window.ZoharAssistant) ZoharAssistant.sync(null);
   document.querySelectorAll('.modal.active').forEach(function (el) { el.classList.remove('active'); });
-  hideBoot();
   document.getElementById('app').classList.add('hidden');
   document.getElementById('loginScreen').classList.add('hidden');
   hideInstallBar();
@@ -2672,6 +2718,9 @@ function showLock(user, opts) {
   document.getElementById('lockBiometric').classList.toggle('hidden', !canBio);
   setLockBioHint('הניחו את האצבע על החיישן, או השתמשו בזיהוי פנים.');
   screen.classList.remove('hidden');
+  continueLogoMotion();
+  hideBoot();
+  applyTheme();
   if (canBio && opts.autoPrompt !== false && !bioAutoTried) {
     bioAutoTried = true;
     unlockWithBiometric(false);
@@ -3168,7 +3217,8 @@ function openLeadModal(id) {
   setVal('leadStatus', lead ? lead.status : 'not_closed');
   setVal('leadNotes', lead ? lead.notes : '');
   setVal('leadSource', lead ? lead.source : '');
-  setVal('leadCost', lead ? lead.cost : 0);
+  var costText = document.getElementById('leadCostText');
+  if (costText) costText.textContent = 'עלות ליד: ' + leadCostLabel(lead);
   setVal('leadArrived', lead ? toLocalInput(lead.arrivedAt || lead.createdAt) : toLocalInput(new Date()));
   setVal('leadReminder', lead ? toLocalInput(lead.reminderAt) : '');
   fillTreatment(lead ? lead.treatment : 'new');
@@ -3222,7 +3272,7 @@ async function saveLeadForm(e) {
       name: val('leadName'), city: val('leadCity'), phone: val('leadPhone'),
       rabbanit: val('leadRabbanit'), closerId: val('leadCloser'), agentId: val('leadAgent'),
       status: val('leadStatus'), treatment: val('leadTreatment'), notes: val('leadNotes'),
-      reminderAt: val('leadReminder'), source: val('leadSource'), cost: val('leadCost'),
+      reminderAt: val('leadReminder'), source: val('leadSource'),
       arrivedAt: val('leadArrived')
     });
     await reloadData(); closeModal('leadModal'); renderLeads();
@@ -4303,6 +4353,42 @@ function copyStoredPassword(id, btn) {
   try { document.execCommand('copy'); done(); } catch (err) { alert('ההעתקה נכשלה'); }
   document.body.removeChild(area);
 }
+function leadCampaignCostValue(lead) {
+  if (!lead || typeof ZoharCampaignCosts === 'undefined' || !campaignCosts || !campaignCosts.ready) return null;
+  return ZoharCampaignCosts.leadCampaignCost({
+    lead: lead,
+    campaigns: campaignCosts.campaigns || [],
+    ads: campaignCosts.ads || [],
+    daily: campaignCosts.daily || [],
+    leads: leads,
+    to: today(),
+    jerusalemParts: ZoharData.jerusalemParts
+  });
+}
+function leadCostLabel(lead) {
+  var value = leadCampaignCostValue(lead);
+  if (value == null) return '—';
+  return costMoney(value);
+}
+async function syncStoredLeadCosts() {
+  if (!isAdmin() || !campaignCosts || !campaignCosts.ready || typeof ZoharData.updateLeadCosts !== 'function') return;
+  var changes = [];
+  (leads || []).forEach(function (lead) {
+    var value = leadCampaignCostValue(lead);
+    if (value == null) return;
+    var next = Math.round(value * 100) / 100;
+    var current = Math.round((Number(lead.cost) || 0) * 100) / 100;
+    if (next !== current) changes.push({ id: lead.id, cost: next });
+  });
+  if (!changes.length) return;
+  try {
+    await ZoharData.updateLeadCosts(changes);
+    changes.forEach(function (row) {
+      var lead = leads.find(function (item) { return item.id === row.id; });
+      if (lead) lead.cost = row.cost;
+    });
+  } catch (err) {}
+}
 function costMoney(n) {
   return '₪' + new Intl.NumberFormat('he-IL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(n) || 0);
 }
@@ -5023,6 +5109,12 @@ document.querySelectorAll('input[name="themeMode"]').forEach(function (input) {
 });
 document.getElementById('lockBiometric').addEventListener('click', function () { unlockWithBiometric(true); });
 document.getElementById('lockBioIcon').addEventListener('click', function () { unlockWithBiometric(true); });
+document.getElementById('lockScreen').addEventListener('click', function (e) {
+  var screen = document.getElementById('lockScreen');
+  if (!screen.classList.contains('lock-bio-only') || screen.classList.contains('lock-bio-busy')) return;
+  if (e.target.closest('#lockPassword')) return;
+  unlockWithBiometric(true);
+});
 document.getElementById('lockPassword').addEventListener('click', function () { unlockWithPassword(); });
 document.getElementById('lockPasswordBtn').addEventListener('click', function () { unlockWithPassword(); });
 document.getElementById('bioEnable').addEventListener('click', enableBiometric);
