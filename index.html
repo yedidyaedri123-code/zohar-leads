@@ -1025,6 +1025,66 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
 @media (min-width: 1680px) {
   #eventDesk.desk-table { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+.cost-range {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+  min-height: 52px; margin: 0 0 0.9rem; padding: 0.45rem 0.9rem;
+  border: 2px solid var(--gold-line); border-radius: 999px; background: var(--paper);
+  color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; text-align: right;
+}
+.cost-range-label { color: var(--field); }
+.cost-range-dates { flex: 1; text-align: center; }
+.cost-range-fields {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin: -0.3rem 0 0.9rem;
+}
+.cost-range-fields.hidden { display: none !important; }
+.cost-campaign {
+  background: var(--paper); border: 2px solid var(--gold-line); border-radius: 18px;
+  border-right: 6px solid var(--gold); padding: 0.9rem 1rem 0.85rem; margin: 0 0 0.9rem;
+}
+.cost-campaign h3 { margin: 0; font-size: 1.2rem; color: var(--field); line-height: 1.35; }
+.cost-campaign-top, .cost-campaign-meta {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 0.6rem;
+}
+.cost-campaign-meta { margin-top: 0.55rem; padding-top: 0.5rem; border-top: 1px solid var(--line); color: var(--muted); font-weight: 700; }
+.cost-status {
+  display: inline-flex; align-items: center; gap: 0.35rem; background: var(--ok-bg); color: var(--ok-fg);
+  border-radius: 999px; padding: 0.12rem 0.6rem; font-size: 0.92rem; font-weight: 700;
+}
+.cost-status::before { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: currentColor; }
+.cost-status.paused, .cost-status.ended { background: var(--warn-bg); color: var(--warn-fg); }
+.cost-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin: 0 0 1rem; }
+.cost-kpi {
+  background: var(--paper); border: 2px solid var(--gold-line); border-radius: 16px;
+  padding: 0.65rem 0.4rem 0.55rem; text-align: center; min-height: 84px;
+}
+.cost-kpi b { display: block; color: var(--field); font-family: 'Frank Ruhl Libre', serif; font-size: 1.35rem; line-height: 1.15; }
+.cost-kpi span { display: block; margin-top: 0.2rem; color: var(--muted); font-weight: 700; font-size: 0.82rem; }
+.cost-kpi.featured { background: var(--field); border-color: var(--field); }
+.cost-kpi.featured b, .cost-kpi.featured span { color: #fff; }
+.cost-section { margin: 0 0 1rem; }
+.cost-section h3 { margin: 0 0 0.45rem; color: var(--field); font-size: 1.25rem; }
+.cost-table { width: 100%; overflow: hidden; border: 2px solid var(--gold-line); border-radius: 16px; background: var(--paper); }
+.cost-table table { width: 100%; }
+.cost-table th { background: color-mix(in srgb, var(--gold) 28%, var(--paper)); color: var(--field); font-size: 0.92rem; }
+.cost-table td, .cost-table th { padding: 0.55rem 0.5rem; }
+.cost-lead {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 1.6rem; height: 1.6rem;
+  border-radius: 999px; font-weight: 700;
+}
+.cost-lead.has { background: var(--gold); color: #12245F; }
+.cost-bar { display: block; height: 8px; background: color-mix(in srgb, var(--line) 70%, var(--paper)); border-radius: 999px; overflow: hidden; }
+.cost-bar > i { display: block; height: 100%; background: var(--field); border-radius: 999px; }
+.cost-ad { display: inline-flex; align-items: center; gap: 0.4rem; }
+.cost-ad svg { width: 18px; height: 18px; color: var(--field); flex: 0 0 18px; }
+.cost-export { display: block; width: 100%; margin-top: 0.4rem; min-height: 56px; font-size: 1.15rem; }
+.cost-note { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.92rem; font-weight: 700; }
+.cost-edit { margin-top: 0.7rem; }
+@media (min-width: 1024px) {
+  .nav-costs::before { --ico: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'><path d='M12 3v18M8 8c0-1.7 1.8-3 4-3s4 1.3 4 3-1.8 3-4 3-4 1.3-4 3 1.8 3 4 3 4-1.3 4-3'/></svg>"); }
+  .cost-kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .cost-split { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 1rem; align-items: start; }
+  .cost-kpi b { font-size: 1.55rem; }
+}
 
 </style>
 </head>
@@ -1172,6 +1232,11 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
       <div id="meBody"></div>
     </section>
 
+    <section id="panel-costs" class="hidden">
+      <div class="page-head"><h2>עלויות קמפיינים</h2></div>
+      <div id="costsBody"></div>
+    </section>
+
     <section id="panel-more" class="hidden">
       <div class="page-head"><h2>עוד</h2></div>
       <div class="actions" style="margin-top:0;">
@@ -1226,6 +1291,7 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
       <button type="button" class="nav-goals" data-tab="goals">יעדים</button>
       <button type="button" class="nav-me" data-tab="me">אני</button>
       <button type="button" class="nav-leads" id="openFilters">סינון</button>
+      <button type="button" class="nav-costs admin-only" data-tab="costs">עלויות קמפיינים</button>
       <button type="button" class="nav-more" data-tab="more">משתמשים</button>
       </div>
       <div class="util-grid">
@@ -1240,6 +1306,25 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
     </nav>
   </div>
 </div>
+
+<div class="modal" id="costEditModal"><div class="modal-content">
+  <h3>עדכון נתוני מודעה</h3>
+  <form id="costEditForm">
+    <input type="hidden" id="costEditCampaign">
+    <div class="form-group"><label for="costEditDate">תאריך</label><input id="costEditDate" type="date" required><p class="hebrew-hint" data-hebrew-for="costEditDate"></p></div>
+    <div class="form-group"><label for="costEditAd">מודעה</label><select id="costEditAd" required></select></div>
+    <div class="form-group"><label for="costEditSpend">הוצאה (₪)</label><input id="costEditSpend" type="number" min="0" step="0.01" required></div>
+    <div class="form-group"><label for="costEditImpressions">חשיפות</label><input id="costEditImpressions" type="number" min="0" step="1" required></div>
+    <div class="form-group"><label for="costEditReach">חשיפה ייחודית</label><input id="costEditReach" type="number" min="0" step="1" required></div>
+    <div class="form-group"><label for="costEditClicks">קליקים לקישור</label><input id="costEditClicks" type="number" min="0" step="1" required></div>
+    <div class="form-group"><label for="costEditLeads">לידים שמורים (גיבוי)</label><input id="costEditLeads" type="number" min="0" step="1" required></div>
+    <p class="hint" style="text-align:right;">אם יש לידים במערכת לקמפיין, המסך מציג אותם. המספר השמור משמש רק כשאין לידים תואמים.</p>
+    <div class="actions">
+      <button type="button" class="btn btn-outline" id="costEditCancel">ביטול</button>
+      <button class="btn" type="submit">שמירה</button>
+    </div>
+  </form>
+</div></div>
 
 <div class="modal" id="calDayModal"><div class="modal-content">
   <h3 id="calDayTitle">יום</h3>
@@ -1567,12 +1652,15 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="data.js"></script>
+<script src="campaign-costs.js"></script>
 <script src="hebrew.js"></script>
 <script src="biometric.js"></script>
 <script src="assistant.js"></script>
 <script>
 'use strict';
 var leads = [], classes = [], events = [], rabbaniyot = [], users = [], availability = [], dateAvailability = [], goals = [], serverDupes = null;
+var campaignCosts = { ready: false, campaigns: [], ads: [], daily: [] };
+var costFrom = '', costTo = '', costCampaignId = '', costRangeOpen = false, costReport = null;
 var currentUser = null, groupLeads = false, mineClosings = false, initError = null, deferredInstall = null;
 var lockedUser = null, bioBusy = false, bioSupported = false, loginBusy = false, userPasswordTouched = false;
 var bioAbort = null, bioAutoTried = false;
@@ -1910,7 +1998,7 @@ function openModal(id) { document.getElementById(id).classList.add('active'); }
 function canOpen(name) {
   if (name === 'leads' || name === 'closings') return isAdmin() || isCallCenter() || isRabbanit();
   if (name === 'events') return isAdmin() || isRabbanit() || isActivist();
-  if (name === 'summary' || name === 'goals' || name === 'more') return isAdmin();
+  if (name === 'summary' || name === 'goals' || name === 'more' || name === 'costs') return isAdmin();
   if (name === 'me') return isRabbanit();
   if (name === 'calendar') return isAdmin() || isCallCenter() || isRabbanit();
   return false;
@@ -1928,6 +2016,12 @@ function reloadData() {
     try { dateAvailability = await ZoharData.listDateAvailability(); } catch (err) { dateAvailability = []; }
     try { goals = await ZoharData.listGoals(); } catch (err) { goals = []; }
     try { serverDupes = await ZoharData.listDuplicates(); } catch (err) { serverDupes = null; }
+    if (isAdmin()) {
+      try { campaignCosts = await ZoharData.listCampaignCosts(); }
+      catch (err) { campaignCosts = { ready: false, campaigns: [], ads: [], daily: [], error: err.message }; }
+    } else {
+      campaignCosts = { ready: false, campaigns: [], ads: [], daily: [] };
+    }
   })();
   return reloadPromise.then(function (value) { reloadPromise = null; return value; }, function (err) { reloadPromise = null; throw err; });
 }
@@ -2450,7 +2544,7 @@ function closeDrawer() {
 function showTab(name) {
   if (!canOpen(name)) name = defaultTab();
   closeDrawer();
-  ['leads', 'closings', 'calendar', 'events', 'summary', 'goals', 'me', 'more'].forEach(function (panel) {
+  ['leads', 'closings', 'calendar', 'events', 'summary', 'goals', 'me', 'more', 'costs'].forEach(function (panel) {
     document.getElementById('panel-' + panel).classList.toggle('hidden', panel !== name);
   });
   document.querySelectorAll('#sideNav button').forEach(function (btn) {
@@ -2464,6 +2558,7 @@ function showTab(name) {
   if (name === 'goals') renderGoals();
   if (name === 'me') renderMe();
   if (name === 'more') renderMore();
+  if (name === 'costs') renderCosts();
   syncDesktopChrome(name);
 }
 function fillRabbanitSelect(select, selected, emptyLabel) {
@@ -2577,7 +2672,8 @@ function syncDesktopChrome(name) {
     summary: 'סיכום',
     goals: 'יעדים',
     me: 'אני',
-    more: 'משתמשים'
+    more: 'משתמשים',
+    costs: 'עלויות קמפיינים'
   };
   var title = document.getElementById('desktopTitle');
   var meta = document.getElementById('desktopMeta');
@@ -2588,6 +2684,7 @@ function syncDesktopChrome(name) {
   if (name === 'closings') bits.push(classes.length + ' סגירות');
   if (name === 'events') bits.push(events.length + ' אירועים');
   if (name === 'calendar') bits.push('צהוב = יום פנוי · אדום = תפוס');
+  if (name === 'costs' && costReport) bits.push(costMoney(costReport.totals.spend) + ' · ' + costReport.totals.leads + ' לידים');
   var clock = clockNow();
   if (clock) bits.push('עודכן היום ' + clock);
   meta.textContent = bits.join(' · ');
@@ -3920,6 +4017,200 @@ function copyStoredPassword(id, btn) {
   try { document.execCommand('copy'); done(); } catch (err) { alert('ההעתקה נכשלה'); }
   document.body.removeChild(area);
 }
+function costMoney(n) {
+  return '₪' + new Intl.NumberFormat('he-IL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(n) || 0);
+}
+function costInt(n) {
+  return new Intl.NumberFormat('he-IL').format(Math.round(Number(n) || 0));
+}
+function costPct(n) {
+  return new Intl.NumberFormat('he-IL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(n) || 0) + '%';
+}
+function currentCostCampaign() {
+  var list = campaignCosts.campaigns || [];
+  return list.find(function (row) { return row.id === costCampaignId; }) || list[0] || null;
+}
+function ensureCostRange(campaign) {
+  var todayKey = today();
+  if (!costFrom) costFrom = (campaign && campaign.launchedOn) || todayKey;
+  if (!costTo) costTo = todayKey;
+  if (costFrom > costTo) {
+    var swap = costFrom;
+    costFrom = costTo;
+    costTo = swap;
+  }
+}
+function costAdIcon(kind) {
+  if (kind === 'video') {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg>';
+  }
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg>';
+}
+function buildCostReport() {
+  var campaign = currentCostCampaign();
+  if (!campaign || typeof ZoharCampaignCosts === 'undefined') return null;
+  costCampaignId = campaign.id;
+  ensureCostRange(campaign);
+  return ZoharCampaignCosts.buildReport({
+    campaign: campaign,
+    ads: campaignCosts.ads || [],
+    daily: campaignCosts.daily || [],
+    leads: leads,
+    from: costFrom,
+    to: costTo,
+    jerusalemParts: ZoharData.jerusalemParts
+  });
+}
+function renderCosts() {
+  var host = document.getElementById('costsBody');
+  if (!host) return;
+  if (!isAdmin()) {
+    host.innerHTML = '<p class="empty">אין הרשאה</p>';
+    return;
+  }
+  if (campaignCosts.error) {
+    host.innerHTML = '<p class="empty">' + esc(campaignCosts.error) + '</p>';
+    return;
+  }
+  if (!campaignCosts.ready) {
+    host.innerHTML = '<p class="empty">חסר עדכון במסד הנתונים. יש להחיל את המיגרציה.</p>';
+    return;
+  }
+  var campaign = currentCostCampaign();
+  if (!campaign) {
+    host.innerHTML = '<p class="empty">אין קמפיינים שמורים</p>';
+    return;
+  }
+  var report = buildCostReport();
+  costReport = report;
+  var rangeLabel = ZoharCampaignCosts.formatDay(report.to, true) + ' – ' + ZoharCampaignCosts.formatDay(report.from, true);
+  var html = '<button type="button" class="cost-range" id="costRangeToggle" aria-expanded="' + (costRangeOpen ? 'true' : 'false') + '">' +
+    '<span aria-hidden="true">▾</span><span class="cost-range-dates">' + esc(rangeLabel) + '</span><span class="cost-range-label">טווח תאריכים 📅</span></button>';
+  html += '<div class="cost-range-fields' + (costRangeOpen ? '' : ' hidden') + '" id="costRangeFields">' +
+    '<div class="form-group"><label for="costFrom">מתאריך</label><input id="costFrom" type="date" value="' + esc(costFrom) + '"></div>' +
+    '<div class="form-group"><label for="costTo">עד תאריך</label><input id="costTo" type="date" value="' + esc(costTo) + '"></div></div>';
+  if ((campaignCosts.campaigns || []).length > 1) {
+    html += '<div class="form-group"><label for="costCampaign">קמפיין</label><select id="costCampaign">' +
+      campaignCosts.campaigns.map(function (row) {
+        return '<option value="' + esc(row.id) + '"' + (row.id === campaign.id ? ' selected' : '') + '>' + esc(row.name) + '</option>';
+      }).join('') + '</select></div>';
+  }
+  html += '<article class="cost-campaign"><div class="cost-campaign-top"><h3>' + esc(campaign.name) + '</h3>' +
+    '<span class="cost-status ' + esc(campaign.status) + '">' + esc(ZoharCampaignCosts.statusLabel(campaign.status)) + '</span></div>' +
+    '<p style="margin:0.25rem 0 0;color:var(--muted);font-weight:700;">' + esc(campaign.rabbanitName) + '</p>' +
+    '<div class="cost-campaign-meta"><span>תקציב יומי ' + esc(String(Math.round(campaign.dailyBudget))) + '₪</span>' +
+    '<span>תאריך עלייה ' + esc(ZoharCampaignCosts.formatDay(campaign.launchedOn, true)) + '</span></div>' +
+    '<div class="cost-edit"><button type="button" class="btn btn-outline" id="costEditOpen">עדכון נתוני יום</button></div></article>';
+  html += '<div class="cost-kpis">' +
+    '<article class="cost-kpi featured"><b>' + esc(costMoney(report.totals.spend)) + '</b><span>הוצאה כוללת</span></article>' +
+    '<article class="cost-kpi"><b>' + esc(costInt(report.totals.leads)) + '</b><span>לידים</span></article>' +
+    '<article class="cost-kpi"><b>' + esc(report.costPerLead == null ? '–' : costMoney(report.costPerLead)) + '</b><span>עלות לליד</span></article>' +
+    '<article class="cost-kpi"><b>' + esc(costInt(report.totals.impressions)) + '</b><span>חשיפות</span></article>' +
+    '<article class="cost-kpi"><b>' + esc(costInt(report.totals.linkClicks)) + '</b><span>קליקים</span></article>' +
+    '<article class="cost-kpi"><b>' + esc(costPct(report.ctr)) + '</b><span>אחוז הקלקות לקישור (CTR)</span></article></div>';
+  var adLeadSum = report.ads.reduce(function (sum, row) { return sum + row.leads; }, 0);
+  var leadNote = report.useLiveLeads
+    ? 'ספירת הלידים לפי הלידים שנכנסו למערכת מהקמפיין.'
+    : 'ספירת הלידים לפי המספר השמור, כי לא נמצאו לידים תואמים במערכת.';
+  if (report.useLiveLeads && adLeadSum !== report.totals.leads) {
+    leadNote += ' בפירוט לפי מודעה מוצג המספר השמור, כי שמות המודעות בלידים אינם תואמים.';
+  }
+  html += '<p class="cost-note">' + leadNote + ' אחוז ההקלקות מחושב מקליקים לקישור חלקי חשיפות.</p>';
+  html += '<div class="cost-split"><section class="cost-section"><h3>פירוט יומי</h3><div class="cost-table"><table><thead><tr><th>תאריך</th><th>הוצאה</th><th>לידים</th><th>הוצאה יחסית</th></tr></thead><tbody>';
+  html += report.daily.map(function (row) {
+    var width = report.maxSpend ? Math.round(row.spend / report.maxSpend * 100) : 0;
+    var leadsCell = row.leads ? '<span class="cost-lead has">' + esc(costInt(row.leads)) + '</span>' : '0';
+    return '<tr><td>' + esc(ZoharCampaignCosts.formatDay(row.date, false)) + '</td><td>' + esc(costMoney(row.spend)) + '</td><td>' + leadsCell + '</td><td><span class="cost-bar" aria-hidden="true"><i style="width:' + width + '%"></i></span></td></tr>';
+  }).join('') || '<tr><td colspan="4">אין ימים בטווח</td></tr>';
+  html += '</tbody></table></div></section>';
+  html += '<section class="cost-section"><h3>פירוט לפי מודעה</h3><div class="cost-table"><table><thead><tr><th>מודעה</th><th>הוצאה</th><th>קליקים</th><th>לידים</th></tr></thead><tbody>';
+  html += report.ads.map(function (row) {
+    return '<tr><td><span class="cost-ad">' + costAdIcon(row.kind) + esc(row.name) + '</span></td><td>' + esc(costMoney(row.spend)) + '</td><td>' + esc(costInt(row.linkClicks)) + '</td><td>' + esc(costInt(row.leads)) + '</td></tr>';
+  }).join('') || '<tr><td colspan="4">אין מודעות</td></tr>';
+  html += '</tbody></table></div></section></div>';
+  html += '<button type="button" class="btn cost-export" id="costExport">ייצוא לגוגל שיטס</button>';
+  host.innerHTML = html;
+  bindCostControls();
+}
+function bindCostControls() {
+  var toggle = document.getElementById('costRangeToggle');
+  if (toggle) toggle.addEventListener('click', function () {
+    costRangeOpen = !costRangeOpen;
+    renderCosts();
+  });
+  ['costFrom', 'costTo'].forEach(function (id) {
+    var input = document.getElementById(id);
+    if (!input) return;
+    input.addEventListener('change', function () {
+      if (id === 'costFrom') costFrom = input.value;
+      else costTo = input.value;
+      renderCosts();
+    });
+  });
+  var campaignSelect = document.getElementById('costCampaign');
+  if (campaignSelect) campaignSelect.addEventListener('change', function () {
+    costCampaignId = campaignSelect.value;
+    var campaign = currentCostCampaign();
+    costFrom = (campaign && campaign.launchedOn) || today();
+    costTo = today();
+    renderCosts();
+  });
+  var edit = document.getElementById('costEditOpen');
+  if (edit) edit.addEventListener('click', openCostEdit);
+  var exportBtn = document.getElementById('costExport');
+  if (exportBtn) exportBtn.addEventListener('click', exportCampaignCosts);
+}
+function fillCostEditForm() {
+  var campaign = currentCostCampaign();
+  if (!campaign) return;
+  var ads = (campaignCosts.ads || []).filter(function (ad) { return ad.campaignId === campaign.id; });
+  var select = document.getElementById('costEditAd');
+  select.innerHTML = ads.map(function (ad) { return '<option value="' + esc(ad.id) + '">' + esc(ad.name) + '</option>'; }).join('');
+  setVal('costEditCampaign', campaign.id);
+  if (!val('costEditDate')) setVal('costEditDate', costTo || today());
+  loadCostEditValues();
+}
+function loadCostEditValues() {
+  var adId = val('costEditAd');
+  var onDate = val('costEditDate');
+  var row = (campaignCosts.daily || []).find(function (item) { return item.adId === adId && item.onDate === onDate; });
+  setVal('costEditSpend', row ? row.spend : 0);
+  setVal('costEditImpressions', row ? row.impressions : 0);
+  setVal('costEditReach', row ? row.reach : 0);
+  setVal('costEditClicks', row ? row.linkClicks : 0);
+  setVal('costEditLeads', row ? row.leads : 0);
+}
+function openCostEdit() {
+  if (!isAdmin()) return;
+  document.getElementById('costEditForm').reset();
+  setVal('costEditDate', costTo || today());
+  fillCostEditForm();
+  openModal('costEditModal');
+}
+async function saveCostEdit(e) {
+  e.preventDefault();
+  if (!isAdmin()) return;
+  try {
+    await ZoharData.saveCampaignDaily({
+      campaignId: val('costEditCampaign'),
+      adId: val('costEditAd'),
+      onDate: val('costEditDate'),
+      spend: val('costEditSpend'),
+      impressions: val('costEditImpressions'),
+      reach: val('costEditReach'),
+      linkClicks: val('costEditClicks'),
+      leads: val('costEditLeads')
+    });
+    campaignCosts = await ZoharData.listCampaignCosts();
+    closeModal('costEditModal');
+    renderCosts();
+  } catch (err) { alert(err.message || 'השמירה נכשלה'); }
+}
+function exportCampaignCosts() {
+  var report = costReport || buildCostReport();
+  if (!report) { alert('אין נתונים לייצוא'); return; }
+  downloadCsv('campaign-costs.csv', ZoharCampaignCosts.csvRows(report));
+}
 async function renderMore() {
   renderRabbaniyot();
   renderUsers();
@@ -4101,6 +4392,10 @@ document.getElementById('leadTableWrap').addEventListener('click', function (e) 
   var open = e.target.closest('[data-open-lead]');
   if (open) openLeadModal(open.getAttribute('data-open-lead'));
 });
+document.getElementById('costEditForm').addEventListener('submit', saveCostEdit);
+document.getElementById('costEditCancel').addEventListener('click', function () { closeModal('costEditModal'); });
+document.getElementById('costEditAd').addEventListener('change', loadCostEditValues);
+document.getElementById('costEditDate').addEventListener('change', loadCostEditValues);
 document.getElementById('leadForm').addEventListener('submit', saveLeadForm);
 document.getElementById('leadCancel').addEventListener('click', function () { closeModal('leadModal'); });
 document.getElementById('leadDelete').addEventListener('click', function () {

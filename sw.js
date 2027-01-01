@@ -1,9 +1,10 @@
 /* App-shell cache. CRM/API reads stay network-first and are not stored. */
-var CACHE = 'zohar-shell-v26';
+var CACHE = 'zohar-shell-v27';
 var SHELL = [
   '/',
   '/index.html',
   '/data.js',
+  '/campaign-costs.js',
   '/hebrew.js',
   '/biometric.js',
   '/assistant.js',
@@ -86,7 +87,7 @@ self.addEventListener('fetch', function (event) {
   if (event.request.method !== 'GET') return;
   if (url.pathname === '/sw.js') return;
   if (url.pathname === '/privacy.html' || url.pathname === '/privacy') return;
-  if (url.pathname === '/data.js' || url.pathname === '/hebrew.js' || url.pathname === '/biometric.js' || url.pathname === '/assistant.js' || event.request.mode === 'navigate') {
+  if (url.pathname === '/data.js' || url.pathname === '/campaign-costs.js' || url.pathname === '/hebrew.js' || url.pathname === '/biometric.js' || url.pathname === '/assistant.js' || event.request.mode === 'navigate') {
     event.respondWith(networkFirstShell(event.request));
     return;
   }

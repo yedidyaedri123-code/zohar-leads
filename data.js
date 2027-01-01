@@ -1337,6 +1337,101 @@
     });
   }
 
+  function missingRelation(error) {
+    var message = String(error && (error.message || error.details || '') || '');
+    return /does not exist|schema cache|could not find the/i.test(message);
+  }
+
+  function projectCampaign(row) {
+    return {
+      id: row.id,
+      metaCampaignId: row.meta_campaign_id || '',
+      name: row.name || '',
+      rabbanitName: row.rabbanit_name || '',
+      rabbanitRef: row.rabbanit_ref || '',
+      status: row.status || 'active',
+      dailyBudget: num(row.daily_budget, 0),
+      launchedOn: String(row.launched_on || '').slice(0, 10)
+    };
+  }
+
+  function projectCampaignAd(row) {
+    return {
+      id: row.id,
+      campaignId: row.campaign_id,
+      metaAdId: row.meta_ad_id || '',
+      name: row.name || '',
+      kind: row.kind || 'other'
+    };
+  }
+
+  function projectCampaignDaily(row) {
+    return {
+      campaignId: row.campaign_id,
+      adId: row.ad_id,
+      onDate: String(row.on_date || '').slice(0, 10),
+      spend: num(row.spend, 0),
+      impressions: Math.max(0, Math.round(num(row.impressions, 0))),
+      reach: Math.max(0, Math.round(num(row.reach, 0))),
+      linkClicks: Math.max(0, Math.round(num(row.link_clicks, 0))),
+      leads: Math.max(0, Math.round(num(row.leads, 0)))
+    };
+  }
+
+  async function listCampaignCosts() {
+    await init();
+    await requireAdmin();
+    var campaigns = await client.from('ad_campaigns')
+      .select('id,meta_campaign_id,name,rabbanit_name,rabbanit_ref,status,daily_budget,launched_on')
+      .order('launched_on', { ascending: true });
+    if (campaigns.error && missingRelation(campaigns.error)) {
+      return { ready: false, campaigns: [], ads: [], daily: [] };
+    }
+    if (campaigns.error) throw translate(campaigns.error);
+    var ads = await client.from('ad_campaign_ads')
+      .select('id,campaign_id,meta_ad_id,name,kind')
+      .order('name', { ascending: true });
+    if (ads.error) throw translate(ads.error);
+    var daily = await client.from('ad_campaign_daily')
+      .select('campaign_id,ad_id,on_date,spend,impressions,reach,link_clicks,leads')
+      .order('on_date', { ascending: true });
+    if (daily.error) throw translate(daily.error);
+    return {
+      ready: true,
+      campaigns: (campaigns.data || []).map(projectCampaign),
+      ads: (ads.data || []).map(projectCampaignAd),
+      daily: (daily.data || []).map(projectCampaignDaily)
+    };
+  }
+
+  function saveCampaignDaily(input) {
+    return enqueue(async function () {
+      await init();
+      await requireAdmin();
+      input = input || {};
+      var campaignId = String(input.campaignId || '');
+      var adId = String(input.adId || '');
+      var onDate = String(input.onDate || '').slice(0, 10);
+      if (!UUID.test(campaignId) || !UUID.test(adId) || !/^\d{4}-\d{2}-\d{2}$/.test(onDate)) {
+        throw new Error('מלאו תאריך ומודעה');
+      }
+      var body = {
+        campaign_id: campaignId,
+        ad_id: adId,
+        on_date: onDate,
+        spend: Math.max(0, num(input.spend, 0)),
+        impressions: Math.max(0, Math.round(num(input.impressions, 0))),
+        reach: Math.max(0, Math.round(num(input.reach, 0))),
+        link_clicks: Math.max(0, Math.round(num(input.linkClicks, 0))),
+        leads: Math.max(0, Math.round(num(input.leads, 0))),
+        updated_at: new Date().toISOString()
+      };
+      var res = await client.from('ad_campaign_daily').upsert(body, { onConflict: 'ad_id,on_date' });
+      if (res.error && missingRelation(res.error)) throw new Error(SCHEMA_HINT);
+      if (res.error) throw translate(res.error);
+    });
+  }
+
   async function listAudit() {
     await init();
     await requireAdmin();
@@ -1400,6 +1495,8 @@
     listGoals: listGoals,
     saveGoal: saveGoal,
     listAudit: listAudit,
+    listCampaignCosts: listCampaignCosts,
+    saveCampaignDaily: saveCampaignDaily,
     listDuplicates: listDuplicates,
     vapidPublicKey: vapidPublicKey,
     savePushSubscription: savePushSubscription,
