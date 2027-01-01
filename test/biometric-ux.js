@@ -29,6 +29,10 @@ assert(html.indexOf('@keyframes lockLogoEmerge') !== -1, 'the gold logo animates
 assert(html.indexOf('prefers-reduced-motion: reduce') !== -1, 'logo motion respects reduced motion');
 assert(html.indexOf('--arch-x') !== -1 && html.indexOf('722 * scale') !== -1, 'logo start is aligned to the courtyard arch');
 assert(html.indexOf('1.8s') !== -1, 'logo motion lasts under two seconds');
+assert(html.indexOf('will-change: transform, opacity') !== -1, 'logo motion stays on transform and opacity');
+assert(html.indexOf('logo.decode') !== -1, 'logo image is decoded before the motion starts');
+assert(html.indexOf('ease-out') !== -1, 'logo motion uses one ease-out run');
+assert(html.indexOf('promptBiometricAfterLogo') !== -1, 'the fingerprint prompt waits until the logo motion finishes');
 assert(html.indexOf('כניסה עם סיסמה') !== -1, 'password fallback stays on the lock screen');
 assert(html.indexOf('lock-password-link') !== -1, 'fingerprint-only lock uses a subtle password text link');
 assert(html.indexOf('lock-bio-busy .lock-spinner') !== -1, 'after recognition only the gold spinner is shown');
