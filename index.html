@@ -533,13 +533,21 @@ body:has(#installBar:not(.hidden)) .login-screen {
   padding: 0;
 }
 #lockScreen.lock-bio-only::before {
-  background: rgba(8, 14, 28, 0.28);
+  background: rgba(8, 14, 28, 0.22);
 }
 #lockScreen.lock-bio-only .login-box {
   background: transparent; border: 0; padding: 0;
   width: 100%; min-height: 100dvh;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
   position: relative;
+}
+.lock-logo { display: none; }
+#lockScreen.lock-bio-only .lock-logo {
+  display: block;
+  width: min(46vw, 188px);
+  height: auto;
+  margin: calc(7vh + env(safe-area-inset-top)) auto 0;
+  filter: drop-shadow(0 8px 18px rgba(8, 14, 28, 0.35));
 }
 #lockScreen.lock-bio-only #lockTitle,
 #lockScreen.lock-bio-only #lockUser,
@@ -552,7 +560,7 @@ body:has(#installBar:not(.hidden)) .login-screen {
   bottom: calc(3.4rem + env(safe-area-inset-bottom));
   color: #F8EFC8;
 }
-#lockScreen.lock-bio-only .lock-bio { margin: 0; }
+#lockScreen.lock-bio-only .lock-bio { margin: 1.4rem 0 0; }
 button.lock-bio-icon { padding: 0; appearance: none; -webkit-appearance: none; }
 #lockScreen.lock-bio-only .lock-bio-icon {
   width: 118px; height: 118px; margin: 0 auto; cursor: pointer;
@@ -1181,6 +1189,7 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
     <h1 id="lockTitle">החשבון נעול</h1>
     <p id="lockUser" class="hint"></p>
     <p id="lockError" class="lock-error hidden"></p>
+    <img class="lock-logo" id="lockLogo" src="images/zohar-logo.png" alt="">
     <div id="lockBioPanel" class="lock-bio hidden">
       <button type="button" class="lock-bio-icon" id="lockBioIcon" aria-label="כניסה עם טביעת אצבע">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">

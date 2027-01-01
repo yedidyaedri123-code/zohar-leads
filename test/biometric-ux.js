@@ -17,6 +17,7 @@ assert(html.indexOf('id="lockBiometric"') !== -1, 'fingerprint unlock button is 
 assert(html.indexOf('id="lockBioIcon"') !== -1, 'fingerprint icon is the lock-screen control');
 assert(html.indexOf('lock-bio-only') !== -1, 'registered devices get a fingerprint-only lock screen');
 assert(html.indexOf('images/meron-courtyard.jpg') !== -1, 'lock screen uses the existing Rashbi courtyard image');
+assert(html.indexOf('images/zohar-logo.png') !== -1 && html.indexOf('id="lockLogo"') !== -1, 'lock screen shows the gold Zohar logo above the fingerprint');
 assert(html.indexOf('#lockScreen.lock-bio-only .login-box') !== -1 && html.indexOf('background: transparent; border: 0; padding: 0;') !== -1, 'fingerprint lock has no card or dialog');
 assert(html.indexOf('lock-bio-busy') !== -1, 'successful fingerprint keeps a loading animation');
 assert(html.indexOf('#bootScreen { display: none !important; }') !== -1, 'lock screen does not show a separate boot spinner');

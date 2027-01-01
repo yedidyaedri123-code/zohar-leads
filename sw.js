@@ -1,5 +1,5 @@
 /* App-shell cache. CRM/API reads stay network-first and are not stored. */
-var CACHE = 'zohar-shell-v28';
+var CACHE = 'zohar-shell-v29';
 var SHELL = [
   '/',
   '/index.html',
@@ -15,7 +15,8 @@ var SHELL = [
   '/icons/icon-maskable-192.png',
   '/icons/icon-maskable-512.png',
   '/icons/apple-touch-icon.png',
-  '/images/meron-courtyard.jpg'
+  '/images/meron-courtyard.jpg',
+  '/images/zohar-logo.png'
 ];
 
 self.addEventListener('install', function (event) {
