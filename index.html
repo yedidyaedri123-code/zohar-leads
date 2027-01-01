@@ -35,7 +35,12 @@
     if (hasSession && hasBio) document.documentElement.classList.add('boot-lock');
     else if (hasSession) document.documentElement.classList.add('boot-app');
   } catch (err) {}
+  window.__zoharLogo = { started: false, done: false, pendingPlace: false };
   function placeArch() {
+    if (window.__zoharLogo.started && !window.__zoharLogo.done) {
+      window.__zoharLogo.pendingPlace = true;
+      return;
+    }
     var viewW = window.innerWidth || 390;
     var viewH = window.innerHeight || 844;
     var scale = Math.max(viewW / 1440, viewH / 960);
@@ -46,8 +51,43 @@
     document.documentElement.style.setProperty('--arch-x', x + 'px');
     document.documentElement.style.setProperty('--arch-y', y + 'px');
   }
+  function settleLogo(logo) {
+    if (!logo) return;
+    logo.classList.remove('logo-emerge');
+    logo.classList.add('logo-settled');
+  }
+  function startLogoMotion() {
+    if (window.__zoharLogo.started) return;
+    var logo = document.querySelector('.boot-logo');
+    if (!logo) return;
+    window.__zoharLogo.started = true;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var begin = function () {
+      if (reduce) {
+        settleLogo(logo);
+        window.__zoharLogo.done = true;
+        return;
+      }
+      logo.classList.add('logo-emerge');
+      logo.addEventListener('animationend', function () {
+        settleLogo(logo);
+        window.__zoharLogo.done = true;
+        if (window.__zoharLogo.pendingPlace) {
+          window.__zoharLogo.pendingPlace = false;
+          placeArch();
+        }
+      }, { once: true });
+    };
+    if (logo.decode) logo.decode().then(begin).catch(begin);
+    else begin();
+  }
+  function startWhenLogoPresent() {
+    if (document.querySelector('.boot-logo')) startLogoMotion();
+    else requestAnimationFrame(startWhenLogoPresent);
+  }
   placeArch();
   window.addEventListener('resize', placeArch);
+  startWhenLogoPresent();
 })();
 </script>
 <style>
@@ -184,25 +224,13 @@ a { color: var(--ink); font-weight: 700; text-decoration: underline; text-decora
 html.boot-lock .boot-screen .boot-logo { display: block; }
 @keyframes boot-spin { to { transform: rotate(360deg); } }
 @keyframes lockLogoEmerge {
-  0% {
+  from {
     opacity: 0.2;
-    transform: translate(-50%, -50%) scale(0.30);
-    filter: drop-shadow(0 0 0 rgba(248, 232, 72, 0));
+    transform: translate3d(-50%, -50%, 0) scale(0.30);
   }
-  16% {
+  to {
     opacity: 1;
-    transform: translate(-50%, -46%) scale(0.40);
-    filter: drop-shadow(0 0 8px rgba(248, 232, 72, 0.35));
-  }
-  62% {
-    opacity: 1;
-    transform: translate(-50%, -58%) scale(0.86);
-    filter: drop-shadow(0 0 22px rgba(248, 232, 72, 0.95)) drop-shadow(0 0 6px rgba(255, 248, 210, 0.9));
-  }
-  100% {
-    opacity: 1;
-    transform: translate(-50%, -62%) scale(1);
-    filter: drop-shadow(0 0 14px rgba(224, 176, 40, 0.7)) drop-shadow(0 10px 22px rgba(8, 14, 28, 0.38));
+    transform: translate3d(-50%, -62%, 0) scale(1);
   }
 }
 .lock-logo, .boot-logo {
@@ -212,16 +240,26 @@ html.boot-lock .boot-screen .boot-logo { display: block; }
   width: min(58vw, 230px);
   height: auto;
   margin: 0;
-  transform: translate(-50%, -62%) scale(1);
+  opacity: 0;
+  transform: translate3d(-50%, -50%, 0) scale(0.30);
   filter: drop-shadow(0 0 14px rgba(224, 176, 40, 0.7)) drop-shadow(0 10px 22px rgba(8, 14, 28, 0.38));
-  animation: lockLogoEmerge 1.8s cubic-bezier(.18, .72, .22, 1) both;
   pointer-events: none;
+  will-change: transform, opacity;
+}
+.lock-logo.logo-emerge, .boot-logo.logo-emerge {
+  animation: lockLogoEmerge 1.8s ease-out both;
+}
+.lock-logo.logo-settled, .boot-logo.logo-settled {
+  animation: none;
+  opacity: 1;
+  transform: translate3d(-50%, -62%, 0) scale(1);
+  will-change: auto;
 }
 @media (prefers-reduced-motion: reduce) {
   .lock-logo, .boot-logo {
     animation: none;
     opacity: 1;
-    transform: translate(-50%, -62%) scale(1);
+    transform: translate3d(-50%, -62%, 0) scale(1);
   }
 }
 .login-box {
@@ -1727,7 +1765,7 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
     <label class="switch-row"><span>התראות על לידים חדשים</span><input type="checkbox" id="pushToggle"></label>
     <p class="push-status" id="pushStatus">בודקים אם ההתראות פעילות במכשיר הזה...</p>
     <p class="hint" id="pushHint">ההתראה מגיעה לטלפון ולמחשב גם כשהאפליקציה סגורה. באייפון יש להוסיף קודם את האפליקציה למסך הבית.</p>
-    <button type="button" class="btn btn-outline admin-only" id="pushTestBtn" style="width:100%;">שליחת התראת ניסיון</button>
+    <button type="button" class="btn btn-outline" id="pushTestBtn" style="width:100%;">שליחת התראת ניסיון</button>
   </div>
   <div id="installSetting">
     <button type="button" class="btn" id="settingsInstallBtn" style="width:100%;">התקנת האפליקציה</button>
@@ -2319,11 +2357,41 @@ function hideBoot() {
 function continueLogoMotion() {
   var from = document.querySelector('#bootScreen .boot-logo');
   var to = document.getElementById('lockLogo');
-  if (!from || !to || !from.getAnimations || !to.getAnimations) return;
+  if (!to || to.classList.contains('logo-emerge') || to.classList.contains('logo-settled')) return;
+  var motion = window.__zoharLogo || {};
+  if (motion.done || (from && from.classList.contains('logo-settled'))) {
+    to.classList.add('logo-settled');
+    return;
+  }
+  if (!from || !from.classList.contains('logo-emerge')) return;
+  to.classList.add('logo-emerge');
+  if (!from.getAnimations || !to.getAnimations) return;
   var src = from.getAnimations()[0];
   var dst = to.getAnimations()[0];
   if (!src || !dst || src.currentTime == null) return;
   try { dst.currentTime = src.currentTime; } catch (err) {}
+  to.addEventListener('animationend', function () {
+    to.classList.remove('logo-emerge');
+    to.classList.add('logo-settled');
+    if (window.__zoharLogo) window.__zoharLogo.done = true;
+  }, { once: true });
+}
+function promptBiometricAfterLogo() {
+  var start = function () { unlockWithBiometric(false); };
+  var motion = window.__zoharLogo;
+  if (!motion || motion.done) {
+    start();
+    return;
+  }
+  var logo = document.getElementById('lockLogo');
+  var finished = false;
+  var finish = function () {
+    if (finished) return;
+    finished = true;
+    start();
+  };
+  if (logo) logo.addEventListener('animationend', finish, { once: true });
+  setTimeout(finish, 2200);
 }
 function showLogin(message) {
   hideBoot();
@@ -2441,7 +2509,7 @@ async function refreshPushUi() {
   var show = pushWantedRole();
   if (box) box.classList.toggle('hidden', !show);
   if (drawer) drawer.classList.toggle('hidden', !show);
-  if (testBtn) testBtn.classList.toggle('hidden', !isAdmin());
+  if (testBtn) testBtn.classList.toggle('hidden', !show);
   if (!toggle) return;
   if (!show || !pushSupported()) {
     toggle.checked = false;
@@ -2455,8 +2523,8 @@ async function refreshPushUi() {
     var sub = await currentPushSubscription();
     var granted = Notification.permission === 'granted';
     var server = null;
-    try { server = await ZoharData.pushNotify({ action: 'status' }); } catch (err) { server = null; }
-    var on = !!(sub && granted && (!server || server.subscribed));
+    try { server = await ZoharData.pushNotify({ action: 'status', endpoint: sub ? sub.endpoint : '' }); } catch (err) { server = null; }
+    var on = !!(sub && granted && (!server || server.thisDevice));
     toggle.checked = on;
     if (Notification.permission === 'denied') setPushStatus('ההתראות חסומות במכשיר הזה. יש לאשר אותן בהגדרות הדפדפן.', false);
     else if (on) setPushStatus('ההתראות פעילות במכשיר הזה', true);
@@ -2466,6 +2534,16 @@ async function refreshPushUi() {
     toggle.checked = false;
     setPushStatus('לא ניתן לבדוק את מצב ההתראות', false);
   }
+}
+function pushErrorMessage(err) {
+  var text = String((err && err.message) || err || '');
+  if (/failed to fetch|networkerror|load failed|network request failed/i.test(text)) {
+    return 'לא ניתן להפעיל התראות. ייתכן שמסנן התוכן חוסם את החיבור לשירות ההתראות של גוגל.';
+  }
+  if (/registration failed|push service|aborterror|notallowed/i.test(text)) {
+    return 'ההרשמה להתראות נכשלה במכשיר הזה. בדקו שההתראות מאושרות, ואם יש מסנן תוכן ודאו שהוא לא חוסם את שירות ההתראות.';
+  }
+  return text || 'הפעלת ההתראות נכשלה במכשיר הזה';
 }
 async function enableLeadPush() {
   if (!pushWantedRole()) throw new Error('אין הרשאה לבצע את הפעולה');
@@ -2488,18 +2566,26 @@ async function enableLeadPush() {
     }
   }
   if (!sub) {
-    sub = await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: wanted
-    });
+    try {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: wanted
+      });
+    } catch (err) {
+      throw new Error(pushErrorMessage(err));
+    }
   }
   var keys = subscriptionKeys(sub);
-  await ZoharData.savePushSubscription({
-    endpoint: keys.endpoint,
-    p256dh: keys.p256dh,
-    auth: keys.auth,
-    userAgent: navigator.userAgent
-  });
+  try {
+    await ZoharData.savePushSubscription({
+      endpoint: keys.endpoint,
+      p256dh: keys.p256dh,
+      auth: keys.auth,
+      userAgent: navigator.userAgent
+    });
+  } catch (err) {
+    throw new Error(pushErrorMessage(err) || 'המכשיר לא נשמר בשרת ההתראות');
+  }
   try { localStorage.setItem(PUSH_PROMPT_KEY, 'done'); } catch (err) {}
   hidePushPrompt();
   await refreshPushUi();
@@ -2518,7 +2604,7 @@ async function restoreLeadPush() {
   if (!pushWantedRole() || !pushSupported()) return;
   if (Notification.permission !== 'granted') return;
   try { await enableLeadPush(); } catch (err) {
-    setPushStatus((err && err.message) || 'ההתראות לא נשמרו בשרת', false);
+    setPushStatus(pushErrorMessage(err), false);
   }
 }
 function hidePushPrompt() {
@@ -2551,7 +2637,9 @@ async function onPushToggle() {
     else await disableLeadPush();
   } catch (err) {
     toggle.checked = !toggle.checked;
-    alert(err.message || 'לא ניתן לעדכן את ההתראות');
+    var message = pushErrorMessage(err);
+    setPushStatus(message, false);
+    alert(message);
   }
 }
 function leadIdFromHash() {
@@ -2723,7 +2811,7 @@ function showLock(user, opts) {
   applyTheme();
   if (canBio && opts.autoPrompt !== false && !bioAutoTried) {
     bioAutoTried = true;
-    unlockWithBiometric(false);
+    promptBiometricAfterLogo();
   }
 }
 async function unlockWithBiometric(fromUser) {
@@ -5092,12 +5180,27 @@ document.getElementById('leadBanners').addEventListener('click', function (e) {
   if (open) openLeadModal(open.getAttribute('data-open-lead'));
 });
 document.getElementById('pushTestBtn').addEventListener('click', function () {
-  if (!isAdmin()) return;
-  ZoharData.pushNotify({ action: 'test' }).then(function (res) {
-    var sent = res && res.push && res.push.sent;
-    alert(sent ? 'התראת הניסיון נשלחה מהשרת' : 'השרת לא הצליח לשלוח התראה. בדקו שההתראות פעילות במכשיר.');
-    return refreshPushUi();
-  }).catch(function (err) { alert(err.message || 'שליחת התראת הניסיון נכשלה'); });
+  currentPushSubscription().then(function (sub) {
+    if (!sub) throw new Error('המכשיר הזה עדיין לא רשום להתראות. הפעילו קודם את ההתראות.');
+    return ZoharData.pushNotify({ action: 'test', endpoint: sub.endpoint }).then(function (res) {
+      var results = (res && res.push && res.push.results) || [];
+      var mine = results.filter(function (row) { return row.endpoint === sub.endpoint; })[0];
+      if (mine && mine.status === 201) {
+        setPushStatus('השרת שלח התראת ניסיון למכשיר הזה. אם היא לא מופיעה, ייתכן שמסנן התוכן חוסם את jmt17.google.com או את fcm.googleapis.com.', true);
+        alert('השרת שלח את התראת הניסיון למכשיר הזה.');
+      } else if (mine) {
+        setPushStatus('שירות ההתראות דחה את המכשיר הזה. הפעילו את ההתראות מחדש.', false);
+        alert('שירות ההתראות דחה את המכשיר הזה.');
+      } else {
+        alert(res && res.push && res.push.sent ? 'התראת הניסיון נשלחה מהשרת' : 'השרת לא הצליח לשלוח התראה. בדקו שההתראות פעילות במכשיר.');
+      }
+      return refreshPushUi();
+    });
+  }).catch(function (err) {
+    var message = pushErrorMessage(err) || 'שליחת התראת הניסיון נכשלה';
+    setPushStatus(message, false);
+    alert(message);
+  });
 });
 document.getElementById('ownPasswordForm').addEventListener('submit', onOwnPassword);
 document.getElementById('ownPasswordCancel').addEventListener('click', function () { closeModal('passwordModal'); });

@@ -108,33 +108,39 @@ async function sendToUsers(
   let sent = 0;
   let failed = 0;
   const stale: string[] = [];
+  const results: { endpoint: string; host: string; status: number }[] = [];
   const body = JSON.stringify(opts.payload);
 
   for (const sub of subs ?? []) {
+    const host = endpointHost(sub.endpoint);
     try {
-      await webpush.sendNotification(
+      const response = await webpush.sendNotification(
         { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
         body,
       );
+      const status = response.statusCode || 201;
       sent += 1;
+      results.push({ endpoint: sub.endpoint, host, status });
       await logDelivery(admin, {
         kind: opts.kind,
         user_id: sub.user_id,
         lead_id: opts.leadId,
-        endpoint_host: endpointHost(sub.endpoint),
+        endpoint_host: host,
         status: "sent",
+        detail: String(status),
       });
     } catch (err) {
-      const status = (err as { statusCode?: number }).statusCode;
+      const status = (err as { statusCode?: number }).statusCode || 0;
       const detail = String((err as { body?: string; message?: string }).body ||
         (err as { message?: string }).message || status || "send_failed");
+      results.push({ endpoint: sub.endpoint, host, status });
       if (status === 404 || status === 410) {
         stale.push(sub.id);
         await logDelivery(admin, {
           kind: opts.kind,
           user_id: sub.user_id,
           lead_id: opts.leadId,
-          endpoint_host: endpointHost(sub.endpoint),
+          endpoint_host: host,
           status: "stale",
           detail,
         });
@@ -144,7 +150,7 @@ async function sendToUsers(
           kind: opts.kind,
           user_id: sub.user_id,
           lead_id: opts.leadId,
-          endpoint_host: endpointHost(sub.endpoint),
+          endpoint_host: host,
           status: "failed",
           detail,
         });
@@ -155,7 +161,7 @@ async function sendToUsers(
   if (stale.length) {
     await admin.from("push_subscriptions").delete().in("id", stale);
   }
-  return { sent, failed, removed: stale.length, devices: (subs ?? []).length };
+  return { sent, failed, removed: stale.length, devices: (subs ?? []).length, results };
 }
 
 async function adminRecipients(admin: AdminClient): Promise<string[]> {
@@ -291,21 +297,31 @@ Deno.serve(async (req: Request) => {
   if (!profile?.active) return json({ error: "unauthorized" }, 401);
 
   if (action === "status") {
+    const endpoint = String(body.endpoint || "");
     const { count } = await admin
       .from("push_subscriptions")
       .select("id", { count: "exact", head: true })
       .eq("user_id", user.id);
+    let thisDevice = false;
+    if (endpoint) {
+      const { count: deviceCount } = await admin
+        .from("push_subscriptions")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .eq("endpoint", endpoint);
+      thisDevice = (deviceCount || 0) > 0;
+    }
     const vapid = await vapidConfig(admin);
     return json({
       ok: true,
       subscribed: (count || 0) > 0,
+      thisDevice,
       devices: count || 0,
       vapid: vapid.ready,
     });
   }
 
   if (action === "test") {
-    if (profile.role !== "admin") return json({ error: "forbidden" }, 403);
     const push = await sendToUsers(admin, {
       kind: "test",
       userIds: [user.id],

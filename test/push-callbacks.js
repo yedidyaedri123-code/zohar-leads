@@ -21,10 +21,14 @@ assert(html.indexOf('בעוד שעה') !== -1 && html.indexOf('בערב') !== -1
 assert(html.indexOf('data-chip="callback"') !== -1, 'due callbacks can be filtered');
 assert(html.indexOf('הגיע הזמן להתקשר ל') !== -1, 'due callback banner uses the requested Hebrew text');
 assert(html.indexOf('id="pushStatus"') !== -1, 'settings show whether notifications are enabled on this device');
-assert(html.indexOf('id="pushTestBtn"') !== -1 && html.indexOf('שליחת התראת ניסיון') !== -1, 'admins can send a test notification');
+assert(html.indexOf('id="pushTestBtn"') !== -1 && html.indexOf('שליחת התראת ניסיון') !== -1, 'settings can send a test notification');
+assert(html.indexOf('מסנן התוכן') !== -1, 'a failed phone subscription shows a Hebrew filter error');
+assert(notify.indexOf('thisDevice') !== -1, 'notification status checks this device subscription');
+assert(notify.indexOf('.in("user_id", ids)') !== -1, 'push is sent to every saved subscription');
 assert(html.indexOf('zohar-open-lead') !== -1, 'notification clicks can open the matching lead');
 assert(data.indexOf('pushNotify:') !== -1, 'the app can call the push Edge Function');
-assert(sw.indexOf("CACHE = 'zohar-shell-v31'") !== -1, 'service worker cache version is bumped');
+assert(sw.indexOf("CACHE = 'zohar-shell-v32'") !== -1, 'service worker cache version is bumped');
+assert(sw.indexOf('showNotification') !== -1, 'service worker shows a notification for a push');
 assert(sw.indexOf('zohar-open-lead') !== -1, 'service worker opens a specific lead from a notification');
 assert(notify.indexOf('due_callbacks') !== -1 && notify.indexOf('הגיע הזמן להתקשר ל') !== -1, 'server sends the callback reminder text');
 assert(notify.indexOf('reminder_sent_at') !== -1, 'callback reminders are marked sent');
