@@ -28,11 +28,5 @@
         { "key": "Content-Type", "value": "application/json" }
       ]
     }
-  ],
-  "rewrites": [
-    {
-      "source": "/.well-known/assetlinks.json",
-      "destination": "/public/.well-known/assetlinks.json"
-    }
   ]
 }
