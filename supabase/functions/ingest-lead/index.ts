@@ -1,5 +1,4 @@
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
-import webpush from "npm:web-push@3.6.7";
 import {
   attributionLabel,
   collapse,
@@ -82,16 +81,8 @@ function leadsFromBody(body: unknown): IncomingLead[] {
   return [];
 }
 
-function vapidReady(): boolean {
-  return Boolean(
-    Deno.env.get("VAPID_PUBLIC_KEY") &&
-      Deno.env.get("VAPID_PRIVATE_KEY") &&
-      Deno.env.get("VAPID_SUBJECT"),
-  );
-}
-
 async function sendLeadPushes(
-  admin: ReturnType<typeof createClient>,
+  _admin: ReturnType<typeof createClient>,
   lead: {
     id: string;
     name: string;
@@ -102,73 +93,25 @@ async function sendLeadPushes(
     ad_name: string;
   },
 ) {
-  if (!vapidReady()) return { sent: 0, skipped: "vapid_unconfigured" };
-
-  webpush.setVapidDetails(
-    Deno.env.get("VAPID_SUBJECT")!,
-    Deno.env.get("VAPID_PUBLIC_KEY")!,
-    Deno.env.get("VAPID_PRIVATE_KEY")!,
-  );
-
-  const { data: profiles } = await admin
-    .from("profiles")
-    .select("id, role, active")
-    .eq("active", true);
-  const recipients = new Set<string>();
-  for (const profile of profiles ?? []) {
-    if (profile.role === "admin" || profile.role === "call_center") {
-      recipients.add(profile.id);
+  try {
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/push-notify`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${SERVICE_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ action: "new_lead", lead }),
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      console.error("push-notify failed", response.status, payload);
+      return { sent: 0, error: payload.error || "push_failed" };
     }
+    return payload.push || payload;
+  } catch (err) {
+    console.error("push-notify threw", err);
+    return { sent: 0, error: "push_failed" };
   }
-  if (lead.rabbanit_ref) {
-    const { data: host } = await admin
-      .from("rabbaniyot")
-      .select("profile_id")
-      .eq("id", lead.rabbanit_ref)
-      .maybeSingle();
-    if (host?.profile_id) recipients.add(host.profile_id);
-  }
-  if (!recipients.size) return { sent: 0 };
-
-  const { data: subs } = await admin
-    .from("push_subscriptions")
-    .select("id, user_id, endpoint, p256dh, auth")
-    .in("user_id", [...recipients]);
-
-  const title = lead.rabbanit_name
-    ? `ליד חדש — ${lead.rabbanit_name}`
-    : "ליד חדש";
-  const body = [lead.name, lead.city, lead.phone, lead.ad_name]
-    .filter(Boolean)
-    .join(" · ");
-  const payload = JSON.stringify({
-    title,
-    body: body || "ליד חדש במערכת",
-    url: "/#leads",
-    leadId: lead.id,
-  });
-
-  let sent = 0;
-  const stale: string[] = [];
-  for (const sub of subs ?? []) {
-    try {
-      await webpush.sendNotification(
-        {
-          endpoint: sub.endpoint,
-          keys: { p256dh: sub.p256dh, auth: sub.auth },
-        },
-        payload,
-      );
-      sent += 1;
-    } catch (err) {
-      const status = (err as { statusCode?: number }).statusCode;
-      if (status === 404 || status === 410) stale.push(sub.id);
-    }
-  }
-  if (stale.length) {
-    await admin.from("push_subscriptions").delete().in("id", stale);
-  }
-  return { sent, removed: stale.length };
 }
 
 async function ingestOne(

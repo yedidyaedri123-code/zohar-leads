@@ -1326,6 +1326,30 @@
     });
   }
 
+  function pushNotify(body) {
+    return enqueue(async function () {
+      await init();
+      requireUser();
+      var token = await accessToken();
+      var response = await fetch(URL + '/functions/v1/push-notify', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + token,
+          apikey: KEY,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body || {})
+      });
+      var payload = {};
+      try { payload = await response.json(); } catch (err) { payload = {}; }
+      if (!response.ok) {
+        if (response.status === 401 || response.status === 403) throw new Error('אין הרשאה לבצע את הפעולה');
+        throw new Error((payload && (payload.error || payload.message)) || 'שליחת ההתראה נכשלה');
+      }
+      return payload;
+    });
+  }
+
   async function listDuplicates() {
     await init();
     requireUser();
@@ -1501,6 +1525,7 @@
     vapidPublicKey: vapidPublicKey,
     savePushSubscription: savePushSubscription,
     deletePushSubscription: deletePushSubscription,
+    pushNotify: pushNotify,
     usernameError: usernameError,
     phoneError: phoneError,
     digitsPhone: digitsPhone,

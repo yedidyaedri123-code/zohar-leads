@@ -76,7 +76,7 @@ assert(html.indexOf('ייצוא לגוגל שיטס') !== -1, 'export button is 
 assert(html.indexOf('id="panel-costs"') !== -1, 'costs panel exists');
 assert(html.indexOf('campaign-costs.js') !== -1, 'aggregation helper is loaded');
 assert(html.indexOf("name === 'costs'") !== -1, 'only the costs tab is added to routing');
-assert(sw.indexOf('zohar-shell-v27') !== -1, 'service worker cache is bumped');
+assert(sw.indexOf('zohar-shell-v29') !== -1, 'service worker cache is bumped');
 assert(sw.indexOf('/campaign-costs.js') !== -1, 'service worker caches the helper');
 
 var scripts = html.match(/<script>([\s\S]*?)<\/script>/g) || [];
