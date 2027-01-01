@@ -114,6 +114,45 @@
     return num(spend) / num(leads);
   }
 
+  function campaignForLead(lead, campaigns) {
+    var list = campaigns || [];
+    for (var i = 0; i < list.length; i++) {
+      if (leadMatchesCampaign(lead, list[i])) return list[i];
+    }
+    return null;
+  }
+
+  function leadCampaignCost(input) {
+    input = input || {};
+    var lead = input.lead;
+    var campaign = campaignForLead(lead, input.campaigns);
+    if (!campaign) return null;
+    var daily = (input.daily || []).filter(function (row) {
+      return row.campaignId === campaign.id;
+    });
+    if (!daily.length) return null;
+    var from = dateKey(campaign.launchedOn);
+    if (!from) {
+      daily.forEach(function (row) {
+        var key = dateKey(row.onDate);
+        if (key && (!from || key < from)) from = key;
+      });
+    }
+    var to = dateKey(input.to) || from;
+    if (!from) return null;
+    if (to < from) to = from;
+    var report = buildReport({
+      campaign: campaign,
+      ads: input.ads || [],
+      daily: input.daily || [],
+      leads: input.leads || [],
+      from: from,
+      to: to,
+      jerusalemParts: input.jerusalemParts
+    });
+    return report.costPerLead;
+  }
+
   function buildReport(input) {
     input = input || {};
     var campaign = input.campaign || null;
@@ -258,6 +297,8 @@
     statusLabel: statusLabel,
     ctr: ctr,
     costPerLead: costPerLead,
+    campaignForLead: campaignForLead,
+    leadCampaignCost: leadCampaignCost,
     buildReport: buildReport,
     csvRows: csvRows
   };

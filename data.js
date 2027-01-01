@@ -763,7 +763,6 @@
       if (UUID.test(closer)) body.closer_id = closer;
       if (schemaReady) {
         body.source = String(input.source || '').trim();
-        body.cost = Math.max(0, num(input.cost, 0));
         var arrived = isoOrNull(input.arrivedAt);
         if (arrived) body.arrived_at = arrived;
         if (input.agentId !== undefined) {
@@ -1402,6 +1401,19 @@
     };
   }
 
+  async function updateLeadCosts(rows) {
+    await init();
+    await requireAdmin();
+    var items = rows || [];
+    for (var i = 0; i < items.length; i++) {
+      var id = String(items[i] && items[i].id || '');
+      if (!UUID.test(id)) continue;
+      var cost = Math.max(0, Math.round(num(items[i].cost, 0) * 100) / 100);
+      var updated = await client.from('leads').update({ cost: cost }).eq('id', id).select('id');
+      if (updated.error) throw translate(updated.error);
+    }
+  }
+
   async function listCampaignCosts() {
     await init();
     await requireAdmin();
@@ -1520,6 +1532,7 @@
     saveGoal: saveGoal,
     listAudit: listAudit,
     listCampaignCosts: listCampaignCosts,
+    updateLeadCosts: updateLeadCosts,
     saveCampaignDaily: saveCampaignDaily,
     listDuplicates: listDuplicates,
     vapidPublicKey: vapidPublicKey,

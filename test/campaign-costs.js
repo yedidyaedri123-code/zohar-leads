@@ -62,6 +62,32 @@ assert(live.totals.leads === 1, 'only matching campaign leads are counted');
 assert(live.daily[2].leads === 1, 'daily live leads land on the Jerusalem date');
 assert(live.ads[0].leads === 1, 'per-ad live leads match the ad name');
 
+var tamar = { campaignName: 'הפרשת חלה - המפתח לישועה - כל הארץ', adName: 'מודעת לידים חדשה', arrivedAt: '2026-12-29T16:25:46Z' };
+var leadCost = C.leadCampaignCost({
+  lead: tamar,
+  campaigns: [campaign],
+  ads: ads,
+  daily: daily,
+  leads: [tamar, { campaignName: 'הפרשת חלה - המפתח לישועה - כל הארץ', arrivedAt: '2026-12-29T16:25:46Z' }],
+  to: '2026-12-29',
+  jerusalemParts: function () { return { key: '2026-12-29' }; }
+});
+assert(Math.abs(leadCost - (68.78 / 2)) < 0.001, 'lead cost is campaign spend divided by matching leads');
+assert(C.leadCampaignCost({
+  lead: { campaignName: 'קמפיין בלי עלות', arrivedAt: '2026-12-29T16:25:46Z' },
+  campaigns: [campaign],
+  ads: ads,
+  daily: daily,
+  leads: [],
+  to: '2026-12-29'
+}) == null, 'a lead with no campaign cost data has no computed cost');
+assert(htmlHasCostDash(), 'lead details show a dash when campaign cost is missing');
+
+function htmlHasCostDash() {
+  var page = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  return page.indexOf('id="leadCostText"') !== -1 && page.indexOf("return '—'") !== -1 && page.indexOf('leadCampaignCost') !== -1;
+}
+
 var csv = C.csvRows(stored);
 assert(csv[0][0] === 'קמפיין', 'CSV starts with a Hebrew campaign header');
 assert(csv.some(function (row) { return row[0] === 'פירוט יומי'; }), 'CSV includes the daily section');
@@ -76,7 +102,7 @@ assert(html.indexOf('ייצוא לגוגל שיטס') !== -1, 'export button is 
 assert(html.indexOf('id="panel-costs"') !== -1, 'costs panel exists');
 assert(html.indexOf('campaign-costs.js') !== -1, 'aggregation helper is loaded');
 assert(html.indexOf("name === 'costs'") !== -1, 'only the costs tab is added to routing');
-assert(sw.indexOf('zohar-shell-v29') !== -1, 'service worker cache is bumped');
+assert(sw.indexOf('zohar-shell-v31') !== -1, 'service worker cache is bumped');
 assert(sw.indexOf('/campaign-costs.js') !== -1, 'service worker caches the helper');
 
 var scripts = html.match(/<script>([\s\S]*?)<\/script>/g) || [];
