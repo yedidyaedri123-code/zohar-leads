@@ -1,5 +1,5 @@
 /* App-shell cache. CRM/API reads stay network-first and are not stored. */
-var CACHE = 'zohar-shell-v27';
+var CACHE = 'zohar-shell-v28';
 var SHELL = [
   '/',
   '/index.html',
@@ -115,6 +115,7 @@ function pushPayload(event) {
 
 self.addEventListener('push', function (event) {
   var payload = pushPayload(event);
+  var target = payload.url || (payload.leadId ? '/#lead=' + payload.leadId : '/#leads');
   event.waitUntil(self.registration.showNotification(payload.title, {
     body: payload.body,
     icon: '/icons/icon-192.png',
@@ -123,21 +124,31 @@ self.addEventListener('push', function (event) {
     dir: 'rtl',
     tag: payload.leadId ? 'zohar-lead-' + payload.leadId : 'zohar-lead',
     renotify: true,
-    data: { url: payload.url || '/#leads' }
+    data: { url: target, leadId: payload.leadId || '' }
   }));
 });
 
 self.addEventListener('notificationclick', function (event) {
   event.notification.close();
-  var target = (event.notification.data && event.notification.data.url) || '/#leads';
+  var data = event.notification.data || {};
+  var leadId = data.leadId || '';
+  var target = data.url || (leadId ? '/#lead=' + leadId : '/#leads');
   event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (clients) {
     for (var i = 0; i < clients.length; i++) {
       var client = clients[i];
       if (client.url && 'focus' in client) {
-        client.postMessage({ type: 'zohar-open-leads' });
+        client.postMessage({ type: 'zohar-open-lead', leadId: leadId, url: target });
         return client.focus();
       }
     }
     if (self.clients.openWindow) return self.clients.openWindow(target);
+  }));
+});
+
+self.addEventListener('pushsubscriptionchange', function (event) {
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (clients) {
+    clients.forEach(function (client) {
+      client.postMessage({ type: 'zohar-push-resubscribe' });
+    });
   }));
 });

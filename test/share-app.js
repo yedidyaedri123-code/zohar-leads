@@ -26,7 +26,7 @@ assert(html.indexOf("err.name === 'AbortError'") !== -1, 'cancelled native share
 assert(html.indexOf('הקישור לאפליקציה הועתק!') !== -1, 'clipboard fallback shows the Hebrew toast');
 assert(html.indexOf('https://wa.me/?text=') !== -1, 'desktop fallback includes a WhatsApp share link');
 assert(html.indexOf('id="shareModal"') !== -1, 'unsupported share opens a fallback modal');
-assert(sw.indexOf("zohar-shell-v27") !== -1, 'service worker cache is bumped to v27');
+assert(sw.indexOf("zohar-shell-v28") !== -1, 'service worker cache is bumped to v28');
 
 var scripts = html.match(/<script>([\s\S]*?)<\/script>/g) || [];
 scripts.forEach(function (block, index) {

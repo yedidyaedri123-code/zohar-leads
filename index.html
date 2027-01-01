@@ -523,10 +523,73 @@ body:has(#installBar:not(.hidden)) .login-screen {
   border-radius: 50%; border: 3px solid var(--gold);
   background: var(--field); color: #FFFFFF;
   display: flex; align-items: center; justify-content: center;
+  position: relative;
 }
 .lock-bio-icon svg { width: 42px; height: 42px; display: block; }
 .lock-bio .btn { width: 100%; min-height: 64px; font-size: 1.2rem; }
 .lock-bio .hint { margin-bottom: 0.7rem; }
+#lockScreen.lock-bio-only {
+  justify-content: center;
+  padding: 0;
+}
+#lockScreen.lock-bio-only::before {
+  background: rgba(8, 14, 28, 0.28);
+}
+#lockScreen.lock-bio-only .login-box {
+  background: transparent; border: 0; padding: 0;
+  width: 100%; min-height: 100dvh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  position: relative;
+}
+#lockScreen.lock-bio-only #lockTitle,
+#lockScreen.lock-bio-only #lockUser,
+#lockScreen.lock-bio-only #lockBioHint,
+#lockScreen.lock-bio-only #lockBiometric,
+#lockScreen.lock-bio-only #lockPasswordBtn { display: none; }
+#lockScreen.lock-bio-only #lockError {
+  position: absolute;
+  left: 1rem; right: 1rem;
+  bottom: calc(3.4rem + env(safe-area-inset-bottom));
+  color: #F8EFC8;
+}
+#lockScreen.lock-bio-only .lock-bio { margin: 0; }
+button.lock-bio-icon { padding: 0; appearance: none; -webkit-appearance: none; }
+#lockScreen.lock-bio-only .lock-bio-icon {
+  width: 118px; height: 118px; margin: 0 auto; cursor: pointer;
+  box-shadow: 0 10px 28px rgba(8, 14, 28, 0.35), 0 0 0 10px rgba(224, 176, 40, 0.18);
+}
+#lockScreen.lock-bio-only .lock-bio-icon svg { width: 64px; height: 64px; }
+#lockScreen.lock-bio-busy .lock-bio-icon { pointer-events: none; }
+#lockScreen.lock-bio-busy .lock-bio-icon svg { display: none; }
+#lockScreen.lock-bio-busy .lock-bio-icon::after {
+  content: "";
+  position: absolute;
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 3px solid rgba(224, 176, 40, .35); border-top-color: var(--gold);
+  animation: boot-spin 0.9s linear infinite;
+}
+.lock-password-link {
+  display: none;
+  background: none; border: 0; padding: 0.35rem 0.2rem;
+  color: rgba(255,255,255,0.82); font: inherit; font-size: 0.92rem; font-weight: 600;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+#lockScreen.lock-bio-only .lock-actions {
+  position: absolute;
+  left: 0; right: 0;
+  bottom: calc(1.15rem + env(safe-area-inset-bottom));
+  display: flex; justify-content: center;
+}
+#lockScreen.lock-bio-only .lock-password-link { display: inline-block; }
+#lockScreen.lock-bio-busy .lock-password-link { display: none; }
+body:has(#lockScreen:not(.hidden)) #bootScreen { display: none !important; }
+.callback-quick { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.4rem 0 0.8rem; }
+.callback-quick .btn { min-height: 48px; }
+.lead-callback { color: var(--muted); font-weight: 700; }
+.lead-callback.due { color: var(--bad-fg); }
+.push-status { font-weight: 700; margin: 0.2rem 0 0.7rem; }
+.push-status.ok { color: var(--ok-fg, #166534); }
+.push-status.bad { color: var(--bad-fg); }
 .switch-row, .radio-row { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; margin-bottom: 0.7rem; min-height: 48px; }
 .links { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; }
 .links a { min-height: 48px; display: inline-flex; align-items: center; }
@@ -1115,24 +1178,25 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
 
 <div id="lockScreen" class="login-screen hidden">
   <div class="login-box">
-    <h1>החשבון נעול</h1>
+    <h1 id="lockTitle">החשבון נעול</h1>
     <p id="lockUser" class="hint"></p>
     <p id="lockError" class="lock-error hidden"></p>
     <div id="lockBioPanel" class="lock-bio hidden">
-      <div class="lock-bio-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <button type="button" class="lock-bio-icon" id="lockBioIcon" aria-label="כניסה עם טביעת אצבע">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
           <path d="M12 11.2c0 3.6-.4 6.4-1.4 8.3"/>
           <path d="M8.2 19.6c.7-1.8 1-4.2 1-7.1a2.8 2.8 0 0 1 5.6 0c0 1.5-.1 2.8-.3 4"/>
           <path d="M6.1 16.8c.5-1.5.8-3.4.8-5.5a5.1 5.1 0 0 1 10.2 0c0 .8 0 1.5-.1 2.2"/>
           <path d="M4.4 13.4c.2-1 .3-2 .3-3.1a7.3 7.3 0 0 1 14.6 0c0 .6 0 1.2-.1 1.8"/>
           <path d="M12 8.4a1.4 1.4 0 0 1 1.4 1.4c0 2.6-.2 4.8-.7 6.6"/>
         </svg>
-      </div>
+      </button>
       <p id="lockBioHint" class="hint">הניחו את האצבע על החיישן, או השתמשו בזיהוי פנים.</p>
       <button type="button" class="btn" id="lockBiometric">כניסה עם טביעת אצבע / זיהוי פנים</button>
     </div>
     <div class="lock-actions">
-      <button type="button" class="btn btn-outline" id="lockPassword">כניסה עם סיסמה</button>
+      <button type="button" class="btn btn-outline" id="lockPasswordBtn">כניסה עם סיסמה</button>
+      <button type="button" class="lock-password-link" id="lockPassword">כניסה עם סיסמה</button>
     </div>
   </div>
 </div>
@@ -1175,6 +1239,7 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
           <button type="button" class="chip" data-chip="unassigned">ללא שיוך</button>
           <button type="button" class="chip" data-chip="open">טרם נסגרו</button>
           <button type="button" class="chip" data-chip="needs">דורשים טיפול</button>
+          <button type="button" class="chip" data-chip="callback">לחזור עכשיו</button>
         </div>
         <div class="toolbar">
           <select id="filterLeadStatus"><option value="">כל הסטטוסים</option><option value="closed">נסגר</option><option value="not_closed">לא נסגר</option></select>
@@ -1351,7 +1416,12 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
     <p id="leadAgentText"></p>
     <div class="form-group"><label for="leadTreatment">סטטוס טיפול</label><select id="leadTreatment"></select></div>
     <div class="form-group"><label for="leadStatus">נסגר / לא נסגר</label><select id="leadStatus"><option value="not_closed">לא נסגר</option><option value="closed">נסגר</option></select></div>
-    <div class="form-group"><label for="leadReminder">תזכורת לחזור</label><input id="leadReminder" type="datetime-local"></div>
+    <div class="form-group"><label for="leadReminder">מתי להתקשר שוב</label><input id="leadReminder" type="datetime-local"></div>
+    <div class="callback-quick" id="leadCallbackQuick">
+      <button type="button" class="btn btn-outline" data-callback-quick="hour">בעוד שעה</button>
+      <button type="button" class="btn btn-outline" data-callback-quick="evening">בערב</button>
+      <button type="button" class="btn btn-outline" data-callback-quick="morning">מחר בבוקר</button>
+    </div>
     <div class="form-group"><label for="leadNotes">הערות</label><textarea id="leadNotes" rows="2"></textarea></div>
     <div class="form-group admin-only"><label for="leadSource">מקור</label><input id="leadSource" placeholder="קמפיין הרבנית כהן"></div>
     <div class="form-group admin-only"><label for="leadCost">עלות ליד (₪)</label><input id="leadCost" type="number" min="0" step="1" value="0"></div>
@@ -1363,6 +1433,21 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
       <button class="btn" type="submit">שמירה</button>
     </div>
   </form>
+</div></div>
+
+<div class="modal" id="callbackModal"><div class="modal-content">
+  <h3>מתי להתקשר שוב?</h3>
+  <p>הליד סומן כלא ענתה. בחרו מתי לחזור אליה.</p>
+  <div class="callback-quick">
+    <button type="button" class="btn btn-outline" data-callback-pick="hour">בעוד שעה</button>
+    <button type="button" class="btn btn-outline" data-callback-pick="evening">בערב</button>
+    <button type="button" class="btn btn-outline" data-callback-pick="morning">מחר בבוקר</button>
+  </div>
+  <div class="form-group"><label for="callbackWhen">תאריך ושעה</label><input id="callbackWhen" type="datetime-local"></div>
+  <div class="actions">
+    <button type="button" class="btn btn-outline" id="callbackCancel">ביטול</button>
+    <button type="button" class="btn" id="callbackSave">שמירה</button>
+  </div>
 </div></div>
 
 <div class="modal" id="closingModal"><div class="modal-content">
@@ -1583,7 +1668,9 @@ body:not([data-role="admin"]):not([data-role="call_center"]) .cc-admin { display
   </div>
   <div id="pushSetting">
     <label class="switch-row"><span>התראות על לידים חדשים</span><input type="checkbox" id="pushToggle"></label>
+    <p class="push-status" id="pushStatus">בודקים אם ההתראות פעילות במכשיר הזה...</p>
     <p class="hint" id="pushHint">ההתראה מגיעה לטלפון ולמחשב גם כשהאפליקציה סגורה. באייפון יש להוסיף קודם את האפליקציה למסך הבית.</p>
+    <button type="button" class="btn btn-outline admin-only" id="pushTestBtn" style="width:100%;">שליחת התראת ניסיון</button>
   </div>
   <div id="installSetting">
     <button type="button" class="btn" id="settingsInstallBtn" style="width:100%;">התקנת האפליקציה</button>
@@ -1670,6 +1757,10 @@ var leadPage = 0, closingPage = 0, leadFilterKey = '', closingFilterKey = '';
 var DESK_PAGE = 8;
 var eventCustomOrders = [], eventOrderMode = 'free';
 var AUTO_LOCK_MS = 5 * 60 * 1000;
+var UNLOCK_KEY = 'zohar_unlock_v1';
+var HIDDEN_KEY = 'zohar_hidden_v1';
+var pendingLeadId = '';
+var callbackPickForNoAnswer = false;
 var THEME_KEY = 'zohar_theme';
 var DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 var DAY_SHORT = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
@@ -2030,6 +2121,41 @@ function reminderDue(lead) {
   var at = new Date(lead.reminderAt).getTime();
   return !isNaN(at) && at <= Date.now();
 }
+function callbackDue(lead) {
+  return reminderDue(lead);
+}
+function callbackSoon(lead) {
+  if (!lead || !lead.reminderAt || lead.status === 'closed' || lead.treatment === 'class_scheduled') return false;
+  var at = new Date(lead.reminderAt).getTime();
+  return !isNaN(at) && at > Date.now();
+}
+function callbackLine(lead) {
+  if (!lead || !lead.reminderAt) return '';
+  var due = callbackDue(lead);
+  return '<p class="lead-callback' + (due ? ' due' : '') + '">' + (due ? 'להתקשר עכשיו · ' : 'לחזור · ') + esc(formatWhen(lead.reminderAt)) + '</p>';
+}
+function callbackQuickDate(kind) {
+  var date = new Date();
+  if (kind === 'hour') date = new Date(Date.now() + 60 * 60 * 1000);
+  else if (kind === 'evening') {
+    date.setHours(19, 0, 0, 0);
+    if (date.getTime() <= Date.now()) date.setDate(date.getDate() + 1);
+  } else if (kind === 'morning') {
+    date.setDate(date.getDate() + 1);
+    date.setHours(9, 0, 0, 0);
+  }
+  return date;
+}
+var callbackWatchTimer = null;
+function startCallbackWatch() {
+  if (callbackWatchTimer) return;
+  callbackWatchTimer = setInterval(function () {
+    if (!currentUser) return;
+    var due = leads.filter(function (lead) { return visibleLead(lead) && reminderDue(lead); });
+    if (!due.length) return;
+    renderLeads();
+  }, 30000);
+}
 function staleLead(lead) {
   if (!lead || lead.status === 'closed' || lead.treatment !== 'new') return false;
   var at = new Date(lead.arrivedAt || lead.createdAt).getTime();
@@ -2147,10 +2273,42 @@ function showLogin(message) {
     note.classList.add('hidden');
   }
 }
+function readStamp(key) {
+  try { return Number(localStorage.getItem(key) || 0) || 0; } catch (err) { return 0; }
+}
+function writeStamp(key, value) {
+  try {
+    if (value) localStorage.setItem(key, String(value));
+    else localStorage.removeItem(key);
+  } catch (err) {}
+}
+function markUnlocked() {
+  writeStamp(UNLOCK_KEY, Date.now());
+  writeStamp(HIDDEN_KEY, 0);
+  hiddenAt = 0;
+}
+function markHiddenNow() {
+  var now = Date.now();
+  hiddenAt = now;
+  writeStamp(HIDDEN_KEY, now);
+}
+function clearUnlockStamps() {
+  writeStamp(UNLOCK_KEY, 0);
+  writeStamp(HIDDEN_KEY, 0);
+  hiddenAt = 0;
+}
+function awayTooLong() {
+  var hidden = readStamp(HIDDEN_KEY) || hiddenAt;
+  var unlocked = readStamp(UNLOCK_KEY);
+  var stamp = hidden || unlocked;
+  if (!stamp) return true;
+  return Date.now() - stamp >= AUTO_LOCK_MS;
+}
 async function enterApp(user) {
   lockedUser = null;
   hiddenAt = 0;
   currentUser = user;
+  markUnlocked();
   try {
     await reloadData();
   } catch (err) {
@@ -2168,8 +2326,10 @@ async function enterApp(user) {
   await refreshBioUi();
   await refreshPushUi();
   await restoreLeadPush();
-  showTab(location.hash === '#leads' ? 'leads' : defaultTab());
+  showTab(location.hash === '#leads' || location.hash.indexOf('#lead=') === 0 ? 'leads' : defaultTab());
+  openPendingLead();
   maybeOfferPush();
+  startCallbackWatch();
   if (window.ZoharAssistant) ZoharAssistant.sync(user);
   maybeOfferBiometric(user);
 }
@@ -2209,27 +2369,46 @@ async function currentPushSubscription() {
   var reg = await navigator.serviceWorker.ready;
   return reg.pushManager.getSubscription();
 }
+function setPushStatus(text, ok) {
+  var el = document.getElementById('pushStatus');
+  if (!el) return;
+  el.textContent = text;
+  el.classList.toggle('ok', !!ok);
+  el.classList.toggle('bad', ok === false);
+}
 async function refreshPushUi() {
   var box = document.getElementById('pushSetting');
   var toggle = document.getElementById('pushToggle');
   var drawer = document.getElementById('drawerPush');
   var hint = document.getElementById('pushHint');
+  var testBtn = document.getElementById('pushTestBtn');
   var show = pushWantedRole();
   if (box) box.classList.toggle('hidden', !show);
   if (drawer) drawer.classList.toggle('hidden', !show);
+  if (testBtn) testBtn.classList.toggle('hidden', !isAdmin());
   if (!toggle) return;
   if (!show || !pushSupported()) {
     toggle.checked = false;
     toggle.disabled = true;
     if (hint && show) hint.textContent = 'הדפדפן הזה לא תומך בהתראות. באייפון יש לפתוח את האפליקציה ממסך הבית.';
+    setPushStatus('ההתראות לא נתמכות במכשיר הזה', false);
     return;
   }
   toggle.disabled = false;
   try {
     var sub = await currentPushSubscription();
-    toggle.checked = !!(sub && Notification.permission === 'granted');
+    var granted = Notification.permission === 'granted';
+    var server = null;
+    try { server = await ZoharData.pushNotify({ action: 'status' }); } catch (err) { server = null; }
+    var on = !!(sub && granted && (!server || server.subscribed));
+    toggle.checked = on;
+    if (Notification.permission === 'denied') setPushStatus('ההתראות חסומות במכשיר הזה. יש לאשר אותן בהגדרות הדפדפן.', false);
+    else if (on) setPushStatus('ההתראות פעילות במכשיר הזה', true);
+    else if (granted && sub && server && !server.subscribed) setPushStatus('המכשיר רשום חלקית. לחצו להפעלה מחדש.', false);
+    else setPushStatus('ההתראות כבויות במכשיר הזה', false);
   } catch (err) {
     toggle.checked = false;
+    setPushStatus('לא ניתן לבדוק את מצב ההתראות', false);
   }
 }
 async function enableLeadPush() {
@@ -2240,12 +2419,22 @@ async function enableLeadPush() {
   if (permission !== 'granted') throw new Error('ההתראות לא אושרו במכשיר הזה');
   var key = ZoharData.vapidPublicKey();
   if (!key) throw new Error('חסר מפתח התראות');
-  var reg = await navigator.serviceWorker.ready;
+  var reg = await navigator.serviceWorker.register('/sw.js');
+  await navigator.serviceWorker.ready;
   var sub = await reg.pushManager.getSubscription();
+  var wanted = urlBase64ToUint8Array(key);
+  if (sub && sub.options && sub.options.applicationServerKey) {
+    var current = new Uint8Array(sub.options.applicationServerKey);
+    var same = current.length === wanted.length && current.every(function (byte, i) { return byte === wanted[i]; });
+    if (!same) {
+      try { await sub.unsubscribe(); } catch (err) {}
+      sub = null;
+    }
+  }
   if (!sub) {
     sub = await reg.pushManager.subscribe({
       userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(key)
+      applicationServerKey: wanted
     });
   }
   var keys = subscriptionKeys(sub);
@@ -2272,7 +2461,9 @@ async function disableLeadPush(unsubscribe) {
 async function restoreLeadPush() {
   if (!pushWantedRole() || !pushSupported()) return;
   if (Notification.permission !== 'granted') return;
-  try { await enableLeadPush(); } catch (err) {}
+  try { await enableLeadPush(); } catch (err) {
+    setPushStatus((err && err.message) || 'ההתראות לא נשמרו בשרת', false);
+  }
 }
 function hidePushPrompt() {
   var el = document.getElementById('pushPrompt');
@@ -2281,8 +2472,15 @@ function hidePushPrompt() {
 function maybeOfferPush() {
   var el = document.getElementById('pushPrompt');
   if (!el) return;
-  if (!pushWantedRole() || !pushSupported() || Notification.permission !== 'default') {
+  if (!pushWantedRole() || !pushSupported() || Notification.permission === 'denied') {
     el.classList.add('hidden');
+    return;
+  }
+  if (Notification.permission === 'granted') {
+    currentPushSubscription().then(function (sub) {
+      if (sub) el.classList.add('hidden');
+      else el.classList.remove('hidden');
+    }).catch(function () {});
     return;
   }
   var seen = '';
@@ -2300,9 +2498,25 @@ async function onPushToggle() {
     alert(err.message || 'לא ניתן לעדכן את ההתראות');
   }
 }
-function openLeadsFromNotice() {
-  if (!currentUser) return;
+function leadIdFromHash() {
+  var hash = String(location.hash || '');
+  if (hash.indexOf('#lead=') === 0) return decodeURIComponent(hash.slice(6));
+  return '';
+}
+function openPendingLead() {
+  var id = pendingLeadId || leadIdFromHash();
+  pendingLeadId = '';
+  if (!id || !currentUser) return;
   showTab('leads');
+  if (leads.some(function (lead) { return lead.id === id; })) openLeadModal(id);
+}
+function openLeadsFromNotice(leadId) {
+  if (!currentUser) {
+    pendingLeadId = leadId || '';
+    return;
+  }
+  pendingLeadId = leadId || '';
+  openPendingLead();
 }
 function openSettings() {
   var mode = localStorage.getItem(THEME_KEY) || 'system';
@@ -2418,6 +2632,14 @@ function setLockBioHint(text) {
   var hint = document.getElementById('lockBioHint');
   if (hint) hint.textContent = text;
 }
+function setLockBusy(busy) {
+  var screen = document.getElementById('lockScreen');
+  if (screen) screen.classList.toggle('lock-bio-busy', !!busy);
+}
+function showLockFallback() {
+  var screen = document.getElementById('lockScreen');
+  if (screen) screen.classList.add('lock-fallback');
+}
 function showLock(user, opts) {
   opts = opts || {};
   abortBiometricPrompt();
@@ -2433,10 +2655,14 @@ function showLock(user, opts) {
   document.getElementById('lockUser').textContent = 'שלום ' + (user.name || user.username || '');
   document.getElementById('lockError').classList.add('hidden');
   var canBio = !!(bioSupported && ZoharBiometric.enabled(user.id));
+  var screen = document.getElementById('lockScreen');
+  screen.classList.toggle('lock-bio-only', canBio);
+  screen.classList.remove('lock-fallback');
+  setLockBusy(false);
   document.getElementById('lockBioPanel').classList.toggle('hidden', !canBio);
   document.getElementById('lockBiometric').classList.toggle('hidden', !canBio);
   setLockBioHint('הניחו את האצבע על החיישן, או השתמשו בזיהוי פנים.');
-  document.getElementById('lockScreen').classList.remove('hidden');
+  screen.classList.remove('hidden');
   if (canBio && opts.autoPrompt !== false && !bioAutoTried) {
     bioAutoTried = true;
     unlockWithBiometric(false);
@@ -2454,9 +2680,22 @@ async function unlockWithBiometric(fromUser) {
     if (!lockedUser || lockedUser.id !== expected) return;
     var user = lockedUser;
     lockedUser = null;
-    await enterApp(user);
+    setLockBusy(true);
+    setLockBioHint('טוען את האפליקציה...');
+    try {
+      await enterApp(user);
+    } catch (loadErr) {
+      lockedUser = user;
+      setLockBusy(false);
+      showLockFallback();
+      var loadEl = document.getElementById('lockError');
+      loadEl.textContent = (loadErr && loadErr.message) || 'הטעינה נכשלה. אפשר להיכנס עם סיסמה.';
+      loadEl.classList.remove('hidden');
+    }
   } catch (err) {
     if (!lockedUser || lockedUser.id !== expected) return;
+    setLockBusy(false);
+    showLockFallback();
     if (ZoharBiometric.isCancelled(err)) {
       setLockBioHint('אפשר לנסות שוב עם טביעת האצבע, או להיכנס עם סיסמה.');
       return;
@@ -2473,6 +2712,7 @@ async function unlockWithBiometric(fromUser) {
 async function unlockWithPassword() {
   abortBiometricPrompt();
   lockedUser = null;
+  clearUnlockStamps();
   await ZoharData.logout();
   showLogin();
   document.getElementById('loginPass').value = '';
@@ -2518,7 +2758,7 @@ async function resumeSession() {
   if (!existing) { showLogin(); return; }
   if (ZoharBiometric.enabled(existing.id)) {
     bioSupported = await ZoharBiometric.available();
-    if (bioSupported) { showLock(existing); return; }
+    if (bioSupported && awayTooLong()) { showLock(existing); return; }
   }
   return enterApp(existing);
 }
@@ -2734,19 +2974,38 @@ function renderLeads() {
     if (leadChip === 'unassigned' && lead.rabbanit) return false;
     if (leadChip === 'open' && lead.status === 'closed') return false;
     if (leadChip === 'needs' && !needsCare(lead)) return false;
+    if (leadChip === 'callback' && !callbackDue(lead) && !callbackSoon(lead)) return false;
     return true;
-  }).sort(function (a, b) { return String(b.arrivedAt || b.createdAt).localeCompare(String(a.arrivedAt || a.createdAt)); });
+  }).sort(function (a, b) {
+    var aDue = callbackDue(a) ? 0 : (callbackSoon(a) ? 1 : 2);
+    var bDue = callbackDue(b) ? 0 : (callbackSoon(b) ? 1 : 2);
+    if (aDue !== bDue) return aDue - bDue;
+    if (aDue < 2) return String(a.reminderAt || '').localeCompare(String(b.reminderAt || ''));
+    return String(b.arrivedAt || b.createdAt).localeCompare(String(a.arrivedAt || a.createdAt));
+  });
   var banners = [];
+  var dueLeads = [];
   if (isAdmin() || isCallCenter()) {
     if (!ZoharData.schemaReady()) banners.push('חלק מהיכולות החדשות מחכות לעדכון המסד.');
-    var due = leads.filter(function (lead) { return visibleLead(lead) && reminderDue(lead); }).length;
+    dueLeads = leads.filter(function (lead) { return visibleLead(lead) && reminderDue(lead); });
+    var due = dueLeads.length;
     var stale = leads.filter(function (lead) { return visibleLead(lead) && staleLead(lead); }).length;
     var dupes = Object.keys(duplicateMap()).filter(function (id) { return visibleLead(leads.find(function (lead) { return lead.id === id; }) || {}); }).length;
     if (due) banners.push(due + ' תזכורות לחזור פעילות');
+    dueLeads.forEach(function (lead) {
+      banners.push('הגיע הזמן להתקשר ל' + lead.name);
+    });
     if (stale) banners.push(stale + ' לידים ממתינים לטיפול מעל 24 שעות');
     if (dupes) banners.push(dupes + ' לידים עם טלפון כפול');
   }
-  document.getElementById('leadBanners').innerHTML = banners.map(function (text) { return '<p class="banner">' + esc(text) + '</p>'; }).join('');
+  document.getElementById('leadBanners').innerHTML = banners.map(function (text, index) {
+    var lead = dueLeads && text.indexOf('הגיע הזמן להתקשר ל') === 0 ? dueLeads[index - (banners.length - dueLeads.length)] : null;
+    if (text.indexOf('הגיע הזמן להתקשר ל') === 0) {
+      var match = dueLeads.filter(function (item) { return text === 'הגיע הזמן להתקשר ל' + item.name; })[0];
+      if (match) return '<button type="button" class="banner" data-open-lead="' + esc(match.id) + '">' + esc(text) + '</button>';
+    }
+    return '<p class="banner">' + esc(text) + '</p>';
+  }).join('');
   var pool = leads.filter(visibleLead);
   var kpis = document.getElementById('leadKpis');
   if (kpis) {
@@ -2762,7 +3021,8 @@ function renderLeads() {
   function card(lead) {
     var hostName = lead.rabbanit ? (rabbanitName(lead.rabbanit) || lead.rabbanitName || '') : '';
     var adLine = lead.adName ? '<p class="lead-ad">' + esc(lead.adName) + '</p>' : '';
-    return '<button type="button" class="card-btn" data-open-lead="' + esc(lead.id) + '"><h3>' + esc(lead.name) + '</h3><p>' + esc(lead.phone || 'בלי טלפון') + '</p><p>' + esc(hostName || 'ללא שיוך') + '</p>' + adLine + '<p>' + esc(formatWhen(lead.arrivedAt || lead.createdAt)) + '</p></button>';
+    var callLine = callbackLine(lead);
+    return '<button type="button" class="card-btn" data-open-lead="' + esc(lead.id) + '"><h3>' + esc(lead.name) + '</h3><p>' + esc(lead.phone || 'בלי טלפון') + '</p><p>' + esc(treatmentLabel(lead.treatment)) + '</p>' + callLine + '<p>' + esc(hostName || 'ללא שיוך') + '</p>' + adLine + '<p>' + esc(formatWhen(lead.arrivedAt || lead.createdAt)) + '</p></button>';
   }
   if (!isDesktop()) {
     if (table) table.innerHTML = '';
@@ -2801,7 +3061,7 @@ function renderLeads() {
     }
     var closed = lead.status === 'closed';
     var hostCell = esc(lead.rabbanit ? (rabbanitName(lead.rabbanit) || '—') : 'ללא שיוך') + (lead.adName ? '<span class="lead-ad">' + esc(lead.adName) + '</span>' : '');
-    body += '<tr><td class="clip">' + esc(lead.name) + '</td><td>' + esc(lead.phone || '—') + '</td><td class="clip">' + esc(lead.city || '—') + '</td><td class="clip">' + hostCell + '</td><td><span class="badge warn">' + esc(treatmentLabel(lead.treatment)) + '</span></td><td>' + (closed ? '<span class="badge ok">נסגר</span>' : '<span class="badge no">לא נסגר</span>') + '</td><td class="admin-only clip">' + esc(personName(lead.closerId) || '—') + '</td><td class="admin-only clip">' + esc(personName(lead.agentId) || 'לא משובץ') + '</td><td>' + miniActions(lead.phone, 'data-open-lead', lead.id) + '</td></tr>';
+    body += '<tr><td class="clip">' + esc(lead.name) + '</td><td>' + esc(lead.phone || '—') + '</td><td class="clip">' + esc(lead.city || '—') + '</td><td class="clip">' + hostCell + '</td><td><span class="badge warn">' + esc(treatmentLabel(lead.treatment)) + '</span>' + callbackLine(lead) + '</td><td>' + (closed ? '<span class="badge ok">נסגר</span>' : '<span class="badge no">לא נסגר</span>') + '</td><td class="admin-only clip">' + esc(personName(lead.closerId) || '—') + '</td><td class="admin-only clip">' + esc(personName(lead.agentId) || 'לא משובץ') + '</td><td>' + miniActions(lead.phone, 'data-open-lead', lead.id) + '</td></tr>';
   });
   table.innerHTML = '<table><thead><tr><th>שם</th><th>טלפון</th><th>עיר</th><th>רבנית מארחת</th><th>סטטוס טיפול</th><th>נסגר</th><th class="admin-only">סוגרת</th><th class="admin-only">מוקדנית</th><th>פעולות</th></tr></thead><tbody>' + body + '</tbody></table>' + ((groupLeads && isAdmin()) ? '' : deskPager(leadPage, rows.length, 'data-lead-page', 'עמודי לידים'));
 }
@@ -2936,12 +3196,17 @@ function leadFlags(lead) {
     bits.push('<p class="banner">כפילות' + (names.length ? ': ' + esc(names.join(', ')) : '') + '</p>');
   }
   if (lead.phone && ZoharData.phoneError(lead.phone, false)) bits.push('<p class="banner">טלפון לא תקין</p>');
-  if (reminderDue(lead)) bits.push('<p class="banner">תזכורת פעילה</p>');
+  if (reminderDue(lead)) bits.push('<p class="banner">הגיע הזמן להתקשר ל' + esc(lead.name) + '</p>');
+  else if (lead.reminderAt) bits.push('<p class="banner">לחזור ב־' + esc(formatWhen(lead.reminderAt)) + '</p>');
   if (staleLead(lead)) bits.push('<p class="banner">מעל 24 שעות</p>');
   return bits.join('');
 }
 async function saveLeadForm(e) {
   e.preventDefault();
+  if (val('leadTreatment') === 'no_answer' && !val('leadReminder')) {
+    openCallbackPicker(true);
+    return;
+  }
   try {
     await ZoharData.saveLead({
       id: val('leadId') || undefined,
@@ -2953,6 +3218,18 @@ async function saveLeadForm(e) {
     });
     await reloadData(); closeModal('leadModal'); renderLeads();
   } catch (err) { alert(err.message || 'השמירה נכשלה'); }
+}
+function openCallbackPicker(fromSave) {
+  callbackPickForNoAnswer = !!fromSave;
+  setVal('callbackWhen', val('leadReminder') || toLocalInput(callbackQuickDate('hour')));
+  openModal('callbackModal');
+}
+function applyCallbackTime(value) {
+  if (!value) { alert('בחרו מתי להתקשר שוב'); return; }
+  setVal('leadReminder', value);
+  setVal('leadTreatment', 'no_answer');
+  closeModal('callbackModal');
+  if (callbackPickForNoAnswer) document.getElementById('leadForm').requestSubmit();
 }
 async function autoAssign() {
   var agents = users.filter(function (person) { return person.role === 'call_center' && person.active !== false; });
@@ -4328,6 +4605,7 @@ async function doLogout() {
   if (id) ZoharBiometric.clear(id);
   currentUser = null;
   lockedUser = null;
+  clearUnlockStamps();
   leads = []; classes = []; events = []; users = []; rabbaniyot = []; availability = []; dateAvailability = []; goals = []; serverDupes = null;
   document.body.dataset.role = '';
   closeModal('settingsModal');
@@ -4413,6 +4691,23 @@ document.getElementById('leadConvert').addEventListener('click', function () {
 });
 document.getElementById('leadTreatment').addEventListener('change', function () {
   if (val('leadTreatment') === 'class_scheduled') setVal('leadStatus', 'closed');
+  if (val('leadTreatment') === 'no_answer') openCallbackPicker(false);
+});
+document.getElementById('leadCallbackQuick').addEventListener('click', function (e) {
+  var btn = e.target.closest('[data-callback-quick]');
+  if (!btn) return;
+  setVal('leadReminder', toLocalInput(callbackQuickDate(btn.getAttribute('data-callback-quick'))));
+});
+document.getElementById('callbackModal').addEventListener('click', function (e) {
+  var btn = e.target.closest('[data-callback-pick]');
+  if (!btn) return;
+  setVal('callbackWhen', toLocalInput(callbackQuickDate(btn.getAttribute('data-callback-pick'))));
+});
+document.getElementById('callbackSave').addEventListener('click', function () { applyCallbackTime(val('callbackWhen')); });
+document.getElementById('callbackCancel').addEventListener('click', function () {
+  closeModal('callbackModal');
+  if (callbackPickForNoAnswer) setVal('leadTreatment', 'new');
+  callbackPickForNoAnswer = false;
 });
 async function toggleFree(id, key) {
   if (!isAdmin()) return;
@@ -4690,9 +4985,25 @@ document.getElementById('pushPromptLater').addEventListener('click', function ()
 });
 if (navigator.serviceWorker) {
   navigator.serviceWorker.addEventListener('message', function (event) {
-    if (event.data && event.data.type === 'zohar-open-leads') openLeadsFromNotice();
+    if (!event.data) return;
+    if (event.data.type === 'zohar-open-leads' || event.data.type === 'zohar-open-lead') {
+      openLeadsFromNotice(event.data.leadId || '');
+    }
+    if (event.data.type === 'zohar-push-resubscribe') restoreLeadPush();
   });
 }
+document.getElementById('leadBanners').addEventListener('click', function (e) {
+  var open = e.target.closest('[data-open-lead]');
+  if (open) openLeadModal(open.getAttribute('data-open-lead'));
+});
+document.getElementById('pushTestBtn').addEventListener('click', function () {
+  if (!isAdmin()) return;
+  ZoharData.pushNotify({ action: 'test' }).then(function (res) {
+    var sent = res && res.push && res.push.sent;
+    alert(sent ? 'התראת הניסיון נשלחה מהשרת' : 'השרת לא הצליח לשלוח התראה. בדקו שההתראות פעילות במכשיר.');
+    return refreshPushUi();
+  }).catch(function (err) { alert(err.message || 'שליחת התראת הניסיון נכשלה'); });
+});
 document.getElementById('ownPasswordForm').addEventListener('submit', onOwnPassword);
 document.getElementById('ownPasswordCancel').addEventListener('click', function () { closeModal('passwordModal'); });
 document.querySelectorAll('input[name="themeMode"]').forEach(function (input) {
@@ -4702,7 +5013,9 @@ document.querySelectorAll('input[name="themeMode"]').forEach(function (input) {
   });
 });
 document.getElementById('lockBiometric').addEventListener('click', function () { unlockWithBiometric(true); });
+document.getElementById('lockBioIcon').addEventListener('click', function () { unlockWithBiometric(true); });
 document.getElementById('lockPassword').addEventListener('click', function () { unlockWithPassword(); });
+document.getElementById('lockPasswordBtn').addEventListener('click', function () { unlockWithPassword(); });
 document.getElementById('bioEnable').addEventListener('click', enableBiometric);
 document.getElementById('bioLater').addEventListener('click', function () {
   if (currentUser) markBioOfferLater(currentUser.id);
@@ -4721,15 +5034,17 @@ document.querySelectorAll('[data-toggle-password]').forEach(function (btn) {
 });
 document.addEventListener('visibilitychange', function () {
   if (document.visibilityState === 'hidden') {
-    if (currentUser) hiddenAt = Date.now();
+    if (currentUser) markHiddenNow();
     return;
   }
-  if (!currentUser || !hiddenAt) { hiddenAt = 0; return; }
-  var away = Date.now() - hiddenAt;
-  hiddenAt = 0;
-  if (away >= AUTO_LOCK_MS) showLock(currentUser, { autoPrompt: true });
+  if (!currentUser) { hiddenAt = 0; return; }
+  if (awayTooLong() && ZoharBiometric.enabled(currentUser.id)) {
+    showLock(currentUser, { autoPrompt: true });
+    return;
+  }
+  markUnlocked();
 });
-window.addEventListener('pagehide', function () { if (currentUser) hiddenAt = Date.now(); });
+window.addEventListener('pagehide', function () { if (currentUser) markHiddenNow(); });
 ZoharData.onChange(function () {
   if (!currentUser || document.querySelector('.modal.active')) return;
   reloadData().then(function () {
