@@ -27,7 +27,8 @@ assert(notify.indexOf('thisDevice') !== -1, 'notification status checks this dev
 assert(notify.indexOf('.in("user_id", ids)') !== -1, 'push is sent to every saved subscription');
 assert(html.indexOf('zohar-open-lead') !== -1, 'notification clicks can open the matching lead');
 assert(data.indexOf('pushNotify:') !== -1, 'the app can call the push Edge Function');
-assert(sw.indexOf("CACHE = 'zohar-shell-v32'") !== -1, 'service worker cache version is bumped');
+assert(sw.indexOf("CACHE = 'zohar-shell-v33'") !== -1, 'service worker cache version is bumped');
+assert(sw.indexOf("/.well-known/") !== -1, 'service worker does not intercept Digital Asset Links');
 assert(sw.indexOf('showNotification') !== -1, 'service worker shows a notification for a push');
 assert(sw.indexOf('zohar-open-lead') !== -1, 'service worker opens a specific lead from a notification');
 assert(notify.indexOf('due_callbacks') !== -1 && notify.indexOf('הגיע הזמן להתקשר ל') !== -1, 'server sends the callback reminder text');
